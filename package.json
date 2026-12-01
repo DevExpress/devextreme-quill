@@ -73,7 +73,7 @@
     "stylus": "^0.64.0",
     "stylus-loader": "^7.1.0",
     "terser-webpack-plugin": "^5.3.6",
-    "testcafe": "^3.7.6",
+    "testcafe": "^3.7.8",
     "ts-loader": "^9.6.2",
     "typescript": "^4.8.4",
     "wait-on": "^9.5.1",
