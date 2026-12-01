@@ -22,7 +22,7 @@ overrides:
   colord@<2.9.4: ^2.9.4
   joi@<18.3.1: ^18.3.1
   moment@<2.31.0: ^2.31.0
-  engine.io@<6.6.11: ^6.6.11
+  engine.io@<6.6.12: ^6.6.12
   webpack-dev-middleware@<8.3.0: ^8.3.0
   http-cache-semantics@<4.2.1: ^4.2.1
   proxy-addr@<2.0.8: ^2.0.8
@@ -31,8 +31,9 @@ overrides:
   postcss-selector-parser@<7.1.6 : ^7.1.6
   follow-redirects@<1.16.2: ^1.16.2
   launch-editor@<2.14.2: ^2.14.2
-  glob@>=9.0.0 <14.0.2: ^14.0.2
+  glob@>=9.0.0 <14.0.6: ^14.0.6
   minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
 
 allowBuilds:
   core-js: true
