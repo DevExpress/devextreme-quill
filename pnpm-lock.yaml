@@ -34,9 +34,12 @@ overrides:
   postcss-selector-parser@<7.1.6: ^7.1.6
   follow-redirects@<1.16.2: ^1.16.2
   launch-editor@<2.14.2: ^2.14.2
-  glob@>=9.0.0 <14.0.6: ^14.0.6
+  glob: 14.0.7
   minimatch@>=7.0.0 <11.0.8: ^11.0.8
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
+
+patchedDependencies:
+  glob@14.0.7: b4411dfaafcd3b0b6b536968dd6f2512835187d4228b3da4ce534319d9a7e6fd
 
 importers:
 
@@ -2607,9 +2610,6 @@ packages:
     resolution: {integrity: sha512-yhlQgA6mnOJUKOsRUFsgJdQCvkKhcz8tlZG5HBQfReYZy46OwLcY+Zia0mtdHsOo9y/hP+CxMN0TU9QxoOtG4g==}
     engines: {node: '>=6 <7 || >=8'}
 
-  fs.realpath@1.0.0:
-    resolution: {integrity: sha512-OO0pH2lK6a0hZnAdau5ItzHPI6pUlvI7jMVnxUQRtw4owF2wk8lOSabtGDCTP4Ggrg2MbGnWO9X8K1t4+fGMDw==}
-
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
@@ -2695,15 +2695,6 @@ packages:
   glob@14.0.7:
     resolution: {integrity: sha512-ob8P0VbyEjcLG2ycNYmzYhZj65kkcN5b7tt5moGhTq3rkXtuU8MB+i0GIzPtLnSHVF2DkK4M+nQRojDvsOGVJw==}
     engines: {node: 18 || 20 || >=22}
-
-  glob@7.2.3:
-    resolution: {integrity: sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==}
-    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
-
-  glob@8.1.0:
-    resolution: {integrity: sha512-r8hpEjiQEYlF2QU0df3dS+nxxSIreXQS1qRhMJM0Q5NDdR386C7jb7Hwwod8Fgiuex+k0GFjgft18yvxm5XoCQ==}
-    engines: {node: '>=12'}
-    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   global-modules@2.0.0:
     resolution: {integrity: sha512-NGbfmJBp9x8IxyJSd1P+otYK8vonoJactOogrVfFRIAEY1ukil8RSKDz2Yo7wh1oihl51l/r6W4epkeKJHqL8A==}
@@ -2937,10 +2928,6 @@ packages:
   indent-string@5.0.0:
     resolution: {integrity: sha512-m6FAo/spmsW2Ab2fU35JTYwtOKa2yAwXSwgjSv1TJzh4Mh7mC3lzAOVLBprb72XsTrgkEIsl7YrFNAiDiRhIGg==}
     engines: {node: '>=12'}
-
-  inflight@1.0.6:
-    resolution: {integrity: sha512-k92I/b08q4wvFscXCLvqfsHCrjrF7yiXsQuIVvVE7N82W3+aqpzuUdBbfhWcy/FZR3/4IgflMgKLOsvPDrGCJA==}
-    deprecated: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
 
   inherits@2.0.4:
     resolution: {integrity: sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==}
@@ -3523,10 +3510,6 @@ packages:
   minimatch@3.1.5:
     resolution: {integrity: sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w==}
 
-  minimatch@5.1.9:
-    resolution: {integrity: sha512-7o1wEA2RyMP7Iu7GNba9vc0RWWGACJOCZBJX2GJWip0ikV+wcOsgVuY9uE8CPiyQhkGFSlhuSkZPavN7u1c2Fw==}
-    engines: {node: '>=10'}
-
   minimist-options@4.1.0:
     resolution: {integrity: sha512-Q4r8ghd80yhO/0j1O3B2BjweX3fiHg9cdOwjJd2J76Q135c+NDxGCqdYKQ1SKBuFfgWbAUzBfvYjPUEeNgqN1A==}
     engines: {node: '>= 6'}
@@ -3820,10 +3803,6 @@ packages:
   path-exists@4.0.0:
     resolution: {integrity: sha512-ak9Qy5Q7jYb2Wwcey5Fpvg2KoAc/ZIhLSLOSBmRmygPsGwkVVt0fZa0qrtMz+m6tJTAHfZQ8FnmB4MG4LWy7/w==}
     engines: {node: '>=8'}
-
-  path-is-absolute@1.0.1:
-    resolution: {integrity: sha512-AVbw3UJ2e9bq64vSaS9Am0fje1Pa8pbGqTTsmXfaIiMpnr5DlDhfJOuLj9Sf95ZPVDAUerDfEk88MPmPe7UCQg==}
-    engines: {node: '>=0.10.0'}
 
   path-is-inside@1.0.2:
     resolution: {integrity: sha512-DUWJr3+ULp4zXmol/SZkFf3JGsS9/SIv+Y3Rt93/UjPpDpklB5f1er4O3POIbUuUJ3FXgqte2Q7SrU6zAqwk8w==}
@@ -5855,7 +5834,7 @@ snapshots:
   '@electron/asar@3.4.1':
     dependencies:
       commander: 5.1.0
-      glob: 7.2.3
+      glob: 14.0.7(patch_hash=b4411dfaafcd3b0b6b536968dd6f2512835187d4228b3da4ce534319d9a7e6fd)
       minimatch: 3.1.5
 
   '@eslint-community/eslint-utils@4.9.1(eslint@10.7.0)':
@@ -6430,7 +6409,7 @@ snapshots:
     dependencies:
       debug: 4.4.3
       eslint-visitor-keys: 1.3.0
-      glob: 7.2.3
+      glob: 14.0.7(patch_hash=b4411dfaafcd3b0b6b536968dd6f2512835187d4228b3da4ce534319d9a7e6fd)
       is-glob: 4.0.3
       lodash: 4.18.1
       semver: 7.8.5
@@ -6801,7 +6780,7 @@ snapshots:
   babel-plugin-module-resolver@5.0.0:
     dependencies:
       find-babel-config: 2.1.2
-      glob: 8.1.0
+      glob: 14.0.7(patch_hash=b4411dfaafcd3b0b6b536968dd6f2512835187d4228b3da4ce534319d9a7e6fd)
       pkg-up: 3.1.0
       reselect: 4.1.8
       resolve: 1.22.12
@@ -7987,8 +7966,6 @@ snapshots:
       jsonfile: 4.0.0
       universalify: 0.1.2
 
-  fs.realpath@1.0.0: {}
-
   fsevents@2.3.3:
     optional: true
 
@@ -8075,28 +8052,11 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  glob@14.0.7:
+  glob@14.0.7(patch_hash=b4411dfaafcd3b0b6b536968dd6f2512835187d4228b3da4ce534319d9a7e6fd):
     dependencies:
       minimatch: 11.0.10
       minipass: 7.1.3
       path-scurry: 3.0.0
-
-  glob@7.2.3:
-    dependencies:
-      fs.realpath: 1.0.0
-      inflight: 1.0.6
-      inherits: 2.0.4
-      minimatch: 3.1.5
-      once: 1.4.0
-      path-is-absolute: 1.0.1
-
-  glob@8.1.0:
-    dependencies:
-      fs.realpath: 1.0.0
-      inflight: 1.0.6
-      inherits: 2.0.4
-      minimatch: 5.1.9
-      once: 1.4.0
 
   global-modules@2.0.0:
     dependencies:
@@ -8127,7 +8087,7 @@ snapshots:
       array-union: 2.1.0
       dir-glob: 3.0.1
       fast-glob: 3.3.3
-      glob: 7.2.3
+      glob: 14.0.7(patch_hash=b4411dfaafcd3b0b6b536968dd6f2512835187d4228b3da4ce534319d9a7e6fd)
       ignore: 5.3.2
       merge2: 1.4.1
       slash: 3.0.0
@@ -8144,7 +8104,7 @@ snapshots:
   globby@6.1.0:
     dependencies:
       array-union: 1.0.2
-      glob: 7.2.3
+      glob: 14.0.7(patch_hash=b4411dfaafcd3b0b6b536968dd6f2512835187d4228b3da4ce534319d9a7e6fd)
       object-assign: 4.1.1
       pify: 2.3.0
       pinkie-promise: 2.0.1
@@ -8344,11 +8304,6 @@ snapshots:
   indent-string@4.0.0: {}
 
   indent-string@5.0.0: {}
-
-  inflight@1.0.6:
-    dependencies:
-      once: 1.4.0
-      wrappy: 1.0.2
 
   inherits@2.0.4: {}
 
@@ -8616,7 +8571,7 @@ snapshots:
 
   jasmine@4.6.0:
     dependencies:
-      glob: 7.2.3
+      glob: 14.0.7(patch_hash=b4411dfaafcd3b0b6b536968dd6f2512835187d4228b3da4ce534319d9a7e6fd)
       jasmine-core: 4.6.1
 
   jest-worker@27.5.1:
@@ -8709,7 +8664,7 @@ snapshots:
       connect: 3.7.0
       di: 0.0.1
       dom-serialize: 2.2.1
-      glob: 7.2.3
+      glob: 14.0.7(patch_hash=b4411dfaafcd3b0b6b536968dd6f2512835187d4228b3da4ce534319d9a7e6fd)
       graceful-fs: 4.2.11
       http-proxy: 1.18.1
       isbinaryfile: 4.0.10
@@ -8935,10 +8890,6 @@ snapshots:
       brace-expansion: 5.0.12
 
   minimatch@3.1.5:
-    dependencies:
-      brace-expansion: 5.0.12
-
-  minimatch@5.1.9:
     dependencies:
       brace-expansion: 5.0.12
 
@@ -9199,8 +9150,6 @@ snapshots:
   path-exists@3.0.0: {}
 
   path-exists@4.0.0: {}
-
-  path-is-absolute@1.0.1: {}
 
   path-is-inside@1.0.2: {}
 
@@ -9527,11 +9476,11 @@ snapshots:
 
   rimraf@2.7.1:
     dependencies:
-      glob: 7.2.3
+      glob: 14.0.7(patch_hash=b4411dfaafcd3b0b6b536968dd6f2512835187d4228b3da4ce534319d9a7e6fd)
 
   rimraf@3.0.2:
     dependencies:
-      glob: 7.2.3
+      glob: 14.0.7(patch_hash=b4411dfaafcd3b0b6b536968dd6f2512835187d4228b3da4ce534319d9a7e6fd)
 
   router@2.2.0:
     dependencies:
@@ -9966,7 +9915,7 @@ snapshots:
     dependencies:
       '@adobe/css-tools': 4.3.3
       debug: 4.4.3
-      glob: 14.0.7
+      glob: 14.0.7(patch_hash=b4411dfaafcd3b0b6b536968dd6f2512835187d4228b3da4ce534319d9a7e6fd)
       sax: 1.4.4
       source-map: 0.7.6
     transitivePeerDependencies:
@@ -10027,7 +9976,7 @@ snapshots:
   test-exclude@7.0.2:
     dependencies:
       '@istanbuljs/schema': 0.1.6
-      glob: 14.0.7
+      glob: 14.0.7(patch_hash=b4411dfaafcd3b0b6b536968dd6f2512835187d4228b3da4ce534319d9a7e6fd)
       minimatch: 11.0.10
 
   testcafe-browser-tools@2.0.26:
