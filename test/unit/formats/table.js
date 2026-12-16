@@ -1,6 +1,7 @@
 import Delta from 'quill-delta';
 import Editor from '../../../core/editor';
 import TableLite from '../../../modules/table/lite';
+import TableMain from '../../../modules/table';
 
 const tableDelta = new Delta()
   .insert('A1')
@@ -46,6 +47,9 @@ const tableHTML = `
 describe('Table', function () {
   beforeAll(function () {
     TableLite.register();
+  });
+  afterAll(function () {
+    TableMain.register();
   });
 
   it('initialize', function () {

@@ -1,6 +1,7 @@
 import Delta from 'quill-delta';
 import Quill from '../../../core/quill';
 import TableLite from '../../../modules/table/lite';
+import TableMain from '../../../modules/table';
 import capitalize from '../../../utils/capitalize';
 import {
   CELL_STYLE_TESTS_PRESET,
@@ -10,6 +11,9 @@ import {
 describe('Table Module', function () {
   beforeAll(function () {
     Quill.register({ 'modules/table': TableLite }, true);
+  });
+  afterAll(function () {
+    Quill.register({ 'modules/table': TableMain }, true);
   });
 
   describe('clipboard integration', function () {

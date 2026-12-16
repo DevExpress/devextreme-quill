@@ -2,6 +2,7 @@ import Delta from 'quill-delta';
 import { Range } from '../../../core/selection';
 import Quill from '../../../core';
 import TableLite from '../../../modules/table/lite';
+import TableMain from '../../../modules/table';
 
 describe('Clipboard', function () {
   describe('events', function () {
@@ -567,6 +568,9 @@ describe('Clipboard', function () {
   describe('table matchers', function () {
     beforeAll(function () {
       Quill.register({ 'modules/table': TableLite }, true);
+    });
+    afterAll(function () {
+      Quill.register({ 'modules/table': TableMain }, true);
     });
 
     beforeEach(function () {

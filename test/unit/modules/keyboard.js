@@ -262,6 +262,9 @@ describe('Keyboard', function () {
   });
 
   describe('tab navigation on main table', function () {
+    beforeAll(function () {
+      Quill.register({ 'modules/table': TableMain }, true);
+    });
     const markup = `
         <table>
           <thead>
