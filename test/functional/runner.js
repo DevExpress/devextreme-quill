@@ -55,14 +55,7 @@ createTestCafe({
       filters.push((name) => name === testName);
     }
     if (filters.length) {
-      runner.filter((...params) => {
-        for (let i = 0; i < filters.length; i + 1) {
-          if (!filters[i](...params)) {
-            return false;
-          }
-        }
-        return true;
-      });
+      runner.filter((...params) => filters.every((filter) => filter(...params)));
     }
     if (args.cache) {
       runner.cache = args.cache;
