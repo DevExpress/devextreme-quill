@@ -34,6 +34,7 @@
   "devDependencies": {
     "@babel/core": "^7.20.2",
     "@babel/preset-env": "^7.20.2",
+    "@eslint/js": "^10.0.1",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@typescript-eslint/eslint-plugin": "^8.76.0",
     "@typescript-eslint/parser": "^8.76.0",
@@ -43,8 +44,6 @@
     "concurrently": "^10.0.3",
     "css-loader": "^7.1.4",
     "eslint": "^10.14.0",
-    "eslint-config-devextreme": "^2.0.2",
-    "eslint-plugin-import": "^2.32.0",
     "globals": "^17.7.0",
     "highlight.js": "^11.6.0",
     "html-loader": "^5.1.0",

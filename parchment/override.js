@@ -25,7 +25,6 @@ function fillAttributes(tagName, blot, keyNames, keyType) {
 }
 
 export function overrideParchment() {
-  // eslint-disable-next-line func-names
   AttributorStore.prototype.build = function () {
     const { tagName } = this.domNode;
     const blot = Registry.find(this.domNode);

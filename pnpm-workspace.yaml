@@ -39,31 +39,3 @@ allowBuilds:
 
 patchedDependencies:
   glob@14.0.7: patches/glob@14.0.7.patch
-
-# eslint-config-devextreme lists the plugins of all its configs as required peers.
-# This repo uses its javascript, typescript and testcafe configs (eslint, eslint-plugin-import,
-# @stylistic/eslint-plugin, @typescript-eslint/*), so the other peers are marked optional
-# and pnpm does not auto-install them.
-packageExtensions:
-  eslint-config-devextreme@2:
-    peerDependenciesMeta:
-      eslint-plugin-jest:
-        optional: true
-      eslint-plugin-jsx-a11y:
-        optional: true
-      eslint-plugin-no-only-tests:
-        optional: true
-      eslint-plugin-qunit:
-        optional: true
-      eslint-plugin-react:
-        optional: true
-      eslint-plugin-react-perf:
-        optional: true
-      eslint-plugin-spellcheck:
-        optional: true
-      eslint-plugin-vue:
-        optional: true
-      stylelint:
-        optional: true
-      stylelint-config-standard:
-        optional: true

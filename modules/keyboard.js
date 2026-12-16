@@ -301,7 +301,6 @@ class Keyboard extends Module {
       ? 2
       : 1;
     if (range.index === 0 || this.quill.getLength() <= 1) return;
-    let formats = {};
     const [line] = this.quill.getLine(range.index);
     let delta = new Delta().retain(range.index - length).delete(length);
     if (context.offset === 0) {
@@ -321,7 +320,7 @@ class Keyboard extends Module {
         if (!isPrevLineEmpty && !isPrevLineTable) {
           const curFormats = line.formats();
           const prevFormats = this.quill.getFormat(range.index - 1, 1);
-          formats = AttributeMap.diff(curFormats, prevFormats) || {};
+          const formats = AttributeMap.diff(curFormats, prevFormats) || {};
           if (Object.keys(formats).length > 0) {
             // line.length() - 1 targets \n in line, another -1 for newline being deleted
             const formatDelta = new Delta()
@@ -342,7 +341,6 @@ class Keyboard extends Module {
       ? 2
       : 1;
     if (range.index >= this.quill.getLength() - length) return;
-    let formats = {};
     const [line] = this.quill.getLine(range.index);
     let delta = new Delta().retain(range.index).delete(length);
     if (context.offset >= line.length() - 1) {
@@ -350,7 +348,7 @@ class Keyboard extends Module {
       if (next) {
         const curFormats = line.formats();
         const nextFormats = this.quill.getFormat(range.index, 1);
-        formats = AttributeMap.diff(curFormats, nextFormats) || {};
+        const formats = AttributeMap.diff(curFormats, nextFormats) || {};
         if (Object.keys(formats).length > 0) {
           delta = delta.retain(next.length() - 1).retain(1, formats);
         }
