@@ -1,6 +1,6 @@
 # Development
 
-Quill's source is in [ES6](http://www.ecma-international.org/ecma-262/6.0/index.html) and utilizes [Webpack](https://webpack.github.io/) to organize its files. The documentation site (hosted at [quilljs.com](https://quilljs.com/)) is built with [Jekyll](http://jekyllrb.com/). [Karma](https://karma-runner.github.io/) and [Protractor](https://angular.github.io/protractor/) are used for testing.
+Quill's source is in [ES6](http://www.ecma-international.org/ecma-262/6.0/index.html) and utilizes [Webpack](https://webpack.github.io/) to organize its files. The documentation site (hosted at [quilljs.com](https://quilljs.com/)) is built with [Jekyll](http://jekyllrb.com/). Unit tests run in Chromium with [Vitest](https://vitest.dev/) browser mode and [Playwright](https://playwright.dev/).
 
 To develop Quill locally, you will want a copy of Quill's codebase, with the build pipeline and documentation site running locally. The documentation site lives in `doc/` but will use your local build instead of the CDN that the public site uses. This allows you to test changes on a local copy of all of the quilljs.com demos, such as the [standalone examples](https://github.com/quilljs/quill/blob/develop/docs/docs/standalone).
 
@@ -15,19 +15,20 @@ After installing Node.js, npm, Ruby, and bundler:
     bundle install
     npm run build
 
-You can now try out the unit test suite by running:
+You can now try out the unit test suite. Install Chromium for Playwright once, then run the tests:
 
-    npm run test:unit
+    pnpm exec playwright install chromium
+    pnpm run test:unit
 
-Karma also provides a local server so you can just visit a url from any browser to run the test suite, instead of launching one from the command line. Webpack also provides a server to dynamically build and serve the latest copy of the source code. Jekyll does the same for the documentation site.
+`pnpm run dev:test:unit` runs the unit tests in watch mode in a visible browser window. Webpack also provides a server to dynamically build and serve the latest copy of the source code. Jekyll does the same for the documentation site.
 
-With three independent servers, it is useful to have a proxy to as a front end single point of access to jekyll, karma and webpack. The documentation site is normally set up to fetch Quill from Quill's CDN, but the local proxy will serve a local build from webpack dev server instead.
+With two independent servers, it is useful to have a proxy to as a front end single point of access to jekyll and webpack. The documentation site is normally set up to fetch Quill from Quill's CDN, but the local proxy will serve a local build from webpack dev server instead.
 
 All four services can be run with a single command thanks to [foreman](http://ddollar.github.io/foreman/):
 
     npm start
 
-Once the terminal settles (with messages indicating success from `jekyll`, `karma`, `proxy`, and `webpack`), you may access the different services as follows:
+Once the terminal settles (with messages indicating success from `jekyll`, `proxy`, and `webpack`), you may access the different services as follows:
 
 | Service                      | URL                                                                          |
 | :--------------------------- | :--------------------------------------------------------------------------- |
@@ -35,7 +36,6 @@ Once the terminal settles (with messages indicating success from `jekyll`, `karm
 | Standalone Editor (Full)     | [localhost:9000/standalone/full](http://localhost:9000/standalone/full/)     |
 | Standalone Editor (Snow)     | [localhost:9000/standalone/snow](http://localhost:9000/standalone/snow/)     |
 | Standalone Editor (Bubble)   | [localhost:9000/standalone/bubble](http://localhost:9000/standalone/bubble/) |
-| Karma Test Runner            | [localhost:9000/karma](http://localhost:9000/karma)                          |
 | Webpack Locally Hosted Build | [localhost:9080](http://localhost:9080)                                      |
 
 
@@ -43,7 +43,7 @@ Once the terminal settles (with messages indicating success from `jekyll`, `karm
 
 While Quill features an extensive javascript test suite, which you can run with:
 
-    npm run test:unit
+    pnpm run test:unit
 
 However some functionality can only be tested with webdriver. To set up or update webdriver run:
 
@@ -60,5 +60,5 @@ A standard development workflow involves:
 
 1. `npm start` - to run development services
 2. [localhost:9000/standalone/snow](http://localhost:9000/standalone/snow/) - to interactively develop and test an isolated example
-3. [localhost:9000/karma/debug.html](http://localhost:9000/karma/debug.html) - to run unit tests
+3. `pnpm run dev:test:unit` - to run unit tests
 4. If everything is working, run the webdriver tests.

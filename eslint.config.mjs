@@ -40,7 +40,7 @@ export default defineConfig([globalIgnores([
     'class-methods-use-this': 'off',
 
     'import/no-extraneous-dependencies': ['error', {
-      devDependencies: ['_develop/*.js', 'test/**/*.js'],
+      devDependencies: ['_develop/*.js', '_develop/*.mjs', 'test/**/*.js'],
     }],
 
     'no-param-reassign': 'off',

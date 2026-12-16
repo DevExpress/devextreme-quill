@@ -1,9 +1,10 @@
 import Delta from 'quill-delta';
 import Editor from '../../../core/editor';
+import { container, initialize } from '../../helpers/unit';
 
 describe('List', function () {
   it('add', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <p>0123</p>
@@ -11,13 +12,13 @@ describe('List', function () {
       <p>0123</p>`,
     );
     editor.formatText(9, 1, { list: 'ordered' });
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('0123\n5678')
         .insert('\n', { list: 'ordered' })
         .insert('0123\n'),
     );
-    expect(this.container).toEqualHTML(`
+    expect(container).toEqualHTML(`
       <p>0123</p>
       <ol><li data-list="ordered">5678</li></ol>
       <p>0123</p>
@@ -25,7 +26,7 @@ describe('List', function () {
   });
 
   it('checklist', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <p>0123</p>
@@ -36,7 +37,7 @@ describe('List', function () {
     editor.scroll.domNode.classList.add('ql-editor');
     editor.formatText(4, 1, { list: 'checked' });
     editor.formatText(9, 1, { list: 'unchecked' });
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('0123')
         .insert('\n', { list: 'checked' })
@@ -44,7 +45,7 @@ describe('List', function () {
         .insert('\n', { list: 'unchecked' })
         .insert('0123\n'),
     );
-    expect(this.container).toEqualHTML(`
+    expect(container).toEqualHTML(`
       <ol>
         <li data-list="checked">0123</li>
         <li data-list="unchecked">5678</li>
@@ -54,7 +55,7 @@ describe('List', function () {
   });
 
   it('remove', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <p>0123</p>
@@ -63,8 +64,8 @@ describe('List', function () {
     `,
     );
     editor.formatText(9, 1, { list: null });
-    expect(editor.getDelta()).toEqual(new Delta().insert('0123\n5678\n0123\n'));
-    expect(this.container).toEqualHTML(`
+    expect(editor.getDelta()).toStrictEqual(new Delta().insert('0123\n5678\n0123\n'));
+    expect(container).toEqualHTML(`
       <p>0123</p>
       <p>5678</p>
       <p>0123</p>
@@ -72,7 +73,7 @@ describe('List', function () {
   });
 
   it('replace', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <p>0123</p>
@@ -81,13 +82,13 @@ describe('List', function () {
     `,
     );
     editor.formatText(9, 1, { list: 'bullet' });
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('0123\n5678')
         .insert('\n', { list: 'bullet' })
         .insert('0123\n'),
     );
-    expect(this.container).toEqualHTML(`
+    expect(container).toEqualHTML(`
       <p>0123</p>
       <ol><li data-list="bullet">5678</li></ol>
       <p>0123</p>
@@ -95,7 +96,7 @@ describe('List', function () {
   });
 
   it('replace checklist with bullet', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <ol>
@@ -104,32 +105,32 @@ describe('List', function () {
     `,
     );
     editor.formatText(4, 1, { list: 'bullet' });
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta().insert('0123').insert('\n', { list: 'bullet' }),
     );
-    expect(this.container).toEqualHTML(`
+    expect(container).toEqualHTML(`
       <ol><li data-list="bullet">0123</li></ol>
     `);
   });
 
   it('replace with attributes', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       '<ol><li data-list="ordered" class="ql-align-center">0123</li></ol>',
     );
     editor.formatText(4, 1, { list: 'bullet' });
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('0123')
         .insert('\n', { align: 'center', list: 'bullet' }),
     );
-    expect(this.container).toEqualHTML(
+    expect(container).toEqualHTML(
       '<ol><li data-list="bullet" class="ql-align-center">0123</li></ol>',
     );
   });
 
   it('format merge', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <ol><li data-list="ordered">0123</li></ol>
@@ -138,7 +139,7 @@ describe('List', function () {
     `,
     );
     editor.formatText(9, 1, { list: 'ordered' });
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('0123')
         .insert('\n', { list: 'ordered' })
@@ -147,7 +148,7 @@ describe('List', function () {
         .insert('0123')
         .insert('\n', { list: 'ordered' }),
     );
-    expect(this.container).toEqualHTML(`
+    expect(container).toEqualHTML(`
       <ol>
         <li data-list="ordered">0123</li>
         <li data-list="ordered">5678</li>
@@ -156,7 +157,7 @@ describe('List', function () {
   });
 
   it('delete merge', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <ol><li data-list="ordered">0123</li></ol>
@@ -164,14 +165,14 @@ describe('List', function () {
       <ol><li data-list="ordered">0123</li></ol>`,
     );
     editor.deleteText(5, 5);
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('0123')
         .insert('\n', { list: 'ordered' })
         .insert('0123')
         .insert('\n', { list: 'ordered' }),
     );
-    expect(this.container).toEqualHTML(`
+    expect(container).toEqualHTML(`
       <ol>
         <li data-list="ordered">0123</li>
         <li data-list="ordered">0123</li>
@@ -179,7 +180,7 @@ describe('List', function () {
   });
 
   it('merge checklist', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <ol><li data-list="checked">0123</li></ol>
@@ -188,7 +189,7 @@ describe('List', function () {
     `,
     );
     editor.formatText(9, 1, { list: 'checked' });
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('0123')
         .insert('\n', { list: 'checked' })
@@ -197,7 +198,7 @@ describe('List', function () {
         .insert('0123')
         .insert('\n', { list: 'checked' }),
     );
-    expect(this.container).toEqualHTML(`
+    expect(container).toEqualHTML(`
       <ol>
         <li data-list="checked">0123</li>
         <li data-list="checked">5678</li>
@@ -206,22 +207,22 @@ describe('List', function () {
   });
 
   it('empty line interop', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       '<ol><li data-list="ordered"><br></li></ol>',
     );
     editor.insertText(0, 'Test');
-    expect(this.container).toEqualHTML(
+    expect(container).toEqualHTML(
       '<ol><li data-list="ordered">Test</li></ol>',
     );
     editor.deleteText(0, 4);
-    expect(this.container).toEqualHTML(
+    expect(container).toEqualHTML(
       '<ol><li data-list="ordered"><br></li></ol>',
     );
   });
 
   it('delete multiple items', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <ol>
@@ -231,7 +232,7 @@ describe('List', function () {
       </ol>`,
     );
     editor.deleteText(2, 5);
-    expect(this.container).toEqualHTML(`
+    expect(container).toEqualHTML(`
       <ol>
         <li data-list="ordered">0178</li>
         <li data-list="ordered">0123</li>
@@ -239,29 +240,29 @@ describe('List', function () {
   });
 
   it('delete across last item', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <ol><li data-list="ordered">0123</li></ol>
       <p>5678</p>`,
     );
     editor.deleteText(2, 5);
-    expect(this.container).toEqualHTML('<p>0178</p>');
+    expect(container).toEqualHTML('<p>0178</p>');
   });
 
   it('delete partial', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       '<p>0123</p><ol><li data-list="ordered">5678</li></ol>',
     );
     editor.deleteText(2, 5);
-    expect(this.container).toEqualHTML(
+    expect(container).toEqualHTML(
       '<ol><li data-list="ordered">0178</li></ol>',
     );
   });
 
   it('nested list replacement', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <ol>
@@ -272,7 +273,7 @@ describe('List', function () {
     `,
     );
     editor.formatLine(1, 10, { list: 'bullet' });
-    expect(this.container).toEqualHTML(`
+    expect(container).toEqualHTML(`
       <ol>
         <li data-list="bullet">One</li>
         <li data-list="bullet" class='ql-indent-1'>Alpha</li>
@@ -282,18 +283,18 @@ describe('List', function () {
   });
 
   it('copy atttributes', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       '<p class="ql-align-center">Test</p>',
     );
     editor.formatLine(4, 1, { list: 'bullet' });
-    expect(this.container).toEqualHTML(
+    expect(container).toEqualHTML(
       '<ol><li data-list="bullet" class="ql-align-center">Test</li></ol>',
     );
   });
 
   it('insert block embed', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       '<ol><li data-list="ordered">Test</li></ol>',
     );
@@ -302,7 +303,7 @@ describe('List', function () {
       'video',
       'https://www.youtube.com/embed/QHH3iSeDBLo?showinfo=0',
     );
-    expect(this.container).toEqualHTML(`
+    expect(container).toEqualHTML(`
       <ol><li data-list="ordered">Te</li></ol>
       <iframe class="ql-video" frameborder="0" allowfullscreen="true" src="https://www.youtube.com/embed/QHH3iSeDBLo?showinfo=0"></iframe>
       <ol><li data-list="ordered">st</li></ol>
@@ -310,7 +311,7 @@ describe('List', function () {
   });
 
   it('insert block embed at beginning', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       '<ol><li data-list="ordered">Test</li></ol>',
     );
@@ -319,14 +320,14 @@ describe('List', function () {
       'video',
       'https://www.youtube.com/embed/QHH3iSeDBLo?showinfo=0',
     );
-    expect(this.container).toEqualHTML(`
+    expect(container).toEqualHTML(`
       <iframe class="ql-video" frameborder="0" allowfullscreen="true" src="https://www.youtube.com/embed/QHH3iSeDBLo?showinfo=0"></iframe>
       <ol><li data-list="ordered">Test</li></ol>
     `);
   });
 
   it('insert block embed at end', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       '<ol><li data-list="ordered">Test</li></ol>',
     );
@@ -335,7 +336,7 @@ describe('List', function () {
       'video',
       'https://www.youtube.com/embed/QHH3iSeDBLo?showinfo=0',
     );
-    expect(this.container).toEqualHTML(`
+    expect(container).toEqualHTML(`
       <ol><li data-list="ordered">Test</li></ol>
       <iframe class="ql-video" frameborder="0" allowfullscreen="true" src="https://www.youtube.com/embed/QHH3iSeDBLo?showinfo=0"></iframe>
       <ol><li data-list="ordered"><br></li></ol>

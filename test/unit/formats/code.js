@@ -1,9 +1,10 @@
 import Delta from 'quill-delta';
 import Editor from '../../../core/editor';
+import { initialize } from '../../helpers/unit';
 
 describe('Code', function () {
   it('format newline', function () {
-    const editor = this.initialize(Editor, '<p><br></p>');
+    const editor = initialize(Editor, '<p><br></p>');
     editor.formatLine(0, 1, { 'code-block': true });
     expect(editor.scroll.domNode).toEqualHTML(
       `<div class="ql-code-block-container" spellcheck="false">
@@ -13,9 +14,9 @@ describe('Code', function () {
   });
 
   it('format lines', function () {
-    const editor = this.initialize(Editor, '<p><em>0123</em></p><p>5678</p>');
+    const editor = initialize(Editor, '<p><em>0123</em></p><p>5678</p>');
     editor.formatLine(2, 5, { 'code-block': true });
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('0123')
         .insert('\n', { 'code-block': true })
@@ -31,22 +32,22 @@ describe('Code', function () {
   });
 
   it('remove format', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       '<div class="ql-code-block-container" spellcheck="false"><div class="ql-code-block">0123</div></div>',
     );
     editor.formatText(4, 1, { 'code-block': false });
-    expect(editor.getDelta()).toEqual(new Delta().insert('0123\n'));
+    expect(editor.getDelta()).toStrictEqual(new Delta().insert('0123\n'));
     expect(editor.scroll.domNode).toEqualHTML('<p>0123</p>');
   });
 
   it('delete last', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       '<p>0123</p><div class="ql-code-block-container" spellcheck="false"><div class="ql-code-block"><br></div></div><p>5678</p>',
     );
     editor.deleteText(4, 1);
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('0123')
         .insert('\n', { 'code-block': true })
@@ -58,12 +59,12 @@ describe('Code', function () {
   });
 
   it('delete merge before', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       '<h1>0123</h1><div class="ql-code-block-container" spellcheck="false"><div class="ql-code-block">4567</div></div>',
     );
     editor.deleteText(4, 1);
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta().insert('01234567').insert('\n', { 'code-block': true }),
     );
     expect(editor.scroll.domNode).toEqualHTML(
@@ -72,19 +73,19 @@ describe('Code', function () {
   });
 
   it('delete merge after', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       '<div class="ql-code-block-container" spellcheck="false"><div class="ql-code-block">0123</div></div><h1>4567</h1>',
     );
     editor.deleteText(4, 1);
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta().insert('01234567').insert('\n', { header: 1 }),
     );
     expect(editor.scroll.domNode).toEqualHTML('<h1>01234567</h1>');
   });
 
   it('delete across before partial merge', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `<div class="ql-code-block-container" spellcheck="false">
         <div class="ql-code-block">01</div>
@@ -94,7 +95,7 @@ describe('Code', function () {
       <h1>90</h1>`,
     );
     editor.deleteText(7, 3);
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('01')
         .insert('\n', { 'code-block': true })
@@ -113,7 +114,7 @@ describe('Code', function () {
   });
 
   it('delete across before no merge', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `<div class="ql-code-block-container" spellcheck="false">
         <div class="ql-code-block">01</div>
@@ -122,7 +123,7 @@ describe('Code', function () {
       <h1>6789</h1>`,
     );
     editor.deleteText(3, 5);
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('01')
         .insert('\n', { 'code-block': true })
@@ -135,7 +136,7 @@ describe('Code', function () {
   });
 
   it('delete across after', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `<h1>0123</h1>
       <div class="ql-code-block-container" spellcheck="false">
@@ -144,7 +145,7 @@ describe('Code', function () {
       </div>`,
     );
     editor.deleteText(2, 4);
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('016')
         .insert('\n', { 'code-block': true })
@@ -160,19 +161,19 @@ describe('Code', function () {
   });
 
   it('replace', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       '<div class="ql-code-block-container" spellcheck="false"><div class="ql-code-block">0123</div></div>',
     );
     editor.formatText(4, 1, { header: 1 });
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta().insert('0123').insert('\n', { header: 1 }),
     );
     expect(editor.scroll.domNode).toEqualHTML('<h1>0123</h1>');
   });
 
   it('replace multiple', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <div class="ql-code-block-container" spellcheck="false">
@@ -182,7 +183,7 @@ describe('Code', function () {
     `,
     );
     editor.formatText(0, 6, { header: 1 });
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('01')
         .insert('\n', { header: 1 })
@@ -193,7 +194,7 @@ describe('Code', function () {
   });
 
   it('format imprecise bounds', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <div class="ql-code-block-container" spellcheck="false">
@@ -204,7 +205,7 @@ describe('Code', function () {
     `,
     );
     editor.formatText(1, 6, { header: 1 });
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('01')
         .insert('\n', { header: 1 })
@@ -219,7 +220,7 @@ describe('Code', function () {
   });
 
   it('format without newline', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <div class="ql-code-block-container" spellcheck="false">
@@ -230,7 +231,7 @@ describe('Code', function () {
     `,
     );
     editor.formatText(3, 1, { header: 1 });
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('01')
         .insert('\n', { 'code-block': true })
@@ -249,7 +250,7 @@ describe('Code', function () {
   });
 
   it('format line', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <div class="ql-code-block-container" spellcheck="false">
@@ -260,7 +261,7 @@ describe('Code', function () {
     `,
     );
     editor.formatLine(3, 1, { header: 1 });
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('01')
         .insert('\n', { 'code-block': true })
@@ -281,12 +282,12 @@ describe('Code', function () {
   });
 
   it('ignore formatAt', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       '<div class="ql-code-block-container" spellcheck="false"><div class="ql-code-block">0123</div></div>',
     );
     editor.formatText(1, 1, { bold: true });
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta().insert('0123').insert('\n', { 'code-block': true }),
     );
     expect(editor.scroll.domNode).toEqualHTML(
@@ -295,7 +296,7 @@ describe('Code', function () {
   });
 
   it('partial block modification applyDelta', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `<div class="ql-code-block-container" spellcheck="false">
         <div class="ql-code-block">a</div>

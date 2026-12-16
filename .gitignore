@@ -16,3 +16,4 @@ pnpm-debug.log
 .http-log
 /playground/css
 /playground/js
+.coverage

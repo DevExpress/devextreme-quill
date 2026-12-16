@@ -6,9 +6,10 @@ runs:
     - name: Prepare Quill environment
       uses: ./.github/actions/quill/common/prepare
 
-    - name: Get artifact
-      uses: ./.github/actions/quill/common/get-artifact
+    - name: Install Chromium for Playwright
+      shell: bash
+      run: pnpm exec playwright install --with-deps --only-shell chromium
 
     - name: Unit tests
       shell: bash
-      run: xvfb-run -a --server-args="-screen 0 1280x800x24 -ac -nolisten tcp -dpi 96 +extension RANDR" pnpm run test:unit
+      run: pnpm run test:unit

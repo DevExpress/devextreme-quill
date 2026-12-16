@@ -2,6 +2,7 @@ import Delta from 'quill-delta';
 import Editor from '../../../core/editor';
 import TableLite from '../../../modules/table/lite';
 import TableMain from '../../../modules/table';
+import { container, initialize } from '../../helpers/unit';
 
 const tableDelta = new Delta()
   .insert('A1')
@@ -53,53 +54,53 @@ describe('Table', function () {
   });
 
   it('initialize', function () {
-    const editor = this.initialize(Editor, tableHTML);
-    expect(editor.getDelta()).toEqual(tableDelta);
-    expect(this.container).toEqualHTML(tableHTML);
+    const editor = initialize(Editor, tableHTML);
+    expect(editor.getDelta()).toStrictEqual(tableDelta);
+    expect(container).toEqualHTML(tableHTML);
   });
 
   it('add', function () {
-    const editor = this.initialize(Editor, '');
+    const editor = initialize(Editor, '');
     editor.applyDelta(new Delta([...tableDelta.ops]).delete(1));
-    expect(this.container).toEqualHTML(tableHTML);
+    expect(container).toEqualHTML(tableHTML);
   });
 
   it('add format plaintext', function () {
-    const editor = this.initialize(Editor, '<p>Test</p>');
+    const editor = initialize(Editor, '<p>Test</p>');
     editor.formatLine(0, 5, { table: 'a' });
-    expect(this.container).toEqualHTML(
+    expect(container).toEqualHTML(
       '<table><tbody><tr><td data-tablelite-row="a">Test</td></tr></tbody></table>',
     );
   });
 
   it('add format replace', function () {
-    const editor = this.initialize(Editor, '<h1>Test</h1>');
+    const editor = initialize(Editor, '<h1>Test</h1>');
     editor.formatLine(0, 5, { table: 'a' });
-    expect(this.container).toEqualHTML(
+    expect(container).toEqualHTML(
       '<table><tbody><tr><td data-tablelite-row="a">Test</td></tr></tbody></table>',
     );
   });
 
   it('remove format plaintext', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       '<table><tr><td data-tablelite-row="a">Test</td></tr></table>',
     );
     editor.formatLine(0, 5, { table: null, tableHeaderCell: null });
-    expect(this.container).toEqualHTML('<p>Test</p>');
+    expect(container).toEqualHTML('<p>Test</p>');
   });
 
   it('remove format replace', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       '<table><tr><td data-tablelite-row="a">Test</td></tr></table>',
     );
     editor.formatLine(0, 5, { header: 1 });
-    expect(this.container).toEqualHTML('<h1>Test</h1>');
+    expect(container).toEqualHTML('<h1>Test</h1>');
   });
 
   it('group rows', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <table>
@@ -111,7 +112,7 @@ describe('Table', function () {
     `,
     );
     editor.scroll.children.head.children.head.children.head.optimize();
-    expect(this.container).toEqualHTML(`
+    expect(container).toEqualHTML(`
       <table>
         <tbody>
           <tr><td data-tablelite-row="a">A</td><td data-tablelite-row="a">B</td></tr>
@@ -121,7 +122,7 @@ describe('Table', function () {
   });
 
   it('split rows', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <table>
@@ -132,7 +133,7 @@ describe('Table', function () {
     `,
     );
     editor.scroll.children.head.children.head.children.head.optimize();
-    expect(this.container).toEqualHTML(`
+    expect(container).toEqualHTML(`
       <table>
         <tbody>
           <tr><td data-tablelite-row="a">A</td></tr>
@@ -143,7 +144,7 @@ describe('Table', function () {
   });
 
   it('group and split rows', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <table>
@@ -155,7 +156,7 @@ describe('Table', function () {
     `,
     );
     editor.scroll.children.head.children.head.children.head.optimize();
-    expect(this.container).toEqualHTML(`
+    expect(container).toEqualHTML(`
       <table>
         <tbody>
           <tr><td data-tablelite-row="a">A</td></tr>
@@ -165,8 +166,8 @@ describe('Table', function () {
     `);
   });
 
-  xit('group and split multiple rows', function () {
-    const editor = this.initialize(
+  it.skip('group and split multiple rows', function () {
+    const editor = initialize(
       Editor,
       `
       <table>
@@ -181,7 +182,7 @@ describe('Table', function () {
     `,
     );
     editor.scroll.children.head.children.head.optimize();
-    expect(this.container).toEqualHTML(`
+    expect(container).toEqualHTML(`
       <table>
         <tbody>
           <tr><td data-tablelite-row="1"><br></td><td data-tablelite-row="1"><br></td><td data-tablelite-row="1"><br></td></tr>
@@ -194,7 +195,7 @@ describe('Table', function () {
   });
 
   it('balance cells', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `<table>
         <tbody>
@@ -214,7 +215,7 @@ describe('Table', function () {
       </table>`,
     );
     editor.scroll.children.head.balanceCells();
-    expect(this.container).toEqualHTML(
+    expect(container).toEqualHTML(
       `<table>
         <tbody>
           <tr>
@@ -238,10 +239,10 @@ describe('Table', function () {
   });
 
   it('format', function () {
-    const editor = this.initialize(Editor, '<p>a</p><p>b</p><p>1</p><p>2</p>');
+    const editor = initialize(Editor, '<p>a</p><p>b</p><p>1</p><p>2</p>');
     editor.formatLine(0, 4, { table: 'a' });
     editor.formatLine(4, 4, { table: 'b' });
-    expect(this.container).toEqualHTML(
+    expect(container).toEqualHTML(
       `<table>
         <tbody>
           <tr>
@@ -258,11 +259,11 @@ describe('Table', function () {
   });
 
   it('applyDelta', function () {
-    const editor = this.initialize(Editor, '<p><br></p>');
+    const editor = initialize(Editor, '<p><br></p>');
     editor.applyDelta(
       new Delta().insert('\n\n', { table: 'a' }).insert('\n\n', { table: 'b' }),
     );
-    expect(this.container).toEqualHTML(
+    expect(container).toEqualHTML(
       `<table>
         <tbody>
           <tr>
@@ -280,14 +281,14 @@ describe('Table', function () {
   });
 
   it('unbalanced table applyDelta', function () {
-    const editor = this.initialize(Editor, '<p><br></p>');
+    const editor = initialize(Editor, '<p><br></p>');
     editor.applyDelta(
       new Delta()
         .insert('A1\nB1\nC1\n', { table: '1' })
         .insert('A2\nB2\nC2\n', { table: '2' })
         .insert('A3\nB3\n', { table: '3' }),
     );
-    expect(this.container).toEqualHTML(
+    expect(container).toEqualHTML(
       `<table>
         <tbody>
           <tr>
@@ -311,7 +312,7 @@ describe('Table', function () {
   });
 
   it('existing table applyDelta', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       `
       <table>
@@ -332,7 +333,7 @@ describe('Table', function () {
         .retain(1, { table: '1' })
         .insert('\n', { table: '2' }),
     );
-    expect(this.container).toEqualHTML(
+    expect(container).toEqualHTML(
       `<table>
         <tbody>
           <tr>
@@ -364,8 +365,8 @@ describe('Table', function () {
         </tr>
       </tbody>
     </table>`;
-    const editor = this.initialize(Editor, tableWithHeader);
+    const editor = initialize(Editor, tableWithHeader);
     editor.scroll.children.head.balanceCells();
-    expect(this.container).toEqualHTML(tableWithHeader);
+    expect(container).toEqualHTML(tableWithHeader);
   });
 });

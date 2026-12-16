@@ -35,7 +35,7 @@ describe('Custom class/data blots', function () {
     const node = ClassInline.create({ customClass: 'testClass', customData: 'testData' });
 
     expect(node.outerHTML).toEqualHTML('<span class="testClass" data-test="testData"></span>');
-    expect(ClassInline.formats(node)).toEqual({ customClass: 'testClass', customData: 'testData' });
+    expect(ClassInline.formats(node)).toStrictEqual({ customClass: 'testClass', customData: 'testData' });
   });
 
   it('Block: create() applies class and data; formats() extracts them back', function () {
@@ -45,7 +45,7 @@ describe('Custom class/data blots', function () {
       '<p class="testClass" data-test="testData"></p>',
     );
 
-    expect(ClassBlock.formats(node)).toEqual({
+    expect(ClassBlock.formats(node)).toStrictEqual({
       customClass: 'testClass',
       customData: 'testData',
     });
@@ -78,7 +78,7 @@ describe('Custom class/data blots', function () {
       '<i class="testClass" data-test="testData"></i>',
     );
 
-    expect(ItalicBlot.formats(node)).toEqual({
+    expect(ItalicBlot.formats(node)).toStrictEqual({
       customClass: 'testClass',
       customData: 'testData',
     });

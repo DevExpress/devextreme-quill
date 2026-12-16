@@ -1,9 +1,10 @@
 import Scroll from '../../../blots/scroll';
 import Editor from '../../../core/editor';
+import { initialize } from '../../helpers/unit';
 
 describe('Inline', function () {
   it('format order', function () {
-    const scroll = this.initialize(Scroll, '<p>Hello World!</p>');
+    const scroll = initialize(Scroll, '<p>Hello World!</p>');
     scroll.formatAt(0, 1, 'bold', true);
     scroll.formatAt(0, 1, 'italic', true);
     scroll.formatAt(2, 1, 'italic', true);
@@ -14,7 +15,7 @@ describe('Inline', function () {
   });
 
   it('reorder', function () {
-    const scroll = this.initialize(Scroll, '<p>0<strong>12</strong>3</p>');
+    const scroll = initialize(Scroll, '<p>0<strong>12</strong>3</p>');
     const p = scroll.domNode.firstChild;
     const em = document.createElement('em');
     Array.from(p.childNodes).forEach(function (node) {
@@ -38,9 +39,9 @@ describe('Inline', function () {
         <span style="background-color: #00ff00">CCC</span>
       </p>`.replace(cleanHtmlRegExp, (match) => match.trim());
 
-      const editor = this.initialize(Editor, testHtml);
+      const editor = initialize(Editor, testHtml);
 
-      expect(editor.scroll.domNode.innerHTML).toEqual(testHtml);
+      expect(editor.scroll.domNode.innerHTML).toStrictEqual(testHtml);
     });
 
     it('renders attributes when the strikethrough tag is last', function () {
@@ -50,9 +51,9 @@ describe('Inline', function () {
         <s style="background-color: #00ff00">BBB</s>
       </p>`.replace(cleanHtmlRegExp, (match) => match.trim());
 
-      const editor = this.initialize(Editor, testHtml);
+      const editor = initialize(Editor, testHtml);
 
-      expect(editor.scroll.domNode.innerHTML).toEqual(testHtml);
+      expect(editor.scroll.domNode.innerHTML).toStrictEqual(testHtml);
     });
 
     it('renders attributes when the strikethrough tag is middle', function () {
@@ -63,9 +64,9 @@ describe('Inline', function () {
         <span style="background-color: #00ff00">CCC</span>
       </p>`.replace(cleanHtmlRegExp, (match) => match.trim());
 
-      const editor = this.initialize(Editor, testHtml);
+      const editor = initialize(Editor, testHtml);
 
-      expect(editor.scroll.domNode.innerHTML).toEqual(testHtml);
+      expect(editor.scroll.domNode.innerHTML).toStrictEqual(testHtml);
     });
 
     it('renders different attributes', function () {
@@ -75,9 +76,9 @@ describe('Inline', function () {
         <s style="background-color: #ff0000">BBB</s>
       </p>`.replace(cleanHtmlRegExp, (match) => match.trim());
 
-      const editor = this.initialize(Editor, testHtml);
+      const editor = initialize(Editor, testHtml);
 
-      expect(editor.scroll.domNode.innerHTML).toEqual(testHtml);
+      expect(editor.scroll.domNode.innerHTML).toStrictEqual(testHtml);
     });
 
     it('renders attributes after tag without attributes', function () {
@@ -88,9 +89,9 @@ describe('Inline', function () {
         <s style="background-color: #00ff00">CCC</s>
       </p>`.replace(cleanHtmlRegExp, (match) => match.trim());
 
-      const editor = this.initialize(Editor, testHtml);
+      const editor = initialize(Editor, testHtml);
 
-      expect(editor.scroll.domNode.innerHTML).toEqual(testHtml);
+      expect(editor.scroll.domNode.innerHTML).toStrictEqual(testHtml);
     });
   });
 });

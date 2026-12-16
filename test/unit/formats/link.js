@@ -1,12 +1,13 @@
 import Delta from 'quill-delta';
 import Editor from '../../../core/editor';
 import Link from '../../../formats/link';
+import { initialize } from '../../helpers/unit';
 
 describe('Link', function () {
   it('add', function () {
-    const editor = this.initialize(Editor, '<p>0123</p>');
+    const editor = initialize(Editor, '<p>0123</p>');
     editor.formatText(1, 2, { link: 'https://quilljs.com' });
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('0')
         .insert('12', { link: 'https://quilljs.com' })
@@ -18,9 +19,9 @@ describe('Link', function () {
   });
 
   it('add invalid', function () {
-    const editor = this.initialize(Editor, '<p>0123</p>');
+    const editor = initialize(Editor, '<p>0123</p>');
     editor.formatText(1, 2, { link: 'javascript:alert(0);' });
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('0')
         .insert('12', { link: Link.SANITIZED_URL })
@@ -29,9 +30,9 @@ describe('Link', function () {
   });
 
   it('add non-whitelisted protocol', function () {
-    const editor = this.initialize(Editor, '<p>0123</p>');
+    const editor = initialize(Editor, '<p>0123</p>');
     editor.formatText(1, 2, { link: 'gopher://quilljs.com' });
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('0')
         .insert('12', { link: Link.SANITIZED_URL })
@@ -43,12 +44,12 @@ describe('Link', function () {
   });
 
   it('change', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       '<p>0<a href="https://github.com" target="_blank" rel="noopener noreferrer">12</a>3</p>',
     );
     editor.formatText(1, 2, { link: 'https://quilljs.com' });
-    expect(editor.getDelta()).toEqual(
+    expect(editor.getDelta()).toStrictEqual(
       new Delta()
         .insert('0')
         .insert('12', { link: 'https://quilljs.com' })
@@ -60,7 +61,7 @@ describe('Link', function () {
   });
 
   it('remove', function () {
-    const editor = this.initialize(
+    const editor = initialize(
       Editor,
       '<p>0<a class="ql-size-large" href="https://quilljs.com" target="_blank" rel="noopener noreferrer">12</a>3</p>',
     );
@@ -69,7 +70,7 @@ describe('Link', function () {
       .insert('0')
       .insert('12', { size: 'large' })
       .insert('3\n');
-    expect(editor.getDelta()).toEqual(delta);
+    expect(editor.getDelta()).toStrictEqual(delta);
     expect(editor.scroll.domNode).toEqualHTML(
       '<p>0<span class="ql-size-large">12</span>3</p>',
     );

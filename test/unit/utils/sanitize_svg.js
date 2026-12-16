@@ -17,8 +17,8 @@ describe('sanitizeSvg', function () {
 
     expect(output).not.toBeNull();
     expect(circle).not.toBeNull();
-    expect(circle.getAttribute('cx')).toEqual('10');
-    expect(circle.getAttribute('r')).toEqual('5');
+    expect(circle.getAttribute('cx')).toStrictEqual('10');
+    expect(circle.getAttribute('r')).toStrictEqual('5');
   });
 
   it('should remove banned and unknown tags', function () {
@@ -30,7 +30,7 @@ describe('sanitizeSvg', function () {
 
     expect(doc.querySelector('script')).toBeNull();
     expect(doc.querySelector('unknown')).toBeNull();
-    expect(doc.querySelectorAll('circle').length).toEqual(1);
+    expect(doc.querySelectorAll('circle').length).toStrictEqual(1);
   });
 
   it('should remove banned attributes', function () {
@@ -43,11 +43,11 @@ describe('sanitizeSvg', function () {
     const g = doc.querySelector('g');
     const circle = doc.querySelector('circle');
 
-    expect(svg.hasAttribute('foo')).toBeFalse();
-    expect(g.hasAttribute('bar')).toBeFalse();
-    expect(g.hasAttribute('custom')).toBeFalse();
-    expect(circle.hasAttribute('bad')).toBeFalse();
-    expect(circle.getAttribute('cx')).toEqual('5');
+    expect(svg.hasAttribute('foo')).toBe(false);
+    expect(g.hasAttribute('bar')).toBe(false);
+    expect(g.hasAttribute('custom')).toBe(false);
+    expect(circle.hasAttribute('bad')).toBe(false);
+    expect(circle.getAttribute('cx')).toStrictEqual('5');
   });
 
   it('should strip event handler attributes', function () {
@@ -59,8 +59,8 @@ describe('sanitizeSvg', function () {
     const g = doc.querySelector('g');
     const circle = doc.querySelector('circle');
 
-    expect(g.hasAttribute('onclick')).toBeFalse();
-    expect(circle.hasAttribute('onmouseover')).toBeFalse();
+    expect(g.hasAttribute('onclick')).toBe(false);
+    expect(circle.hasAttribute('onmouseover')).toBe(false);
   });
 
   it('should keep safe href (#anchor)', function () {
@@ -71,7 +71,7 @@ describe('sanitizeSvg', function () {
     const doc = new DOMParser().parseFromString(output, 'image/svg+xml');
     const a = doc.querySelector('a');
 
-    expect(a.getAttribute('href')).toEqual('#anchor');
+    expect(a.getAttribute('href')).toStrictEqual('#anchor');
   });
 
   it('should keep data:image href and remove others (data, http, https, javascript)', function () {
@@ -92,11 +92,11 @@ describe('sanitizeSvg', function () {
     const a4 = doc.getElementById('a4');
     const a5 = doc.getElementById('a5');
 
-    expect(a1.getAttribute('href')).toEqual('data:image/png;base64,AAAA');
-    expect(a2.hasAttribute('href')).toBeFalse();
-    expect(a3.hasAttribute('href')).toBeFalse();
-    expect(a4.hasAttribute('href')).toBeFalse();
-    expect(a5.hasAttribute('href')).toBeFalse();
+    expect(a1.getAttribute('href')).toStrictEqual('data:image/png;base64,AAAA');
+    expect(a2.hasAttribute('href')).toBe(false);
+    expect(a3.hasAttribute('href')).toBe(false);
+    expect(a4.hasAttribute('href')).toBe(false);
+    expect(a5.hasAttribute('href')).toBe(false);
   });
 
   it('should sanitize nested structure recursively', function () {
@@ -109,7 +109,7 @@ describe('sanitizeSvg', function () {
 
     expect(doc.querySelector('script')).toBeNull();
     expect(circle).not.toBeNull();
-    expect(circle.hasAttribute('onclick')).toBeFalse();
+    expect(circle.hasAttribute('onclick')).toBe(false);
   });
 
   it('should preserve allowed attributes (fill, stroke, transform, id)', function () {
@@ -122,14 +122,14 @@ describe('sanitizeSvg', function () {
     const g = doc.getElementById('grp');
     const path = doc.getElementById('p1');
 
-    expect(svg.getAttribute('id')).toEqual('root');
-    expect(svg.hasAttribute('foo')).toBeFalse();
-    expect(g.getAttribute('transform')).toEqual('translate(1,1)');
-    expect(g.hasAttribute('bar')).toBeFalse();
-    expect(path.getAttribute('fill')).toEqual('#fff');
-    expect(path.getAttribute('stroke')).toEqual('#000');
-    expect(path.getAttribute('stroke-width')).toEqual('2');
-    expect(path.hasAttribute('custom')).toBeFalse();
+    expect(svg.getAttribute('id')).toStrictEqual('root');
+    expect(svg.hasAttribute('foo')).toBe(false);
+    expect(g.getAttribute('transform')).toStrictEqual('translate(1,1)');
+    expect(g.hasAttribute('bar')).toBe(false);
+    expect(path.getAttribute('fill')).toStrictEqual('#fff');
+    expect(path.getAttribute('stroke')).toStrictEqual('#000');
+    expect(path.getAttribute('stroke-width')).toStrictEqual('2');
+    expect(path.hasAttribute('custom')).toBe(false);
   });
 
   it('should treat tag names case-insensitively and remove banned tags regardless of case', function () {
@@ -142,7 +142,7 @@ describe('sanitizeSvg', function () {
     const script1 = doc.querySelector('SCRIPT');
     const script2 = doc.querySelector('ScRiPt');
 
-    expect(svg.getAttribute('viewBox')).toEqual('0 1 2 3');
+    expect(svg.getAttribute('viewBox')).toStrictEqual('0 1 2 3');
     expect(script1).toBeNull();
     expect(script2).toBeNull();
   });
