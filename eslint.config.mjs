@@ -1,6 +1,5 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import { defineConfig, globalIgnores } from 'eslint/config';
-import babel from '@babel/eslint-plugin';
 import globals from 'globals';
 import devextremeJavascriptConfig from 'eslint-config-devextreme/javascript';
 
@@ -12,10 +11,6 @@ export default defineConfig([globalIgnores([
 ]),
 ...devextremeJavascriptConfig,
 {
-  plugins: {
-    '@babel': babel,
-  },
-
   languageOptions: {
     globals: {
       ...globals.browser,
@@ -24,14 +19,6 @@ export default defineConfig([globalIgnores([
 
     ecmaVersion: 2020,
     sourceType: 'module',
-  },
-
-  settings: {
-    'import/resolver': {
-      webpack: {
-        config: '_develop/webpack.config.js',
-      },
-    },
   },
 
   rules: {
