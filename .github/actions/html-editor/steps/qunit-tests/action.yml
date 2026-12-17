@@ -90,11 +90,11 @@ runs:
         echo "version=$version" >> "$GITHUB_OUTPUT"
 
     - name: Setup Chrome
+      id: setup-chrome
       if: steps.chrome.outputs.version != ''
-      uses: ./devextreme-repo/.github/actions/setup-chrome
+      uses: browser-actions/setup-chrome@v2
       with:
         chrome-version: ${{ steps.chrome.outputs.version }}
-        runner-type: github_hosted
 
     - name: QUnit tests
       shell: bash
@@ -102,6 +102,7 @@ runs:
       env:
         # docker-ci.sh adds CONSTEL to the run URL as is: include keeps only the HtmlEditor tests.
         CONSTEL: ui.editors&include=DevExpress.ui.widgets.htmlEditor,DevExpress.serverSide.htmlEditor
+        CHROME_CMD: ${{ steps.setup-chrome.outputs.chrome-path }}
         JQUERY: 'false'
         NORENOVATION: 'false'
         GITHUBACTION: 'true'
