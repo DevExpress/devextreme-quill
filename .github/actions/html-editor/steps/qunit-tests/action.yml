@@ -1,68 +1,119 @@
 name: HtmlEditor QUnit tests
-description: HtmlEditor QUnit tests step
+description: Runs the HtmlEditor QUnit tests of a DevExtreme branch with this Quill build
 inputs:
   branch:
-    description: DevExtreme branch to checkout
+    description: DevExtreme branch
     required: true
-  working-directory:
-    description: DevExtreme checkout directory
-    required: true
-    default: devextreme-repo
-  devextreme-package-directory:
-    description: DevExtreme package path
-    required: true
-    default: devextreme-repo
-  test-suite:
-    description: QUnit test suite to run
-    required: true
+  build-target:
+    description: The Nx target that builds DevExtreme for the QUnit tests in this branch
+    default: build:dev
 runs:
   using: composite
   steps:
-    - name: Prepare HtmlEditor
-      uses: ./quill-repo/.github/actions/html-editor/common/prepare
+    - name: Checkout DevExtreme
+      uses: actions/checkout@v6
       with:
-        branch: ${{ inputs.branch }}
-        working-directory: ${{ inputs.working-directory }}
+        repository: DevExpress/DevExtreme
+        ref: ${{ inputs.branch }}
+        path: devextreme-repo
 
-    - name: Install httping
+    - name: Install pnpm
+      uses: pnpm/action-setup@v6
+      with:
+        package_json_file: devextreme-repo/package.json
+
+    - name: Use Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version-file: devextreme-repo/.node-version
+        cache: pnpm
+        cache-dependency-path: devextreme-repo/pnpm-lock.yaml
+
+    - name: Install dependencies
       shell: bash
-      working-directory: ${{ inputs.working-directory }}
-      run: sudo apt-get install httping
+      working-directory: devextreme-repo
+      run: pnpm install --frozen-lockfile
 
-    - name: Download artifact
-      uses: ./quill-repo/.github/actions/html-editor/common/get-artifact
+    - name: Get the DevExtreme commit
+      id: commit
+      shell: bash
+      working-directory: devextreme-repo
+      run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+    - name: Restore the DevExtreme build
+      id: restore-build
+      uses: actions/cache/restore@v5
       with:
-        branch: ${{ inputs.branch }}
-        working-directory: ${{ inputs.devextreme-package-directory }}
+        path: |
+          devextreme-repo/packages/devextreme/artifacts
+          devextreme-repo/packages/devextreme-scss/scss/bundles
+        key: devextreme-build-${{ inputs.branch }}-${{ steps.commit.outputs.sha }}
 
-    - name: Download quill artifact
+    - name: Build DevExtreme
+      if: steps.restore-build.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: devextreme-repo/packages/devextreme
+      env:
+        DEVEXTREME_TEST_CI: 'true'
+      run: pnpm exec nx ${{ inputs.build-target }}
+
+    - name: Save the DevExtreme build
+      if: steps.restore-build.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: |
+          devextreme-repo/packages/devextreme/artifacts
+          devextreme-repo/packages/devextreme-scss/scss/bundles
+        key: ${{ steps.restore-build.outputs.cache-primary-key }}
+
+    - name: Download Quill
       uses: ./quill-repo/.github/actions/quill/common/get-artifact
       with:
-        working-directory: ./quill-repo
+        working-directory: quill-repo
 
-    - name: Link devextreme-quill to global
+    # The tests load devextreme-quill/dist/dx-quill.js from node_modules.
+    # The installed files are hard links to the pnpm store: replace them, do not write into them.
+    - name: Use this Quill build in DevExtreme
       shell: bash
-      working-directory: ./quill-repo
-      run: npm link
+      working-directory: devextreme-repo/packages/devextreme
+      run: |
+        quill_directory=$(realpath node_modules/devextreme-quill)
+        rm -rf "$quill_directory/dist"
+        cp -r "$GITHUB_WORKSPACE/quill-repo/dist" "$quill_directory/dist"
 
-    - name: Link devextreme-quill to monorepo
+    - name: Get the Chrome version of the DevExtreme QUnit tests
+      id: chrome
       shell: bash
-      working-directory: ${{ inputs.devextreme-package-directory }}
-      run: npm link devextreme-quill
+      working-directory: devextreme-repo
+      run: |
+        version=$(sed -n -E "s/^ *chrome-version: '([^']+)'.*/\1/p" .github/workflows/qunit_tests.yml | head -n 1)
+        echo "version=$version" >> "$GITHUB_OUTPUT"
 
-    - name: Build dotnet
-      shell: bash
-      working-directory: ${{ inputs.devextreme-package-directory }}
-      run: dotnet build build/build-dotnet.sln
+    - name: Setup Chrome
+      if: steps.chrome.outputs.version != ''
+      uses: ./devextreme-repo/.github/actions/setup-chrome
+      with:
+        chrome-version: ${{ steps.chrome.outputs.version }}
+        runner-type: github_hosted
 
     - name: QUnit tests
       shell: bash
-      working-directory: ${{ inputs.devextreme-package-directory }}
+      working-directory: devextreme-repo/packages/devextreme
       env:
-        CONSTEL: ${{ inputs.test-suite }}
+        # docker-ci.sh adds CONSTEL to the run URL as is: include keeps only the HtmlEditor tests.
+        CONSTEL: ui.editors&include=DevExpress.ui.widgets.htmlEditor,DevExpress.serverSide.htmlEditor
+        JQUERY: 'false'
         NORENOVATION: 'false'
         GITHUBACTION: 'true'
-        TARGET: 'test'
+        TARGET: test
       run: |
         chmod +x ./docker-ci.sh
         ./docker-ci.sh
+
+    - name: Upload the QUnit log
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: qunit-log-${{ inputs.branch }}
+        path: devextreme-repo/packages/devextreme/testing/RawLog.txt
+        if-no-files-found: ignore
