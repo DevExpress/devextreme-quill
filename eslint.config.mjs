@@ -1,12 +1,17 @@
-/* eslint-disable import/no-extraneous-dependencies */
 import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import devextremeJavascriptConfig from 'eslint-config-devextreme/javascript';
+import devextremeTestcafeConfig from 'eslint-config-devextreme/testcafe';
+import devextremeTypescriptConfig from 'eslint-config-devextreme/typescript';
+
+const functionalTests = ['test/functional/**/*.ts'];
 
 export default defineConfig([globalIgnores([
   'dist/**/*',
   'docs/**/*',
   'node_modules/**/*',
+  'playground/css/**/*',
+  'playground/js/**/*',
   'test/functional/example/**/*',
 ]),
 ...devextremeJavascriptConfig,
@@ -27,7 +32,11 @@ export default defineConfig([globalIgnores([
     'class-methods-use-this': 'off',
 
     'import/no-extraneous-dependencies': ['error', {
-      devDependencies: ['_develop/*.js', '_develop/*.mjs', 'test/**/*.js'],
+      devDependencies: [
+        '_develop/**',
+        'test/**',
+        'eslint.config.mjs',
+      ],
     }],
 
     'no-param-reassign': 'off',
@@ -38,5 +47,86 @@ export default defineConfig([globalIgnores([
 
     'import/named': 'error',
     'max-classes-per-file': 'off',
+  },
+},
+{
+  // Build and test scripts that run in Node.js.
+  files: ['_develop/**/*.{js,mjs}', 'test/functional/runner.js'],
+
+  languageOptions: {
+    globals: globals.node,
+  },
+
+  rules: {
+    // The console is how these command-line scripts report progress and errors.
+    'no-console': 'off',
+  },
+},
+{
+  files: ['_develop/**/*.js', 'test/functional/runner.js'],
+
+  languageOptions: {
+    sourceType: 'commonjs',
+  },
+},
+{
+  // Classic script: it declares globals for the inline script of playground/index.html.
+  files: ['playground/**/*.js'],
+
+  languageOptions: {
+    sourceType: 'script',
+    parserOptions: {
+      ecmaFeatures: { globalReturn: false },
+    },
+  },
+},
+{
+  files: ['test/**/*.js'],
+
+  languageOptions: {
+    globals: globals.vitest,
+  },
+
+  rules: {
+    // The specs keep the `function` callbacks they had under Jasmine.
+    'func-names': 'off',
+    'prefer-arrow-callback': 'off',
+
+    // Tests create objects only to check what their constructors subscribe to.
+    'no-new': 'off',
+
+    // Tests pass `javascript:` URLs to check that the sanitizers reject them.
+    'no-script-url': 'off',
+  },
+},
+{
+  files: ['test/helpers/unit.js'],
+
+  rules: {
+    // `container` is replaced before every test, and the specs read it through the live binding.
+    'import/no-mutable-exports': 'off',
+  },
+},
+...[...devextremeTypescriptConfig, ...devextremeTestcafeConfig]
+  .map((config) => ({ ...config, files: functionalTests })),
+{
+  // TestCafe tests in TypeScript.
+  files: functionalTests,
+
+  languageOptions: {
+    globals: globals.node,
+    parserOptions: {
+      project: './test/functional/tsconfig.json',
+      tsconfigRootDir: import.meta.dirname,
+    },
+  },
+},
+{
+  files: ['eslint.config.mjs', '_develop/vitest.config.mjs'],
+
+  rules: {
+    // eslint-import-resolver-node ignores package "exports",
+    // and eslint/config and vitest/config are defined only there.
+    'import/no-unresolved': ['error', { ignore: ['^eslint/config$', '^vitest/config$'] }],
   },
 }]);

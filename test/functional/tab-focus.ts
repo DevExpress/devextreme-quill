@@ -1,4 +1,3 @@
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { ClientFunction } from 'testcafe';
 import { getEditorSelector } from './helpers';
 import url from './helpers/getPageUrl';

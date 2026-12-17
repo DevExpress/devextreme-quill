@@ -10,8 +10,6 @@ import {
 import { container, initialize } from '../../helpers/unit';
 
 describe('Table Module', function () {
-  let quill;
-
   beforeAll(function () {
     Quill.register({ 'modules/table': TableLite }, true);
   });
@@ -496,6 +494,7 @@ describe('Table Module', function () {
   });
 
   describe('modify table', function () {
+    let quill;
     let table;
 
     beforeEach(function () {
@@ -746,6 +745,8 @@ describe('Table Module', function () {
   });
 
   describe('customize table', function () {
+    let quill;
+
     beforeEach(function () {
       const tableHTML = `
         <table>
@@ -813,6 +814,8 @@ describe('Table Module', function () {
   });
 
   describe('customize table with headers', function () {
+    let quill;
+
     beforeEach(function () {
       const tableHTML = `
         <table>

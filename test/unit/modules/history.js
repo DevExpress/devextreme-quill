@@ -74,7 +74,7 @@ describe('History', function () {
     });
 
     it('limits undo stack size', function () {
-      const quill = new Quill(container.firstChild, {
+      quill = new Quill(container.firstChild, {
         modules: {
           history: { delay: 0, maxStack: 2 },
         },
