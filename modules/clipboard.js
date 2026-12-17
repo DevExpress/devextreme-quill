@@ -111,9 +111,10 @@ class Clipboard extends Module {
     element.textContent = text;
     const node = element.childNodes[0];
 
-    return matchers.reduce((delta, matcher) => {
-      return matcher(node, delta, this.quill.scroll);
-    }, new Delta());
+    return matchers.reduce(
+      (delta, matcher) => matcher(node, delta, this.quill.scroll),
+      new Delta(),
+    );
   }
 
   applyMatchers(html, keepLastNewLine, formats = {}) {
@@ -308,9 +309,10 @@ Clipboard.DEFAULTS = {
 
 function applyFormat(delta, format, value) {
   if (typeof format === 'object') {
-    return Object.keys(format).reduce((newDelta, key) => {
-      return applyFormat(newDelta, key, format[key]);
-    }, delta);
+    return Object.keys(format).reduce(
+      (newDelta, key) => applyFormat(newDelta, key, format[key]),
+      delta,
+    );
   }
   return delta.reduce((newDelta, op) => {
     if (op.attributes && op.attributes[format]) {
@@ -393,9 +395,7 @@ function isPre(node) {
 function traverse(scroll, node, elementMatchers, textMatchers, nodeMatches, multilineParagraph) {
   // Post-order
   if (node.nodeType === node.TEXT_NODE) {
-    return textMatchers.reduce((delta, matcher) => {
-      return matcher(node, delta, scroll);
-    }, new Delta());
+    return textMatchers.reduce((delta, matcher) => matcher(node, delta, scroll), new Delta());
   }
   if (node.nodeType === node.ELEMENT_NODE) {
     return Array.from(node.childNodes || []).reduce((delta, childNode, idx, allNodes) => {
@@ -414,13 +414,12 @@ function traverse(scroll, node, elementMatchers, textMatchers, nodeMatches, mult
 
       if (childNode.nodeType === node.ELEMENT_NODE) {
         multilineParagraph = childNode.tagName.toLowerCase() === 'br';
-        childrenDelta = elementMatchers.reduce((reducedDelta, matcher) => {
-          return matcher(childNode, reducedDelta, scroll);
-        }, childrenDelta);
+        childrenDelta = elementMatchers.reduce(
+          (reducedDelta, matcher) => matcher(childNode, reducedDelta, scroll),
+          childrenDelta,
+        );
         childrenDelta = (nodeMatches.get(childNode) || []).reduce(
-          (reducedDelta, matcher) => {
-            return matcher(childNode, reducedDelta, scroll);
-          },
+          (reducedDelta, matcher) => matcher(childNode, reducedDelta, scroll),
           childrenDelta,
         );
       }

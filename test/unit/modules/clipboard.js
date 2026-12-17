@@ -59,9 +59,7 @@ describe('Clipboard', () => {
           ...clipboardEvent,
           clipboardData: {
             ...clipboardData,
-            getData: (type) => {
-              return type === 'text/html' ? '<p style="text-align: right;">123</p>' : '123';
-            },
+            getData: (type) => (type === 'text/html' ? '<p style="text-align: right;">123</p>' : '123'),
           },
         };
 
@@ -103,9 +101,7 @@ describe('Clipboard', () => {
             ...clipboardEvent,
             clipboardData: {
               ...clipboardData,
-              getData: (type) => {
-                return type === 'text/html' ? '<p style="text-align: right;">123</p>' : '123';
-              },
+              getData: (type) => (type === 'text/html' ? '<p style="text-align: right;">123</p>' : '123'),
             },
           };
 

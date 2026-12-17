@@ -203,18 +203,10 @@ describe('Keyboard', () => {
           handler();
         },
         hasFocus: () => true,
-        getSelection: () => {
-          return { index: 0, length: 0 };
-        },
-        getFormat: () => {
-          return {};
-        },
-        getLine: () => {
-          return [{ length: () => 0 }, 0];
-        },
-        getLeaf: () => {
-          return [0, 0];
-        },
+        getSelection: () => ({ index: 0, length: 0 }),
+        getFormat: () => ({}),
+        getLine: () => [{ length: () => 0 }, 0],
+        getLeaf: () => [0, 0],
       };
       const fakeEvent = {
         key: 'b',

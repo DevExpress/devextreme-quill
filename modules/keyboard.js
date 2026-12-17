@@ -72,9 +72,7 @@ const SHORTKEY = hasWindow() && /Mac/i.test(navigator.platform) ? 'metaKey' : 'c
 class Keyboard extends Module {
   static match(evt, binding) {
     if (
-      ['altKey', 'ctrlKey', 'metaKey', 'shiftKey'].some((key) => {
-        return !!binding[key] !== evt[key] && binding[key] !== null;
-      })
+      ['altKey', 'ctrlKey', 'metaKey', 'shiftKey'].some((key) => !!binding[key] !== evt[key] && binding[key] !== null)
     ) {
       return false;
     }

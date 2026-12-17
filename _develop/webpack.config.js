@@ -29,9 +29,7 @@ const source = [
   'modules',
   'themes',
   'utils',
-].map((file) => {
-  return path.resolve(__dirname, '..', file);
-});
+].map((file) => path.resolve(__dirname, '..', file));
 
 const babelLoader = {
   loader: 'babel-loader',

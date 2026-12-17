@@ -119,9 +119,7 @@ class Editor {
   }
 
   getDelta() {
-    return this.scroll.lines().reduce((delta, line) => {
-      return delta.concat(line.delta());
-    }, new Delta());
+    return this.scroll.lines().reduce((delta, line) => delta.concat(line.delta()), new Delta());
   }
 
   getFormat(index, length = 0) {

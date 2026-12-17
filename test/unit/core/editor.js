@@ -301,9 +301,7 @@ describe('Editor', () => {
     it('delta should be empty when deltaContainsRetain returns false(T1200561)', () => {
       const editor = initialize(Editor, '<p></p>');
 
-      editor.deltaContainsRetain = () => {
-        return false;
-      };
+      editor.deltaContainsRetain = () => false;
 
       const sourceDelta = new Delta().insert('123');
       editor.update(sourceDelta);
@@ -318,9 +316,7 @@ describe('Editor', () => {
     it('delta should be empty when deltaContainsRetain returns true(T1200561)', () => {
       const editor = initialize(Editor, '<p></p>');
 
-      editor.deltaContainsRetain = () => {
-        return true;
-      };
+      editor.deltaContainsRetain = () => true;
 
       const sourceDelta = new Delta().insert('123');
       editor.update(sourceDelta);

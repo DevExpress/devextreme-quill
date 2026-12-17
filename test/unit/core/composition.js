@@ -46,9 +46,7 @@ function getScrollMock(target) {
           });
         },
       },
-      find: () => {
-        return new Block({ query() {} }, target);
-      },
+      find: () => new Block({ query() {} }, target),
       batchStart: () => {
         batchStartCallCount += 1;
       },

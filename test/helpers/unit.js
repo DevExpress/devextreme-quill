@@ -113,14 +113,14 @@ function compareNodes(node1, node2, ignoredAttributes = []) {
     if (node1.tagName !== node2.tagName) {
       return `Expected tagName '${node1.tagName}' to equal '${node2.tagName}'`;
     }
-    const [attr1, attr2] = [node1, node2].map((node) => {
-      return Array.from(node.attributes || []).reduce((attr, elem) => {
+    const [attr1, attr2] = [node1, node2].map(
+      (node) => Array.from(node.attributes || []).reduce((attr, elem) => {
         if (ignoredAttributes.indexOf(elem.name) < 0) {
           attr[elem.name] = elem.name === 'style' ? elem.value.trim() : elem.value;
         }
         return attr;
-      }, {});
-    });
+      }, {}),
+    );
     if (!isEqual(attr1, attr2)) {
       return `Expected attributes ${JSON.stringify(attr1)} to equal ${JSON.stringify(attr2)}`;
     }

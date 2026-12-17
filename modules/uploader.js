@@ -97,30 +97,29 @@ Uploader.DEFAULTS = {
   ],
   imageBlot: 'image',
   handler(range, files, blotName) {
-    const promises = files.map((file) => {
-      return new Promise((resolve) => {
-        const svgType = 'image/svg+xml';
-        const reader = new FileReader();
-        if (file.type === svgType) {
-          reader.onload = (event) => {
-            let { result } = event.target;
-            result = sanitizeSvg(result);
-            const blob = new Blob([result], { type: svgType });
-            const blobReader = new FileReader();
-            blobReader.onload = (e) => resolve(e.target.result);
-            blobReader.readAsDataURL(blob);
-          };
-          reader.readAsText(file);
-        } else {
-          reader.onload = (event) => resolve(event.target.result);
-          reader.readAsDataURL(file);
-        }
-      });
-    });
+    const promises = files.map((file) => new Promise((resolve) => {
+      const svgType = 'image/svg+xml';
+      const reader = new FileReader();
+      if (file.type === svgType) {
+        reader.onload = (event) => {
+          let { result } = event.target;
+          result = sanitizeSvg(result);
+          const blob = new Blob([result], { type: svgType });
+          const blobReader = new FileReader();
+          blobReader.onload = (e) => resolve(e.target.result);
+          blobReader.readAsDataURL(blob);
+        };
+        reader.readAsText(file);
+      } else {
+        reader.onload = (event) => resolve(event.target.result);
+        reader.readAsDataURL(file);
+      }
+    }));
     Promise.all(promises).then((images) => {
-      const update = images.reduce((delta, image) => {
-        return delta.insert({ [blotName]: image });
-      }, new Delta().retain(range.index).delete(range.length));
+      const update = images.reduce(
+        (delta, image) => delta.insert({ [blotName]: image }),
+        new Delta().retain(range.index).delete(range.length),
+      );
       this.quill.updateContents(update, Emitter.sources.USER);
       this.quill.setSelection(
         range.index + images.length,

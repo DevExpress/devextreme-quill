@@ -113,9 +113,10 @@ class SyntaxCodeBlockContainer extends CodeBlockContainer {
     const language = SyntaxCodeBlock.formats(this.children.head.domNode);
     if (forced || this.forceNext || this.cachedText !== text) {
       if (text.trim().length > 0 || this.cachedText == null) {
-        const oldDelta = this.children.reduce((delta, child) => {
-          return delta.concat(blockDelta(child, false));
-        }, new Delta());
+        const oldDelta = this.children.reduce(
+          (delta, child) => delta.concat(blockDelta(child, false)),
+          new Delta(),
+        );
         const delta = highlight(text, language);
         oldDelta.diff(delta).reduce((index, { retain, attributes }) => {
           // Should be all retains
@@ -283,12 +284,10 @@ class Syntax extends Module {
         },
       ],
       [
-        (node, delta) => {
-          return node.data.split('\n').reduce((memo, nodeText, i) => {
-            if (i !== 0) memo.insert('\n', { [CodeBlock.blotName]: language });
-            return memo.insert(nodeText);
-          }, delta);
-        },
+        (node, delta) => node.data.split('\n').reduce((memo, nodeText, i) => {
+          if (i !== 0) memo.insert('\n', { [CodeBlock.blotName]: language });
+          return memo.insert(nodeText);
+        }, delta),
       ],
       new WeakMap(),
     );

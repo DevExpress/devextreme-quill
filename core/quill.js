@@ -157,9 +157,7 @@ class Quill {
     [index, length, , source] = overload(index, length, source);
     return modify.call(
       this,
-      () => {
-        return this.editor.deleteText(index, length);
-      },
+      () => this.editor.deleteText(index, length),
       source,
       index,
       -1 * length,
@@ -228,9 +226,7 @@ class Quill {
     );
     return modify.call(
       this,
-      () => {
-        return this.editor.formatLine(index, length, formats);
-      },
+      () => this.editor.formatLine(index, length, formats),
       source,
       index,
       0,
@@ -249,9 +245,7 @@ class Quill {
     );
     return modify.call(
       this,
-      () => {
-        return this.editor.formatText(index, length, formats);
-      },
+      () => this.editor.formatText(index, length, formats),
       source,
       index,
       0,
@@ -341,9 +335,7 @@ class Quill {
   insertEmbed(index, embed, value, source = Quill.sources.API) {
     return modify.call(
       this,
-      () => {
-        return this.editor.insertEmbed(index, embed, value);
-      },
+      () => this.editor.insertEmbed(index, embed, value),
       source,
       index,
     );
@@ -355,9 +347,7 @@ class Quill {
     [index, , formats, source] = overload(index, 0, name, value, source);
     return modify.call(
       this,
-      () => {
-        return this.editor.insertText(index, text, formats);
-      },
+      () => this.editor.insertText(index, text, formats),
       source,
       index,
       text.length,
@@ -384,9 +374,7 @@ class Quill {
     [index, length, , source] = overload(index, length, source);
     return modify.call(
       this,
-      () => {
-        return this.editor.removeFormat(index, length);
-      },
+      () => this.editor.removeFormat(index, length),
       source,
       index,
     );

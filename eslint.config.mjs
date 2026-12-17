@@ -27,7 +27,6 @@ export default defineConfig([globalIgnores([
   },
 
   rules: {
-    'arrow-body-style': 'off',
     'class-methods-use-this': 'off',
 
     'import/no-extraneous-dependencies': ['error', {
@@ -44,7 +43,6 @@ export default defineConfig([globalIgnores([
       functions: false,
     }],
 
-    'import/named': 'error',
     'max-classes-per-file': 'off',
   },
 },

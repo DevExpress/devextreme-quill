@@ -127,17 +127,13 @@ function endsWithNewlineChange(scroll, delta) {
     return typeof lastOp.insert === 'string' && lastOp.insert.endsWith('\n');
   }
   if (lastOp.attributes != null) {
-    return Object.keys(lastOp.attributes).some((attr) => {
-      return scroll.query(attr, Scope.BLOCK) != null;
-    });
+    return Object.keys(lastOp.attributes).some((attr) => scroll.query(attr, Scope.BLOCK) != null);
   }
   return false;
 }
 
 function getLastChangeIndex(scroll, delta) {
-  const deleteLength = delta.reduce((length, op) => {
-    return length + (op.delete || 0);
-  }, 0);
+  const deleteLength = delta.reduce((length, op) => length + (op.delete || 0), 0);
   let changeIndex = delta.length() - deleteLength;
   if (endsWithNewlineChange(scroll, delta)) {
     changeIndex -= 1;

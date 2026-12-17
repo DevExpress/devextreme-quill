@@ -133,11 +133,9 @@ class Cursor extends EmbedBlot {
 
   update(mutations, context) {
     if (
-      mutations.some((mutation) => {
-        return (
-          mutation.type === 'characterData' && mutation.target === this.textNode
-        );
-      })
+      mutations.some((mutation) => (
+        mutation.type === 'characterData' && mutation.target === this.textNode
+      ))
     ) {
       const range = this.restore();
       if (range) context.range = range;
