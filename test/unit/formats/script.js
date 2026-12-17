@@ -1,8 +1,8 @@
 import Editor from '../../../core/editor';
 import { initialize } from '../../helpers/unit';
 
-describe('Script', function () {
-  it('add', function () {
+describe('Script', () => {
+  it('add', () => {
     const editor = initialize(
       Editor,
       '<p>a<sup>2</sup> + b2 = c<sup>2</sup></p>',
@@ -13,7 +13,7 @@ describe('Script', function () {
     );
   });
 
-  it('remove', function () {
+  it('remove', () => {
     const editor = initialize(
       Editor,
       '<p>a<sup>2</sup> + b<sup>2</sup></p>',
@@ -22,7 +22,7 @@ describe('Script', function () {
     expect(editor.scroll.domNode).toEqualHTML('<p>a2 + b<sup>2</sup></p>');
   });
 
-  it('replace', function () {
+  it('replace', () => {
     const editor = initialize(
       Editor,
       '<p>a<sup>2</sup> + b<sup>2</sup></p>',

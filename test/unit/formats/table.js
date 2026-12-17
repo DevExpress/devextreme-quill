@@ -45,27 +45,27 @@ const tableHTML = `
     </tbody>
   </table>`;
 
-describe('Table', function () {
-  beforeAll(function () {
+describe('Table', () => {
+  beforeAll(() => {
     TableLite.register();
   });
-  afterAll(function () {
+  afterAll(() => {
     TableMain.register();
   });
 
-  it('initialize', function () {
+  it('initialize', () => {
     const editor = initialize(Editor, tableHTML);
     expect(editor.getDelta()).toStrictEqual(tableDelta);
     expect(container).toEqualHTML(tableHTML);
   });
 
-  it('add', function () {
+  it('add', () => {
     const editor = initialize(Editor, '');
     editor.applyDelta(new Delta([...tableDelta.ops]).delete(1));
     expect(container).toEqualHTML(tableHTML);
   });
 
-  it('add format plaintext', function () {
+  it('add format plaintext', () => {
     const editor = initialize(Editor, '<p>Test</p>');
     editor.formatLine(0, 5, { table: 'a' });
     expect(container).toEqualHTML(
@@ -73,7 +73,7 @@ describe('Table', function () {
     );
   });
 
-  it('add format replace', function () {
+  it('add format replace', () => {
     const editor = initialize(Editor, '<h1>Test</h1>');
     editor.formatLine(0, 5, { table: 'a' });
     expect(container).toEqualHTML(
@@ -81,7 +81,7 @@ describe('Table', function () {
     );
   });
 
-  it('remove format plaintext', function () {
+  it('remove format plaintext', () => {
     const editor = initialize(
       Editor,
       '<table><tr><td data-tablelite-row="a">Test</td></tr></table>',
@@ -90,7 +90,7 @@ describe('Table', function () {
     expect(container).toEqualHTML('<p>Test</p>');
   });
 
-  it('remove format replace', function () {
+  it('remove format replace', () => {
     const editor = initialize(
       Editor,
       '<table><tr><td data-tablelite-row="a">Test</td></tr></table>',
@@ -99,7 +99,7 @@ describe('Table', function () {
     expect(container).toEqualHTML('<h1>Test</h1>');
   });
 
-  it('group rows', function () {
+  it('group rows', () => {
     const editor = initialize(
       Editor,
       `
@@ -121,7 +121,7 @@ describe('Table', function () {
     `);
   });
 
-  it('split rows', function () {
+  it('split rows', () => {
     const editor = initialize(
       Editor,
       `
@@ -143,7 +143,7 @@ describe('Table', function () {
     `);
   });
 
-  it('group and split rows', function () {
+  it('group and split rows', () => {
     const editor = initialize(
       Editor,
       `
@@ -166,7 +166,7 @@ describe('Table', function () {
     `);
   });
 
-  it.skip('group and split multiple rows', function () {
+  it.skip('group and split multiple rows', () => {
     const editor = initialize(
       Editor,
       `
@@ -194,7 +194,7 @@ describe('Table', function () {
     `);
   });
 
-  it('balance cells', function () {
+  it('balance cells', () => {
     const editor = initialize(
       Editor,
       `<table>
@@ -238,7 +238,7 @@ describe('Table', function () {
     );
   });
 
-  it('format', function () {
+  it('format', () => {
     const editor = initialize(Editor, '<p>a</p><p>b</p><p>1</p><p>2</p>');
     editor.formatLine(0, 4, { table: 'a' });
     editor.formatLine(4, 4, { table: 'b' });
@@ -258,7 +258,7 @@ describe('Table', function () {
     );
   });
 
-  it('applyDelta', function () {
+  it('applyDelta', () => {
     const editor = initialize(Editor, '<p><br></p>');
     editor.applyDelta(
       new Delta().insert('\n\n', { table: 'a' }).insert('\n\n', { table: 'b' }),
@@ -280,7 +280,7 @@ describe('Table', function () {
     );
   });
 
-  it('unbalanced table applyDelta', function () {
+  it('unbalanced table applyDelta', () => {
     const editor = initialize(Editor, '<p><br></p>');
     editor.applyDelta(
       new Delta()
@@ -311,7 +311,7 @@ describe('Table', function () {
     );
   });
 
-  it('existing table applyDelta', function () {
+  it('existing table applyDelta', () => {
     const editor = initialize(
       Editor,
       `
@@ -349,7 +349,7 @@ describe('Table', function () {
     );
   });
 
-  it('render header cells as data cells', function () {
+  it('render header cells as data cells', () => {
     const tableWithHeader = `
     <table>
       <thead>

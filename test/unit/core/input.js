@@ -32,8 +32,8 @@ function getQuillMock() {
   };
 }
 
-describe('subscriptions', function () {
-  it('subscription on beforeinput event should be', function () {
+describe('subscriptions', () => {
+  it('subscription on beforeinput event should be', () => {
     const quillMock = getQuillMock();
 
     const { quill } = quillMock;
@@ -48,7 +48,7 @@ describe('subscriptions', function () {
     expect(typeof args[0].handler).toStrictEqual('function');
   });
 
-  it('subscription on COMPOSITION_BEFORE_START event should be', function () {
+  it('subscription on COMPOSITION_BEFORE_START event should be', () => {
     const quillMock = getQuillMock();
 
     const { quill } = quillMock;

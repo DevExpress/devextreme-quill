@@ -59,8 +59,8 @@ function getScrollMock(target) {
   };
 }
 
-describe('composition events', function () {
-  it('subscription on compositionstart and compositionend events should be', function () {
+describe('composition events', () => {
+  it('subscription on compositionstart and compositionend events should be', () => {
     const scrollMock = getScrollMock({});
 
     new Composition(scrollMock.scroll, {});
@@ -76,13 +76,13 @@ describe('composition events', function () {
     expect(typeof addEventListenerCallsArgs[1].callback).toStrictEqual('function');
   });
 
-  describe('events triggering', function () {
+  describe('events triggering', () => {
     let emitMock;
     let scrollMock;
     let eventArg;
     let composition;
 
-    beforeEach(function () {
+    beforeEach(() => {
       const target = document.createElement('p');
       emitMock = getEmitterMock();
 
@@ -98,7 +98,7 @@ describe('composition events', function () {
       );
     });
 
-    it('batchStart should be called when compositionstart event triggered', function () {
+    it('batchStart should be called when compositionstart event triggered', () => {
       const { addEventListenerCallsArgs } = scrollMock.getAddEventListenerArgs();
 
       addEventListenerCallsArgs[0].callback(eventArg);
@@ -112,7 +112,7 @@ describe('composition events', function () {
       expect(emitArgs[1].eventName).toStrictEqual(Emitter.events.COMPOSITION_START);
     });
 
-    it('batchEnd should be called when compositionend event triggered', function () {
+    it('batchEnd should be called when compositionend event triggered', () => {
       const { addEventListenerCallsArgs } = scrollMock.getAddEventListenerArgs();
 
       addEventListenerCallsArgs[0].callback(eventArg);
@@ -127,13 +127,13 @@ describe('composition events', function () {
       expect(emitArgs[3].eventName).toStrictEqual(Emitter.events.COMPOSITION_END);
     });
 
-    it('isCompositionInProgress should return false when composition is not started', function () {
+    it('isCompositionInProgress should return false when composition is not started', () => {
       const isCompositionStarted = composition.isCompositionInProgress();
 
       expect(isCompositionStarted).toStrictEqual(false);
     });
 
-    it('isCompositionInProgress should return true when composition is started', function () {
+    it('isCompositionInProgress should return true when composition is started', () => {
       const { addEventListenerCallsArgs } = scrollMock.getAddEventListenerArgs();
 
       addEventListenerCallsArgs[0].callback(eventArg);
@@ -143,7 +143,7 @@ describe('composition events', function () {
       expect(isCompositionStarted).toStrictEqual(true);
     });
 
-    it('isCompositionInProgress should return false when composition is ended', function () {
+    it('isCompositionInProgress should return false when composition is ended', () => {
       const { addEventListenerCallsArgs } = scrollMock.getAddEventListenerArgs();
 
       addEventListenerCallsArgs[0].callback(eventArg);

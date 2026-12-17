@@ -2,8 +2,8 @@ import Delta from 'quill-delta';
 import Editor from '../../../core/editor';
 import { initialize } from '../../helpers/unit';
 
-describe('Indent', function () {
-  it('+1', function () {
+describe('Indent', () => {
+  it('+1', () => {
     const editor = initialize(
       Editor,
       '<ol><li data-list="bullet">0123</li></ol>',
@@ -17,7 +17,7 @@ describe('Indent', function () {
     );
   });
 
-  it('-1', function () {
+  it('-1', () => {
     const editor = initialize(
       Editor,
       '<ol><li data-list="bullet" class="ql-indent-1">0123</li></ol>',

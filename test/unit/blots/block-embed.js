@@ -1,8 +1,8 @@
 import Scroll from '../../../blots/scroll';
 import { initialize } from '../../helpers/unit';
 
-describe('Block Embed', function () {
-  it('insert', function () {
+describe('Block Embed', () => {
+  it('insert', () => {
     const scroll = initialize(Scroll, '<p>0123</p>');
     scroll.insertAt(2, 'video', 'about:blank');
     expect(scroll.domNode).toEqualHTML(`
@@ -12,7 +12,7 @@ describe('Block Embed', function () {
     `);
   });
 
-  it('split newline', function () {
+  it('split newline', () => {
     const scroll = initialize(Scroll, '<p>0123</p>');
     scroll.insertAt(4, 'video', 'about:blank');
     expect(scroll.domNode).toEqualHTML(`
@@ -22,7 +22,7 @@ describe('Block Embed', function () {
     `);
   });
 
-  it('insert end of document', function () {
+  it('insert end of document', () => {
     const scroll = initialize(Scroll, '<p>0123</p>');
     scroll.insertAt(5, 'video', 'about:blank');
     expect(scroll.domNode).toEqualHTML(`
@@ -31,7 +31,7 @@ describe('Block Embed', function () {
     `);
   });
 
-  it('insert text before', function () {
+  it('insert text before', () => {
     const scroll = initialize(
       Scroll,
       '<iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
@@ -43,7 +43,7 @@ describe('Block Embed', function () {
     `);
   });
 
-  it('insert text after', function () {
+  it('insert text after', () => {
     const scroll = initialize(
       Scroll,
       '<iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
@@ -55,7 +55,7 @@ describe('Block Embed', function () {
     `);
   });
 
-  it('insert inline embed before', function () {
+  it('insert inline embed before', () => {
     const scroll = initialize(
       Scroll,
       '<iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
@@ -67,7 +67,7 @@ describe('Block Embed', function () {
     `);
   });
 
-  it('insert inline embed after', function () {
+  it('insert inline embed after', () => {
     const scroll = initialize(
       Scroll,
       '<iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
@@ -79,7 +79,7 @@ describe('Block Embed', function () {
     `);
   });
 
-  it('insert block embed before', function () {
+  it('insert block embed before', () => {
     const scroll = initialize(
       Scroll,
       '<iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
@@ -91,7 +91,7 @@ describe('Block Embed', function () {
     `);
   });
 
-  it('insert block embed after', function () {
+  it('insert block embed after', () => {
     const scroll = initialize(
       Scroll,
       '<iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
@@ -103,7 +103,7 @@ describe('Block Embed', function () {
     `);
   });
 
-  it('insert newline before', function () {
+  it('insert newline before', () => {
     const scroll = initialize(
       Scroll,
       '<iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
@@ -116,7 +116,7 @@ describe('Block Embed', function () {
     `);
   });
 
-  it('insert newline after', function () {
+  it('insert newline after', () => {
     const scroll = initialize(
       Scroll,
       '<iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
@@ -129,7 +129,7 @@ describe('Block Embed', function () {
     `);
   });
 
-  it('delete preceding newline', function () {
+  it('delete preceding newline', () => {
     const scroll = initialize(
       Scroll,
       '<p>0123</p><iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',

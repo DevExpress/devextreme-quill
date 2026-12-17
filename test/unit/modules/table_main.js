@@ -8,13 +8,13 @@ import {
 } from '../../helpers/table_format_presets';
 import { container, initialize } from '../../helpers/unit';
 
-describe('Table Module', function () {
-  beforeAll(function () {
+describe('Table Module', () => {
+  beforeAll(() => {
     Quill.register({ 'modules/table': TableMain }, true);
   });
 
-  describe('clipboard integration', function () {
-    it('formatted table', function () {
+  describe('clipboard integration', () => {
+    it('formatted table', () => {
       const quill = initialize(Quill, '<p><br></p>', container, {
         modules: {
           table: true,
@@ -60,8 +60,8 @@ describe('Table Module', function () {
     });
   });
 
-  describe('insert table', function () {
-    it('empty', function () {
+  describe('insert table', () => {
+    it('empty', () => {
       const quill = initialize(Quill, '<p><br></p>', container, {
         modules: {
           table: true,
@@ -92,7 +92,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('multiparagraph', function () {
+    it('multiparagraph', () => {
       const markup = `
         <table>
           <tbody>
@@ -124,7 +124,7 @@ describe('Table Module', function () {
       expect(quill.root).toEqualHTML(markup, true);
     });
 
-    it('multiparagraph with header', function () {
+    it('multiparagraph with header', () => {
       const markup = `
         <table>
           <thead>
@@ -166,7 +166,7 @@ describe('Table Module', function () {
       expect(quill.root).toEqualHTML(markup, true);
     });
 
-    it('initial markup with formatting', function () {
+    it('initial markup with formatting', () => {
       const markup = `
       <table style='background-color: azure;'>
         <tbody>
@@ -192,7 +192,7 @@ describe('Table Module', function () {
       expect(quill.root).toEqualHTML(markup, true);
     });
 
-    it('head', function () {
+    it('head', () => {
       const quill = initialize(
         Quill,
         `<table>
@@ -245,7 +245,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('initial markup with thead and formatting', function () {
+    it('initial markup with thead and formatting', () => {
       const markup = `
       <table style='background-color: azure;'>
         <thead>
@@ -284,7 +284,7 @@ describe('Table Module', function () {
       expect(quill.root).toEqualHTML(markup, true);
     });
 
-    it('split', function () {
+    it('split', () => {
       const quill = initialize(Quill, '<p>0123</p>', container, {
         modules: {
           table: true,
@@ -313,7 +313,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('old table module markup', function () {
+    it('old table module markup', () => {
       const quill = initialize(
         Quill,
         `<table>
@@ -345,7 +345,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('initial markup with cell color', function () {
+    it('initial markup with cell color', () => {
       const markup = `
       <table>
         <thead>
@@ -455,7 +455,7 @@ describe('Table Module', function () {
       expect(quill.root).toEqualHTML(expectedHtml, true);
     });
 
-    it('initial markup with row styles', function () {
+    it('initial markup with row styles', () => {
       const quill = initialize(
         Quill,
         `<table>
@@ -484,7 +484,7 @@ describe('Table Module', function () {
       `);
     });
 
-    it('initial markup with row and cell styles that intersect', function () {
+    it('initial markup with row and cell styles that intersect', () => {
       const quill = initialize(
         Quill,
         `<table>
@@ -523,7 +523,7 @@ describe('Table Module', function () {
       `);
     });
 
-    it('initial markup with row and cell styles that dont intersect', function () {
+    it('initial markup with row and cell styles that dont intersect', () => {
       const quill = initialize(
         Quill,
         `<table>
@@ -563,7 +563,7 @@ describe('Table Module', function () {
       `);
     });
 
-    it('initial markup with row and header cells styles that intersect', function () {
+    it('initial markup with row and header cells styles that intersect', () => {
       const quill = initialize(
         Quill,
         `<table>
@@ -602,7 +602,7 @@ describe('Table Module', function () {
       `);
     });
 
-    it('initial markup with row and header cells styles that dont intersect', function () {
+    it('initial markup with row and header cells styles that dont intersect', () => {
       const quill = initialize(
         Quill,
         `<table>
@@ -642,11 +642,11 @@ describe('Table Module', function () {
     });
   });
 
-  describe('modify table', function () {
+  describe('modify table', () => {
     let quill;
     let table;
 
-    beforeEach(function () {
+    beforeEach(() => {
       const tableHTML = `
         <table>
           <tbody>
@@ -663,7 +663,7 @@ describe('Table Module', function () {
       table = quill.getModule('table');
     });
 
-    it('insertHeaderRow', function () {
+    it('insertHeaderRow', () => {
       quill.setSelection(0);
       table.insertHeaderRow();
 
@@ -695,7 +695,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('insertRowAbove', function () {
+    it('insertRowAbove', () => {
       quill.setSelection(0);
       table.insertRowAbove();
       expect(quill.root).toEqualHTML(
@@ -724,7 +724,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('insertRowAbove, selection at header', function () {
+    it('insertRowAbove, selection at header', () => {
       quill.setSelection(0);
       table.insertHeaderRow();
       quill.setSelection(0);
@@ -762,7 +762,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('insertRowBelow', function () {
+    it('insertRowBelow', () => {
       quill.setSelection(0);
       table.insertRowBelow();
       expect(quill.root).toEqualHTML(
@@ -791,7 +791,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('insertRowBelow, selection at header', function () {
+    it('insertRowBelow, selection at header', () => {
       quill.setSelection(0);
       table.insertHeaderRow();
       quill.setSelection(0);
@@ -829,7 +829,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('insertColumnLeft', function () {
+    it('insertColumnLeft', () => {
       quill.setSelection(0);
       table.insertColumnLeft();
       expect(quill.root).toEqualHTML(
@@ -855,7 +855,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('insertColumnLeft, selection at header', function () {
+    it('insertColumnLeft, selection at header', () => {
       quill.setSelection(0);
       table.insertHeaderRow();
       quill.setSelection(0);
@@ -891,7 +891,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('insertColumnRight', function () {
+    it('insertColumnRight', () => {
       quill.setSelection(0);
       table.insertColumnRight();
       expect(quill.root).toEqualHTML(
@@ -917,7 +917,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('insertColumnRight, selection at header', function () {
+    it('insertColumnRight, selection at header', () => {
       quill.setSelection(0);
       table.insertHeaderRow();
       quill.setSelection(0);
@@ -953,7 +953,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('deleteRow', function () {
+    it('deleteRow', () => {
       quill.setSelection(0);
       table.deleteRow();
       expect(quill.root).toEqualHTML(
@@ -972,7 +972,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('delete header row', function () {
+    it('delete header row', () => {
       quill.setSelection(0);
       table.insertHeaderRow();
       quill.setSelection(0);
@@ -998,7 +998,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('deleteColumn', function () {
+    it('deleteColumn', () => {
       quill.setSelection(0);
       table.deleteColumn();
       expect(quill.root).toEqualHTML(
@@ -1020,7 +1020,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('deleteColumn with header', function () {
+    it('deleteColumn with header', () => {
       quill.setSelection(0);
       table.insertHeaderRow();
       quill.setSelection(0);
@@ -1050,7 +1050,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('insertText before', function () {
+    it('insertText before', () => {
       const tableHTML = `
         <br>
         <table>
@@ -1091,7 +1091,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('insert multiline text to cell (T1086552)', function () {
+    it('insert multiline text to cell (T1086552)', () => {
       quill.updateContents(
         new Delta().retain(8).insert('\nLine 1\nLine 2'),
       );
@@ -1120,7 +1120,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('insertText after', function () {
+    it('insertText after', () => {
       quill.updateContents(new Delta().retain(18).insert('\n'));
       expect(quill.root).toEqualHTML(
         `
@@ -1144,7 +1144,7 @@ describe('Table Module', function () {
       );
     });
 
-    it('insertText inside after getSemanticHtml', function () {
+    it('insertText inside after getSemanticHtml', () => {
       quill.getSemanticHTML(0, quill.getLength() + 1);
       quill.insertText(8, '\n');
       expect(quill.root).toEqualHTML(
@@ -1171,8 +1171,8 @@ describe('Table Module', function () {
       );
     });
 
-    describe('deleteAt', function () {
-      it('should not remove a cell (T1062588)', function () {
+    describe('deleteAt', () => {
+      it('should not remove a cell (T1062588)', () => {
         quill.setSelection(0);
         table.deleteRow();
 
@@ -1193,7 +1193,7 @@ describe('Table Module', function () {
         );
       });
 
-      it('should remove a cell line', function () {
+      it('should remove a cell line', () => {
         const markup = `
           <table>
             <tbody>
@@ -1224,7 +1224,7 @@ describe('Table Module', function () {
         );
       });
 
-      it('should not remove a cell if several cells are selected', function () {
+      it('should not remove a cell if several cells are selected', () => {
         quill.setSelection(0);
         table.deleteRow();
 
@@ -1245,7 +1245,7 @@ describe('Table Module', function () {
         );
       });
 
-      it('should not remove a header cell if several cells are selected', function () {
+      it('should not remove a header cell if several cells are selected', () => {
         const markup = `
           <table>
             <thead>
@@ -1280,7 +1280,7 @@ describe('Table Module', function () {
         );
       });
 
-      it('should not remove a row', function () {
+      it('should not remove a row', () => {
         quill.scroll.deleteAt(5, 12);
         expect(quill.root).toEqualHTML(
           `
@@ -1303,7 +1303,7 @@ describe('Table Module', function () {
         );
       });
 
-      it('should not move cells content if selection ends after table', function () {
+      it('should not move cells content if selection ends after table', () => {
         const markup = `
           <table>
             <tbody>
@@ -1335,7 +1335,7 @@ describe('Table Module', function () {
         );
       });
 
-      it('should not move header cells content if selection ends after table', function () {
+      it('should not move header cells content if selection ends after table', () => {
         const markup = `
           <table>
             <thead>
@@ -1367,7 +1367,7 @@ describe('Table Module', function () {
         );
       });
 
-      it('should remove a table', function () {
+      it('should remove a table', () => {
         quill.scroll.deleteAt(0, 18);
         expect(quill.root).toEqualHTML(
           `
@@ -1378,7 +1378,7 @@ describe('Table Module', function () {
       });
     });
 
-    it('type should not remove a cell if it is selected', function () {
+    it('type should not remove a cell if it is selected', () => {
       quill.updateContents(new Delta().retain(14).delete(5).insert('_INPUT_'), 'user');
 
       expect(quill.root).toEqualHTML(
@@ -1403,10 +1403,10 @@ describe('Table Module', function () {
     });
   });
 
-  describe('customize table', function () {
+  describe('customize table', () => {
     let quill;
 
-    beforeEach(function () {
+    beforeEach(() => {
       const tableHTML = `
         <table>
           <tbody>
@@ -1422,7 +1422,7 @@ describe('Table Module', function () {
     });
 
     TABLE_STYLE_TESTS_PRESET.forEach(({ formatName, styleName, value }) => {
-      it(`${formatName} table style`, function () {
+      it(`${formatName} table style`, () => {
         quill.setSelection(1, 0);
         quill.format(`table${capitalize(formatName)}`, value);
         expect(quill.root).toEqualHTML(
@@ -1442,7 +1442,7 @@ describe('Table Module', function () {
     });
 
     CELL_STYLE_TESTS_PRESET.forEach(({ formatName, styleName, value }) => {
-      it(`${formatName} cell style`, function () {
+      it(`${formatName} cell style`, () => {
         quill.setSelection(1, 0);
         quill.format(`cell${capitalize(formatName)}`, value);
         expect(quill.root).toEqualHTML(
@@ -1461,7 +1461,7 @@ describe('Table Module', function () {
       });
     });
 
-    it('get table formats after formatting', function () {
+    it('get table formats after formatting', () => {
       quill.setSelection(4, 0);
       const formats = quill.getFormat();
 
@@ -1472,10 +1472,10 @@ describe('Table Module', function () {
     });
   });
 
-  describe('customize table with headers', function () {
+  describe('customize table with headers', () => {
     let quill;
 
-    beforeEach(function () {
+    beforeEach(() => {
       const tableHTML = `
         <table>
           <thead>
@@ -1494,7 +1494,7 @@ describe('Table Module', function () {
     });
 
     TABLE_STYLE_TESTS_PRESET.forEach(({ formatName, styleName, value }) => {
-      it(`${formatName} table style`, function () {
+      it(`${formatName} table style`, () => {
         quill.setSelection(1, 0);
         quill.format(`table${capitalize(formatName)}`, value);
         expect(quill.root).toEqualHTML(
@@ -1520,7 +1520,7 @@ describe('Table Module', function () {
     });
 
     CELL_STYLE_TESTS_PRESET.forEach(({ formatName, styleName, value }) => {
-      it(`${formatName} cell style`, function () {
+      it(`${formatName} cell style`, () => {
         quill.setSelection(1, 0);
         quill.format(`cell${capitalize(formatName)}`, value);
         expect(quill.root).toEqualHTML(
@@ -1546,10 +1546,10 @@ describe('Table Module', function () {
     });
   });
 
-  describe('cell formats retrieval', function () {
+  describe('cell formats retrieval', () => {
     let quill;
 
-    beforeEach(function () {
+    beforeEach(() => {
       const tableHTML = `
         <table>
           <tbody>
@@ -1573,7 +1573,7 @@ describe('Table Module', function () {
       });
     });
 
-    it('should retrieve cell format when applied via method for selection', function () {
+    it('should retrieve cell format when applied via method for selection', () => {
       quill.setSelection(0, 0);
       quill.format('cellTextAlign', 'center');
 
@@ -1584,7 +1584,7 @@ describe('Table Module', function () {
       expect(formats.cellTextAlign).toBe('center');
     });
 
-    it('should retrieve cell format when cell has the format applied via style', function () {
+    it('should retrieve cell format when cell has the format applied via style', () => {
       const cellNode = quill.root.querySelector('td');
       cellNode.style.textAlign = 'justify';
 
@@ -1595,7 +1595,7 @@ describe('Table Module', function () {
       expect(formats.cellTextAlign).toBe('justify');
     });
 
-    it('should prioritize cell format over child element format', function () {
+    it('should prioritize cell format over child element format', () => {
       const [cellLine] = quill.getLine(0);
       const cell = cellLine.parent;
 
@@ -1608,7 +1608,7 @@ describe('Table Module', function () {
       expect(formats.cellTextAlign).toBe('center');
     });
 
-    it('should fall back to child element format when cell has no format', function () {
+    it('should fall back to child element format when cell has no format', () => {
       const firstChild = quill.root.querySelector('td p');
       firstChild.setAttribute('data-celltextalign', 'left');
 
@@ -1620,7 +1620,7 @@ describe('Table Module', function () {
       expect(formats.cellTextAlign).toBe('left');
     });
 
-    it('should retrieve format correctly even if it was applied for cell line but not the first one', function () {
+    it('should retrieve format correctly even if it was applied for cell line but not the first one', () => {
       quill.setSelection(12, 0); // second line
       quill.format('cellTextAlign', 'center');
 

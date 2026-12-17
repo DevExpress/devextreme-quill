@@ -27,7 +27,6 @@ export default defineConfig([globalIgnores([
   },
 
   rules: {
-    'prefer-arrow-callback': 'warn',
     'arrow-body-style': 'off',
     'class-methods-use-this': 'off',
 
@@ -88,10 +87,6 @@ export default defineConfig([globalIgnores([
   },
 
   rules: {
-    // The specs keep the `function` callbacks they had under Jasmine.
-    'func-names': 'off',
-    'prefer-arrow-callback': 'off',
-
     // Tests create objects only to check what their constructors subscribe to.
     'no-new': 'off',
 

@@ -1,13 +1,13 @@
 import sanitizeSvg from '../../../utils/sanitize_svg';
 
-describe('sanitizeSvg', function () {
-  it('should return null for non-SVG root', function () {
+describe('sanitizeSvg', () => {
+  it('should return null for non-SVG root', () => {
     const input = '<div><span>Test</span></div>';
 
     expect(sanitizeSvg(input)).toBeNull();
   });
 
-  it('should keep allowed svg structure', function () {
+  it('should keep allowed svg structure', () => {
     const input = '<svg><g><circle cx="10" cy="10" r="5"></circle></g></svg>';
 
     const output = sanitizeSvg(input);
@@ -21,7 +21,7 @@ describe('sanitizeSvg', function () {
     expect(circle.getAttribute('r')).toStrictEqual('5');
   });
 
-  it('should remove banned and unknown tags', function () {
+  it('should remove banned and unknown tags', () => {
     const input = '<svg><script>alert(1)</script><unknown><circle cx="1" cy="1" r="1" /></unknown><circle cx="2" cy="2" r="2" /></svg>';
 
     const output = sanitizeSvg(input);
@@ -33,7 +33,7 @@ describe('sanitizeSvg', function () {
     expect(doc.querySelectorAll('circle').length).toStrictEqual(1);
   });
 
-  it('should remove banned attributes', function () {
+  it('should remove banned attributes', () => {
     const input = '<svg foo="bar"><g bar="foo" custom="x"><circle cx="5" cy="5" r="2" bad="yes" /></g></svg>';
 
     const output = sanitizeSvg(input);
@@ -50,7 +50,7 @@ describe('sanitizeSvg', function () {
     expect(circle.getAttribute('cx')).toStrictEqual('5');
   });
 
-  it('should strip event handler attributes', function () {
+  it('should strip event handler attributes', () => {
     const input = '<svg><g onclick="alert(1)"><circle onmouseover="alert(2)" cx="3" cy="3" r="1" /></g></svg>';
 
     const output = sanitizeSvg(input);
@@ -63,7 +63,7 @@ describe('sanitizeSvg', function () {
     expect(circle.hasAttribute('onmouseover')).toBe(false);
   });
 
-  it('should keep safe href (#anchor)', function () {
+  it('should keep safe href (#anchor)', () => {
     const input = '<svg><a href="#anchor"><text>Link</text></a></svg>';
 
     const output = sanitizeSvg(input);
@@ -74,7 +74,7 @@ describe('sanitizeSvg', function () {
     expect(a.getAttribute('href')).toStrictEqual('#anchor');
   });
 
-  it('should keep data:image href and remove others (data, http, https, javascript)', function () {
+  it('should keep data:image href and remove others (data, http, https, javascript)', () => {
     const input = '<svg>'
       + '<a id="a1" href="data:image/png;base64,AAAA" />'
       + '<a id="a2" href="data:text/plain;base64,BBBB" />'
@@ -99,7 +99,7 @@ describe('sanitizeSvg', function () {
     expect(a5.hasAttribute('href')).toBe(false);
   });
 
-  it('should sanitize nested structure recursively', function () {
+  it('should sanitize nested structure recursively', () => {
     const input = '<svg><g><g><script>alert(1)</script><circle cx="1" cy="1" r="1" onclick="foo()" /></g></g></svg>';
 
     const output = sanitizeSvg(input);
@@ -112,7 +112,7 @@ describe('sanitizeSvg', function () {
     expect(circle.hasAttribute('onclick')).toBe(false);
   });
 
-  it('should preserve allowed attributes (fill, stroke, transform, id)', function () {
+  it('should preserve allowed attributes (fill, stroke, transform, id)', () => {
     const input = '<svg id="root" viewBox="0 0 10 10" foo="bar"><g id="grp" transform="translate(1,1)" bar="baz"><path id="p1" d="M0 0 L5 5" fill="#fff" stroke="#000" stroke-width="2" custom="x" /></g></svg>';
 
     const output = sanitizeSvg(input);
@@ -132,7 +132,7 @@ describe('sanitizeSvg', function () {
     expect(path.hasAttribute('custom')).toBe(false);
   });
 
-  it('should treat tag names case-insensitively and remove banned tags regardless of case', function () {
+  it('should treat tag names case-insensitively and remove banned tags regardless of case', () => {
     const input = '<svg viewBox="0 1 2 3"><SCRIPT>alert(1)</SCRIPT><ScRiPt>alert(2)</ScRiPt></svg>';
 
     const output = sanitizeSvg(input);
@@ -147,12 +147,12 @@ describe('sanitizeSvg', function () {
     expect(script2).toBeNull();
   });
 
-  it('should return null for empty or whitespace-only input', function () {
+  it('should return null for empty or whitespace-only input', () => {
     expect(sanitizeSvg('')).toBeNull();
     expect(sanitizeSvg('   ')).toBeNull();
   });
 
-  it('should remove banned tag even if attributes are safe', function () {
+  it('should remove banned tag even if attributes are safe', () => {
     const input = '<svg><defs><path id="icon" d="M0 0 L1 1" /></defs><use href="#icon" x="0" y="0" /></svg>';
 
     const output = sanitizeSvg(input);
