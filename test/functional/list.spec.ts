@@ -1,7 +1,7 @@
 import { expect, test } from './helpers/test';
 import { getEditor, getInnerHtml, sanitizeTableHtml } from './helpers';
 
-const removeSpaces = (html: string) => html.replace(/\s/g, '');
+const removeSpaces = (html: string): string => html.replace(/\s/g, '');
 
 test.describe('HtmlEditor - list', () => {
   test.beforeEach(async ({ page }) => {

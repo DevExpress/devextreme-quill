@@ -1,7 +1,6 @@
 import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import devextremeJavascriptConfig from 'eslint-config-devextreme/javascript';
-import devextremeTestcafeConfig from 'eslint-config-devextreme/testcafe';
 import devextremeTypescriptConfig from 'eslint-config-devextreme/typescript';
 
 const functionalTests = ['test/functional/**/*.ts'];
@@ -155,11 +154,9 @@ export default defineConfig([globalIgnores([
     'import/no-mutable-exports': 'off',
   },
 },
-...[...devextremeTypescriptConfig, ...devextremeTestcafeConfig]
-  .map((config) => ({ ...config, files: functionalTests })),
+...devextremeTypescriptConfig.map((config) => ({ ...config, files: functionalTests })),
 {
-  // Playwright tests in TypeScript. They use the testcafe config of eslint-config-devextreme,
-  // which holds its rules for end-to-end tests.
+  // Playwright tests in TypeScript.
   files: functionalTests,
 
   languageOptions: {
@@ -168,6 +165,27 @@ export default defineConfig([globalIgnores([
       project: './test/functional/tsconfig.json',
       tsconfigRootDir: import.meta.dirname,
     },
+  },
+
+  // The rules of the playwright config of eslint-config-devextreme 2.0.3, except no-only-tests:
+  // replace them with that config after the update.
+  rules: {
+    'class-methods-use-this': 'warn',
+    'no-await-in-loop': 'off',
+    'no-restricted-globals': 'off',
+    'no-restricted-syntax': 'off',
+    'require-await': 'off',
+    'import/no-extraneous-dependencies': 'off',
+    '@typescript-eslint/no-explicit-any': 'off',
+    '@typescript-eslint/no-unsafe-return': 'off',
+    '@typescript-eslint/no-non-null-assertion': 'off',
+    '@typescript-eslint/no-unused-vars': ['error', {
+      ignoreRestSiblings: true,
+      caughtErrors: 'none',
+    }],
+    '@typescript-eslint/explicit-function-return-type': ['error', {
+      allowExpressions: true,
+    }],
   },
 },
 ...devextremeTypescriptConfig.map((config) => ({ ...config, files: typings })),

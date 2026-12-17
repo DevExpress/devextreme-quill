@@ -38,7 +38,7 @@ allowBuilds:
   core-js: true
 
 # eslint-config-devextreme lists the plugins of all its configs as required peers.
-# This repo uses its javascript, typescript and testcafe configs (eslint, eslint-plugin-import,
+# This repo uses its javascript and typescript configs (eslint, eslint-plugin-import,
 # @stylistic/eslint-plugin, @typescript-eslint/*), so the other peers are marked optional
 # and pnpm does not auto-install them.
 packageExtensions:
