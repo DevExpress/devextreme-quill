@@ -67,86 +67,91 @@ describe('composition events', function () {
 
     const { addEventListenerCallsArgs } = scrollMock.getAddEventListenerArgs();
 
-    expect(addEventListenerCallsArgs.length).toEqual(2);
+    expect(addEventListenerCallsArgs.length).toStrictEqual(2);
 
-    expect(addEventListenerCallsArgs[0].name).toEqual('compositionstart');
-    expect(typeof addEventListenerCallsArgs[0].callback).toEqual('function');
+    expect(addEventListenerCallsArgs[0].name).toStrictEqual('compositionstart');
+    expect(typeof addEventListenerCallsArgs[0].callback).toStrictEqual('function');
 
-    expect(addEventListenerCallsArgs[1].name).toEqual('compositionend');
-    expect(typeof addEventListenerCallsArgs[1].callback).toEqual('function');
+    expect(addEventListenerCallsArgs[1].name).toStrictEqual('compositionend');
+    expect(typeof addEventListenerCallsArgs[1].callback).toStrictEqual('function');
   });
 
   describe('events triggering', function () {
+    let emitMock;
+    let scrollMock;
+    let eventArg;
+    let composition;
+
     beforeEach(function () {
       const target = document.createElement('p');
-      this.emitMock = getEmitterMock();
+      emitMock = getEmitterMock();
 
-      this.scrollMock = getScrollMock(target);
+      scrollMock = getScrollMock(target);
 
-      this.eventArg = {
+      eventArg = {
         target,
       };
 
-      this.composition = new Composition(
-        this.scrollMock.scroll,
-        this.emitMock.emitter,
+      composition = new Composition(
+        scrollMock.scroll,
+        emitMock.emitter,
       );
     });
 
     it('batchStart should be called when compositionstart event triggered', function () {
-      const { addEventListenerCallsArgs } = this.scrollMock.getAddEventListenerArgs();
+      const { addEventListenerCallsArgs } = scrollMock.getAddEventListenerArgs();
 
-      addEventListenerCallsArgs[0].callback(this.eventArg);
+      addEventListenerCallsArgs[0].callback(eventArg);
 
-      const { emitCallCount, emitArgs } = this.emitMock.getMockInfo();
-      const { batchStartCallCount } = this.scrollMock.getMockInfo();
+      const { emitCallCount, emitArgs } = emitMock.getMockInfo();
+      const { batchStartCallCount } = scrollMock.getMockInfo();
 
-      expect(batchStartCallCount).toEqual(1);
-      expect(emitCallCount).toEqual(2);
-      expect(emitArgs[0].eventName).toEqual(Emitter.events.COMPOSITION_BEFORE_START);
-      expect(emitArgs[1].eventName).toEqual(Emitter.events.COMPOSITION_START);
+      expect(batchStartCallCount).toStrictEqual(1);
+      expect(emitCallCount).toStrictEqual(2);
+      expect(emitArgs[0].eventName).toStrictEqual(Emitter.events.COMPOSITION_BEFORE_START);
+      expect(emitArgs[1].eventName).toStrictEqual(Emitter.events.COMPOSITION_START);
     });
 
     it('batchEnd should be called when compositionend event triggered', function () {
-      const { addEventListenerCallsArgs } = this.scrollMock.getAddEventListenerArgs();
+      const { addEventListenerCallsArgs } = scrollMock.getAddEventListenerArgs();
 
-      addEventListenerCallsArgs[0].callback(this.eventArg);
-      addEventListenerCallsArgs[1].callback(this.eventArg);
+      addEventListenerCallsArgs[0].callback(eventArg);
+      addEventListenerCallsArgs[1].callback(eventArg);
 
-      const { emitCallCount, emitArgs } = this.emitMock.getMockInfo();
-      const { batchEndCallCount } = this.scrollMock.getMockInfo();
+      const { emitCallCount, emitArgs } = emitMock.getMockInfo();
+      const { batchEndCallCount } = scrollMock.getMockInfo();
 
-      expect(batchEndCallCount).toEqual(1);
-      expect(emitCallCount).toEqual(4);
-      expect(emitArgs[2].eventName).toEqual(Emitter.events.COMPOSITION_BEFORE_END);
-      expect(emitArgs[3].eventName).toEqual(Emitter.events.COMPOSITION_END);
+      expect(batchEndCallCount).toStrictEqual(1);
+      expect(emitCallCount).toStrictEqual(4);
+      expect(emitArgs[2].eventName).toStrictEqual(Emitter.events.COMPOSITION_BEFORE_END);
+      expect(emitArgs[3].eventName).toStrictEqual(Emitter.events.COMPOSITION_END);
     });
 
     it('isCompositionInProgress should return false when composition is not started', function () {
-      const isCompositionStarted = this.composition.isCompositionInProgress();
+      const isCompositionStarted = composition.isCompositionInProgress();
 
-      expect(isCompositionStarted).toEqual(false);
+      expect(isCompositionStarted).toStrictEqual(false);
     });
 
     it('isCompositionInProgress should return true when composition is started', function () {
-      const { addEventListenerCallsArgs } = this.scrollMock.getAddEventListenerArgs();
+      const { addEventListenerCallsArgs } = scrollMock.getAddEventListenerArgs();
 
-      addEventListenerCallsArgs[0].callback(this.eventArg);
+      addEventListenerCallsArgs[0].callback(eventArg);
 
-      const isCompositionStarted = this.composition.isCompositionInProgress();
+      const isCompositionStarted = composition.isCompositionInProgress();
 
-      expect(isCompositionStarted).toEqual(true);
+      expect(isCompositionStarted).toStrictEqual(true);
     });
 
     it('isCompositionInProgress should return false when composition is ended', function () {
-      const { addEventListenerCallsArgs } = this.scrollMock.getAddEventListenerArgs();
+      const { addEventListenerCallsArgs } = scrollMock.getAddEventListenerArgs();
 
-      addEventListenerCallsArgs[0].callback(this.eventArg);
-      addEventListenerCallsArgs[1].callback(this.eventArg);
+      addEventListenerCallsArgs[0].callback(eventArg);
+      addEventListenerCallsArgs[1].callback(eventArg);
 
-      const isCompositionStarted = this.composition.isCompositionInProgress();
+      const isCompositionStarted = composition.isCompositionInProgress();
 
-      expect(isCompositionStarted).toEqual(false);
+      expect(isCompositionStarted).toStrictEqual(false);
     });
   });
 });

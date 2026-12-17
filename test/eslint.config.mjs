@@ -4,7 +4,7 @@ import globals from "globals";
 export default defineConfig([{
     languageOptions: {
         globals: {
-            ...globals.jasmine,
+            ...globals.vitest,
         },
     },
 

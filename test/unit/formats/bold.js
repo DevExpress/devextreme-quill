@@ -1,8 +1,9 @@
 import Scroll from '../../../blots/scroll';
+import { initialize } from '../../helpers/unit';
 
 describe('Bold', function () {
   it('optimize and merge', function () {
-    const scroll = this.initialize(
+    const scroll = initialize(
       Scroll,
       '<p><strong>a</strong>b<strong>c</strong></p>',
     );

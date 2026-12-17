@@ -13,26 +13,29 @@ window.onerror = function (msg) {
   return msg === 'Script error.';
 };
 
-beforeEach(function () {
-  jasmine.addMatchers({
-    toEqualHTML() {
-      return { compare: compareHTML };
-    },
-    toBeApproximately() {
-      return { compare: compareApproximately };
-    },
-  });
+export let container;
 
+beforeEach(function () {
   div.innerHTML = '<div></div>';
-  this.container = div.firstChild;
-  this.initialize = initialize.bind(this);
+  container = div.firstChild;
 });
+
+expect.extend({
+  toEqualHTML: compareHTML,
+  toBeApproximately: compareApproximately,
+});
+
+export function sleep(ms) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
 
 function compareApproximately(actual, expected, tolerance) {
   const pass = Math.abs(actual - expected) <= tolerance;
   return {
     pass,
-    message: `${actual} is ${pass ? '' : 'not'} approximately ${expected}`,
+    message: () => `${actual} is ${pass ? '' : 'not'} approximately ${expected}`,
   };
 }
 
@@ -99,9 +102,9 @@ function compareHTML(actual, expected, ignoreClassId, ignoreUI = true) {
   if (message != null) {
     console.error(div1.innerHTML);
     console.error(div2.innerHTML);
-    return { pass: false, message };
+    return { pass: false, message: () => message };
   }
-  return { pass: true, message: 'HTMLs equal' };
+  return { pass: true, message: () => 'HTMLs equal' };
 }
 
 function compareNodes(node1, node2, ignoredAttributes = []) {
@@ -121,9 +124,7 @@ function compareNodes(node1, node2, ignoredAttributes = []) {
       }, {});
     });
     if (!isEqual(attr1, attr2)) {
-      return `Expected attributes ${jasmine.pp(attr1)} to equal ${jasmine.pp(
-        attr2,
-      )}`;
+      return `Expected attributes ${JSON.stringify(attr1)} to equal ${JSON.stringify(attr2)}`;
     }
     if (node1.childNodes.length !== node2.childNodes.length) {
       return `Expected node childNodes length '${node1.childNodes.length}' to equal '${node2.childNodes.length}'`;
@@ -148,16 +149,16 @@ const MockComposition = {
   isCompositionInProgress: () => false,
 };
 
-function initialize(component, html, container = this.container, options = {}) {
+export function initialize(component, html, target = container, options = {}) {
   if (typeof html === 'object') {
-    container.innerHTML = html.html;
+    target.innerHTML = html.html;
   } else {
-    container.innerHTML = html.replace(/\n\s*/g, '');
+    target.innerHTML = html.replace(/\n\s*/g, '');
   }
-  if (component === HTMLElement) return container;
-  if (component === Quill) return new Quill(container, options);
+  if (component === HTMLElement) return target;
+  if (component === Quill) return new Quill(target, options);
   const emitter = new Emitter();
-  const scroll = new Scroll(globalRegistry, container, { emitter });
+  const scroll = new Scroll(globalRegistry, target, { emitter });
   if (component === Scroll) return scroll;
   if (component === Editor) return new Editor(scroll);
   const composition = options.composition || MockComposition;

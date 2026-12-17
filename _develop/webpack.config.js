@@ -27,7 +27,6 @@ const source = [
   'core',
   'formats',
   'modules',
-  'test',
   'themes',
   'utils',
 ].map((file) => {
@@ -95,7 +94,6 @@ const baseConfig = {
     'quill.core': './assets/core.styl',
     'quill.bubble': './assets/bubble.styl',
     'quill.snow': './assets/snow.styl',
-    'unit.js': './test/unit.js',
   },
   output: {
     filename: 'dx-[name]',
@@ -151,11 +149,6 @@ module.exports = (env) => {
       },
       devtool: false,
     };
-  }
-
-  if (env && env.coverage) {
-    baseConfig.module.rules[0].use[0].options.plugins = ['istanbul'];
-    return baseConfig;
   }
 
   baseConfig.output.publicPath = '/dist';

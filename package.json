@@ -23,11 +23,6 @@
     "quill.js",
     "index.d.ts"
   ],
-  "config": {
-    "ports": {
-      "karma": "9876"
-    }
-  },
   "dependencies": {
     "core-js": "^3.49.0",
     "eventemitter3": "^4.0.7",
@@ -42,8 +37,9 @@
     "@babel/preset-env": "^7.20.2",
     "@eslint/eslintrc": "^3.3.6",
     "@eslint/js": "^10.0.1",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
     "babel-loader": "^10.1.1",
-    "babel-plugin-istanbul": "^8.0.2",
     "concurrently": "^10.0.3",
     "css-loader": "^7.1.4",
     "eslint": "^10.7.0",
@@ -56,17 +52,12 @@
     "html-loader": "^5.1.0",
     "http-proxy": "^1.18.1",
     "http-server": "^14.1.1",
-    "jasmine": "^4.5.0",
-    "jasmine-core": "^4.5.0",
-    "karma": "^6.4.4",
-    "karma-chrome-launcher": "^3.2.0",
-    "karma-coverage": "^2.2.1",
-    "karma-jasmine": "^5.1.0",
     "lodash": "^4.17.21",
     "mini-css-extract-plugin": "^2.10.2",
     "minimist": "^1.2.8",
     "nconf": "^0.13.0",
     "ncp": "^2.0.0",
+    "playwright": "^1.66.0",
     "rimraf": "^3.0.2",
     "source-map-loader": "^4.0.1",
     "style-loader": "^3.3.1",
@@ -76,6 +67,8 @@
     "testcafe": "^3.7.8",
     "ts-loader": "^9.6.2",
     "typescript": "^4.8.4",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
     "wait-on": "^9.5.1",
     "webpack": "^5.108.4",
     "webpack-cli": "^7.2.1",
@@ -101,12 +94,12 @@
     "lint": "eslint blots core formats modules test utils",
     "start:dev": "pnpm run build && pnpm run copy-dist && http-server ./test/functional/example",
     "start:prod": "pnpm run build:prod && pnpm run copy-dist && http-server ./test/functional/example",
-    "dev:test:unit": "pnpm run build && pnpm run test:unit",
+    "dev:test:unit": "vitest --config _develop/vitest.config.mjs --browser.headless=false",
     "dev:test:functional": "concurrently -k pnpm:start:dev pnpm:test:functional",
     "preci:test:functional": "pnpm run copy-dist",
     "test:functional": "node ./test/functional/runner",
-    "test:unit": "karma start _develop/karma.config.js",
-    "test:coverage": "webpack --env coverage --config _develop/webpack.config.js && karma start _develop/karma.config.js --reporters coverage",
+    "test:unit": "vitest run --config _develop/vitest.config.mjs",
+    "test:coverage": "vitest run --config _develop/vitest.config.mjs --coverage",
     "version": "pnpm version --no-git-tag-version"
   },
   "keywords": [

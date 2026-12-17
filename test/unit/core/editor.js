@@ -1,109 +1,110 @@
 import Delta from 'quill-delta';
 import Editor from '../../../core/editor';
 import Selection, { Range } from '../../../core/selection';
+import { container, initialize } from '../../helpers/unit';
 
 describe('Editor', function () {
   describe('insert', function () {
     it('text', function () {
-      const editor = this.initialize(Editor, '<p><strong>0123</strong></p>');
+      const editor = initialize(Editor, '<p><strong>0123</strong></p>');
       editor.insertText(2, '!!');
-      expect(editor.getDelta()).toEqual(
+      expect(editor.getDelta()).toStrictEqual(
         new Delta().insert('01!!23', { bold: true }).insert('\n'),
       );
-      expect(this.container).toEqualHTML('<p><strong>01!!23</strong></p>');
+      expect(container).toEqualHTML('<p><strong>01!!23</strong></p>');
     });
 
     it('embed', function () {
-      const editor = this.initialize(Editor, '<p><strong>0123</strong></p>');
+      const editor = initialize(Editor, '<p><strong>0123</strong></p>');
       editor.insertEmbed(2, 'image', '/assets/favicon.png');
-      expect(editor.getDelta()).toEqual(
+      expect(editor.getDelta()).toStrictEqual(
         new Delta()
           .insert('01', { bold: true })
           .insert({ image: '/assets/favicon.png' }, { bold: true })
           .insert('23', { bold: true })
           .insert('\n'),
       );
-      expect(this.container).toEqualHTML(
+      expect(container).toEqualHTML(
         '<p><strong>01<img src="/assets/favicon.png">23</strong></p>',
       );
     });
 
     it('on empty line', function () {
-      const editor = this.initialize(Editor, '<p>0</p><p><br></p><p>3</p>');
+      const editor = initialize(Editor, '<p>0</p><p><br></p><p>3</p>');
       editor.insertText(2, '!');
-      expect(editor.getDelta()).toEqual(new Delta().insert('0\n!\n3\n'));
-      expect(this.container).toEqualHTML('<p>0</p><p>!</p><p>3</p>');
+      expect(editor.getDelta()).toStrictEqual(new Delta().insert('0\n!\n3\n'));
+      expect(container).toEqualHTML('<p>0</p><p>!</p><p>3</p>');
     });
 
     it('end of document', function () {
-      const editor = this.initialize(Editor, '<p>Hello</p>');
+      const editor = initialize(Editor, '<p>Hello</p>');
       editor.insertText(6, 'World!');
-      expect(editor.getDelta()).toEqual(new Delta().insert('Hello\nWorld!\n'));
-      expect(this.container).toEqualHTML('<p>Hello</p><p>World!</p>');
+      expect(editor.getDelta()).toStrictEqual(new Delta().insert('Hello\nWorld!\n'));
+      expect(container).toEqualHTML('<p>Hello</p><p>World!</p>');
     });
 
     it('end of document with newline', function () {
-      const editor = this.initialize(Editor, '<p>Hello</p>');
+      const editor = initialize(Editor, '<p>Hello</p>');
       editor.insertText(6, 'World!\n');
-      expect(editor.getDelta()).toEqual(new Delta().insert('Hello\nWorld!\n'));
-      expect(this.container).toEqualHTML('<p>Hello</p><p>World!</p>');
+      expect(editor.getDelta()).toStrictEqual(new Delta().insert('Hello\nWorld!\n'));
+      expect(container).toEqualHTML('<p>Hello</p><p>World!</p>');
     });
 
     it('embed at end of document with newline', function () {
-      const editor = this.initialize(Editor, '<p>Hello</p>');
+      const editor = initialize(Editor, '<p>Hello</p>');
       editor.insertEmbed(6, 'image', '/assets/favicon.png');
-      expect(editor.getDelta()).toEqual(
+      expect(editor.getDelta()).toStrictEqual(
         new Delta()
           .insert('Hello\n')
           .insert({ image: '/assets/favicon.png' })
           .insert('\n'),
       );
-      expect(this.container).toEqualHTML(
+      expect(container).toEqualHTML(
         '<p>Hello</p><p><img src="/assets/favicon.png"></p>',
       );
     });
 
     it('newline splitting', function () {
-      const editor = this.initialize(Editor, '<p><strong>0123</strong></p>');
+      const editor = initialize(Editor, '<p><strong>0123</strong></p>');
       editor.insertText(2, '\n');
-      expect(editor.getDelta()).toEqual(
+      expect(editor.getDelta()).toStrictEqual(
         new Delta()
           .insert('01', { bold: true })
           .insert('\n')
           .insert('23', { bold: true })
           .insert('\n'),
       );
-      expect(this.container).toEqualHTML(`
+      expect(container).toEqualHTML(`
         <p><strong>01</strong></p>
         <p><strong>23</strong></p>`);
     });
 
     it('prepend newline', function () {
-      const editor = this.initialize(Editor, '<p><strong>0123</strong></p>');
+      const editor = initialize(Editor, '<p><strong>0123</strong></p>');
       editor.insertText(0, '\n');
-      expect(editor.getDelta()).toEqual(
+      expect(editor.getDelta()).toStrictEqual(
         new Delta().insert('\n').insert('0123', { bold: true }).insert('\n'),
       );
-      expect(this.container).toEqualHTML(`
+      expect(container).toEqualHTML(`
         <p><br></p>
         <p><strong>0123</strong></p>`);
     });
 
     it('append newline', function () {
-      const editor = this.initialize(Editor, '<p><strong>0123</strong></p>');
+      const editor = initialize(Editor, '<p><strong>0123</strong></p>');
       editor.insertText(4, '\n');
-      expect(editor.getDelta()).toEqual(
+      expect(editor.getDelta()).toStrictEqual(
         new Delta().insert('0123', { bold: true }).insert('\n\n'),
       );
-      expect(this.container).toEqualHTML(`
+      expect(container).toEqualHTML(`
         <p><strong>0123</strong></p>
         <p><br></p>`);
     });
 
     it('multiline text', function () {
-      const editor = this.initialize(Editor, '<p><strong>0123</strong></p>');
+      const editor = initialize(Editor, '<p><strong>0123</strong></p>');
       editor.insertText(2, '\n!!\n!!\n');
-      expect(editor.getDelta()).toEqual(
+      expect(editor.getDelta()).toStrictEqual(
         new Delta()
           .insert('01', { bold: true })
           .insert('\n')
@@ -114,7 +115,7 @@ describe('Editor', function () {
           .insert('23', { bold: true })
           .insert('\n'),
       );
-      expect(this.container).toEqualHTML(`
+      expect(container).toEqualHTML(`
         <p><strong>01</strong></p>
         <p><strong>!!</strong></p>
         <p><strong>!!</strong></p>
@@ -122,25 +123,25 @@ describe('Editor', function () {
     });
 
     it('multiple newlines', function () {
-      const editor = this.initialize(Editor, '<p><strong>0123</strong></p>');
+      const editor = initialize(Editor, '<p><strong>0123</strong></p>');
       editor.insertText(2, '\n\n');
-      expect(editor.getDelta()).toEqual(
+      expect(editor.getDelta()).toStrictEqual(
         new Delta()
           .insert('01', { bold: true })
           .insert('\n\n')
           .insert('23', { bold: true })
           .insert('\n'),
       );
-      expect(this.container).toEqualHTML(`
+      expect(container).toEqualHTML(`
         <p><strong>01</strong></p>
         <p><br></p>
         <p><strong>23</strong></p>`);
     });
 
     it('text removing formatting', function () {
-      const editor = this.initialize(Editor, '<p><s>01</s></p>');
+      const editor = initialize(Editor, '<p><s>01</s></p>');
       editor.insertText(2, '23', { bold: false, strike: false });
-      expect(editor.getDelta()).toEqual(
+      expect(editor.getDelta()).toStrictEqual(
         new Delta().insert('01', { strike: true }).insert('23\n'),
       );
     });
@@ -148,77 +149,77 @@ describe('Editor', function () {
 
   describe('delete', function () {
     it('inner node', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         '<p><strong><em>0123</em></strong></p>',
       );
       editor.deleteText(1, 2);
-      expect(editor.getDelta()).toEqual(
+      expect(editor.getDelta()).toStrictEqual(
         new Delta().insert('03', { bold: true, italic: true }).insert('\n'),
       );
-      expect(this.container).toEqualHTML('<p><strong><em>03</em></strong></p>');
+      expect(container).toEqualHTML('<p><strong><em>03</em></strong></p>');
     });
 
     it('parts of multiple lines', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         '<p><em>0123</em></p><p><em>5678</em></p>',
       );
       editor.deleteText(2, 5);
-      expect(editor.getDelta()).toEqual(
+      expect(editor.getDelta()).toStrictEqual(
         new Delta().insert('0178', { italic: true }).insert('\n'),
       );
-      expect(this.container).toEqualHTML('<p><em>0178</em></p>');
+      expect(container).toEqualHTML('<p><em>0178</em></p>');
     });
 
     it('entire line keeping newline', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         '<p><strong><em>0123</em></strong></p>',
       );
       editor.deleteText(0, 4);
-      expect(editor.getDelta()).toEqual(new Delta().insert('\n'));
-      expect(this.container).toEqualHTML('<p><br></p>');
+      expect(editor.getDelta()).toStrictEqual(new Delta().insert('\n'));
+      expect(container).toEqualHTML('<p><br></p>');
     });
 
     it('newline', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         '<p><em>0123</em></p><p><em>5678</em></p>',
       );
       editor.deleteText(4, 1);
-      expect(editor.getDelta()).toEqual(
+      expect(editor.getDelta()).toStrictEqual(
         new Delta().insert('01235678', { italic: true }).insert('\n'),
       );
-      expect(this.container).toEqualHTML('<p><em>01235678</em></p>');
+      expect(container).toEqualHTML('<p><em>01235678</em></p>');
     });
 
     it('entire document', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         '<p><strong><em>0123</em></strong></p>',
       );
       editor.deleteText(0, 5);
-      expect(editor.getDelta()).toEqual(new Delta().insert('\n'));
-      expect(this.container).toEqualHTML('<p><br></p>');
+      expect(editor.getDelta()).toStrictEqual(new Delta().insert('\n'));
+      expect(container).toEqualHTML('<p><br></p>');
     });
 
     it('multiple complete lines', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         '<p><em>012</em></p><p><em>456</em></p><p><em>890</em></p>',
       );
       editor.deleteText(0, 8);
-      expect(editor.getDelta()).toEqual(
+      expect(editor.getDelta()).toStrictEqual(
         new Delta().insert('890', { italic: true }).insert('\n'),
       );
-      expect(this.container).toEqualHTML('<p><em>890</em></p>');
+      expect(container).toEqualHTML('<p><em>890</em></p>');
     });
   });
 
   describe('format', function () {
     it('line', function () {
-      const editor = this.initialize(Editor, '<p>0123</p>');
+      const editor = initialize(Editor, '<p>0123</p>');
       editor.formatLine(1, 1, { header: 1 });
       expect(editor.scroll.domNode).toEqualHTML('<h1>0123</h1>');
     });
@@ -226,42 +227,42 @@ describe('Editor', function () {
 
   describe('removeFormat', function () {
     it('unwrap', function () {
-      const editor = this.initialize(Editor, '<p>0<em>12</em>3</p>');
+      const editor = initialize(Editor, '<p>0<em>12</em>3</p>');
       editor.removeFormat(1, 2);
-      expect(this.container).toEqualHTML('<p>0123</p>');
+      expect(container).toEqualHTML('<p>0123</p>');
     });
 
     it('split inline', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         '<p>0<strong><em>12</em></strong>3</p>',
       );
       editor.removeFormat(1, 1);
-      expect(this.container).toEqualHTML(
+      expect(container).toEqualHTML(
         '<p>01<strong><em>2</em></strong>3</p>',
       );
     });
 
     it('partial line', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         '<h1>01</h1><ol><li data-list="ordered">34</li></ol>',
       );
       editor.removeFormat(1, 3);
-      expect(this.container).toEqualHTML('<p>01</p><p>34</p>');
+      expect(container).toEqualHTML('<p>01</p><p>34</p>');
     });
 
     it('remove embed', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         '<p>0<img src="/assets/favicon.png">2</p>',
       );
       editor.removeFormat(1, 1);
-      expect(this.container).toEqualHTML('<p>02</p>');
+      expect(container).toEqualHTML('<p>02</p>');
     });
 
     it('combined', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         `
         <h1>01<img src="/assets/favicon.png">3</h1>
@@ -271,14 +272,14 @@ describe('Editor', function () {
       `,
       );
       editor.removeFormat(1, 7);
-      expect(this.container).toEqualHTML(`
+      expect(container).toEqualHTML(`
         <p>013</p>
         <p>567<strong><em>8</em>9</strong>0</p>
       `);
     });
 
     it('end of document', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         `
         <ol>
@@ -288,7 +289,7 @@ describe('Editor', function () {
       `,
       );
       editor.removeFormat(0, 12);
-      expect(this.container).toEqualHTML(`
+      expect(container).toEqualHTML(`
         <p>0123</p>
         <p>5678</p>
       `);
@@ -298,7 +299,7 @@ describe('Editor', function () {
   // T1200561
   describe('deltaContainsRetain functionality', function () {
     it('delta should be empty when deltaContainsRetain returns false(T1200561)', function () {
-      const editor = this.initialize(Editor, '<p></p>');
+      const editor = initialize(Editor, '<p></p>');
 
       editor.deltaContainsRetain = () => {
         return false;
@@ -311,11 +312,11 @@ describe('Editor', function () {
 
       const resultDelta = editor.update(newDelta);
 
-      expect(resultDelta.ops.length).toEqual(0);
+      expect(resultDelta.ops.length).toStrictEqual(0);
     });
 
     it('delta should be empty when deltaContainsRetain returns true(T1200561)', function () {
-      const editor = this.initialize(Editor, '<p></p>');
+      const editor = initialize(Editor, '<p></p>');
 
       editor.deltaContainsRetain = () => {
         return true;
@@ -328,37 +329,37 @@ describe('Editor', function () {
 
       const resultDelta = editor.update(newDelta);
 
-      expect(resultDelta.ops.length).toEqual(1);
+      expect(resultDelta.ops.length).toStrictEqual(1);
     });
 
     it('deltaContainsRetain should return true when delta contains retain operation(T1200561)', function () {
-      const editor = this.initialize(Editor, '<p></p>');
+      const editor = initialize(Editor, '<p></p>');
       const delta = new Delta().retain(3);
 
       const deltaContainsRetain = editor.deltaContainsRetain(delta);
 
-      expect(deltaContainsRetain).toEqual(true);
+      expect(deltaContainsRetain).toStrictEqual(true);
     });
 
     it('deltaContainsRetain should return false when delta not contains retain operation(T1200561)', function () {
-      const editor = this.initialize(Editor, '<p></p>');
+      const editor = initialize(Editor, '<p></p>');
       const delta = new Delta().insert('123');
 
       const deltaContainsRetain = editor.deltaContainsRetain(delta);
 
-      expect(deltaContainsRetain).toEqual(false);
+      expect(deltaContainsRetain).toStrictEqual(false);
     });
   });
 
   describe('applyDelta', function () {
     it('insert', function () {
-      const editor = this.initialize(Editor, '<p></p>');
+      const editor = initialize(Editor, '<p></p>');
       editor.applyDelta(new Delta().insert('01'));
-      expect(this.container).toEqualHTML('<p>01</p>');
+      expect(container).toEqualHTML('<p>01</p>');
     });
 
     it('insert with a new line in the middle of formatted text (T1297584)', function () {
-      const editor = this.initialize(Editor, '<p></p>');
+      const editor = initialize(Editor, '<p></p>');
 
       const delta = new Delta()
         .insert('Red', { color: 'red', bold: true })
@@ -374,109 +375,109 @@ describe('Editor', function () {
           <span style="color: red;">Black</span>
         </p>
       `;
-      expect(this.container).toEqualHTML(expectedHtml);
+      expect(container).toEqualHTML(expectedHtml);
     });
 
     it('attributed insert', function () {
-      const editor = this.initialize(Editor, '<p>0123</p>');
+      const editor = initialize(Editor, '<p>0123</p>');
       editor.applyDelta(new Delta().retain(2).insert('|', { bold: true }));
-      expect(this.container).toEqualHTML('<p>01<strong>|</strong>23</p>');
+      expect(container).toEqualHTML('<p>01<strong>|</strong>23</p>');
     });
 
     it('format', function () {
-      const editor = this.initialize(Editor, '<p>01</p>');
+      const editor = initialize(Editor, '<p>01</p>');
       editor.applyDelta(new Delta().retain(2, { bold: true }));
-      expect(this.container).toEqualHTML('<p><strong>01</strong></p>');
+      expect(container).toEqualHTML('<p><strong>01</strong></p>');
     });
 
     it('discontinuous formats', function () {
-      const editor = this.initialize(Editor, '');
+      const editor = initialize(Editor, '');
       const delta = new Delta()
         .insert('ab', { bold: true })
         .insert('23\n45')
         .insert('cd', { bold: true });
       editor.applyDelta(delta);
-      expect(this.container).toEqualHTML(
+      expect(container).toEqualHTML(
         '<p><strong>ab</strong>23</p><p>45<strong>cd</strong></p>',
       );
     });
 
     it('unformatted insert', function () {
-      const editor = this.initialize(Editor, '<p><em>01</em></p>');
+      const editor = initialize(Editor, '<p><em>01</em></p>');
       editor.applyDelta(new Delta().retain(1).insert('|'));
-      expect(this.container).toEqualHTML('<p><em>0</em>|<em>1</em></p>');
+      expect(container).toEqualHTML('<p><em>0</em>|<em>1</em></p>');
     });
 
     it('insert at format boundary', function () {
-      const editor = this.initialize(Editor, '<p><em>0</em><u>1</u></p>');
+      const editor = initialize(Editor, '<p><em>0</em><u>1</u></p>');
       editor.applyDelta(new Delta().retain(1).insert('|', { strike: true }));
-      expect(this.container).toEqualHTML('<p><em>0</em><s>|</s><u>1</u></p>');
+      expect(container).toEqualHTML('<p><em>0</em><s>|</s><u>1</u></p>');
     });
 
     it('unformatted newline', function () {
-      const editor = this.initialize(Editor, '<h1>01</h1>');
+      const editor = initialize(Editor, '<h1>01</h1>');
       editor.applyDelta(new Delta().retain(2).insert('\n'));
-      expect(this.container).toEqualHTML('<p>01</p><h1><br></h1>');
+      expect(container).toEqualHTML('<p>01</p><h1><br></h1>');
     });
 
     it('formatted embed', function () {
-      const editor = this.initialize(Editor, '');
+      const editor = initialize(Editor, '');
       editor.applyDelta(
         new Delta().insert({ image: '/assets/favicon.png' }, { italic: true }),
       );
-      expect(this.container).toEqualHTML(
+      expect(container).toEqualHTML(
         '<p><em><img src="/assets/favicon.png"></em></p>',
       );
     });
 
     it('insert text before block embed', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
-        '<p>0123</p><iframe src="#" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
+        '<p>0123</p><iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
       );
       editor.applyDelta(new Delta().retain(5).insert('5678'));
-      expect(this.container).toEqualHTML(
-        '<p>0123</p><p>5678</p><iframe src="#" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
+      expect(container).toEqualHTML(
+        '<p>0123</p><p>5678</p><iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
       );
     });
 
     it('insert attributed text before block embed', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
-        '<p>0123</p><iframe src="#" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
+        '<p>0123</p><iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
       );
       editor.applyDelta(new Delta().retain(5).insert('5678', { bold: true }));
-      expect(this.container).toEqualHTML(
-        '<p>0123</p><p><strong>5678</strong></p><iframe src="#" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
+      expect(container).toEqualHTML(
+        '<p>0123</p><p><strong>5678</strong></p><iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
       );
     });
 
     it('insert text with newline before block embed', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
-        '<p>0123</p><iframe src="#" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
+        '<p>0123</p><iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
       );
       editor.applyDelta(new Delta().retain(5).insert('5678\n'));
-      expect(this.container).toEqualHTML(
-        '<p>0123</p><p>5678</p><iframe src="#" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
+      expect(container).toEqualHTML(
+        '<p>0123</p><p>5678</p><iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
       );
     });
 
     it('insert attributed text with newline before block embed', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
-        '<p>0123</p><iframe src="#" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
+        '<p>0123</p><iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
       );
       editor.applyDelta(
         new Delta().retain(5).insert('5678', { bold: true }).insert('\n'),
       );
-      expect(this.container).toEqualHTML(
-        '<p>0123</p><p><strong>5678</strong></p><iframe src="#" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
+      expect(container).toEqualHTML(
+        '<p>0123</p><p><strong>5678</strong></p><iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
       );
     });
 
     it('multiple inserts and deletes', function () {
-      const editor = this.initialize(Editor, '<p>0123</p>');
+      const editor = initialize(Editor, '<p>0123</p>');
       editor.applyDelta(
         new Delta()
           .retain(1)
@@ -486,13 +487,13 @@ describe('Editor', function () {
           .delete(1)
           .insert('efg'),
       );
-      expect(this.container).toEqualHTML('<p>0acdefg</p>');
+      expect(container).toEqualHTML('<p>0acdefg</p>');
     });
 
     it('insert text with delete in existing block', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
-        '<p>0123</p><iframe src="#" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
+        '<p>0123</p><iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
       );
       editor.applyDelta(
         new Delta()
@@ -502,13 +503,13 @@ describe('Editor', function () {
           .retain(1)
           .delete(1),
       );
-      expect(this.container).toEqualHTML('<p>0123abc</p>');
+      expect(container).toEqualHTML('<p>0123abc</p>');
     });
 
     it('insert text with delete before block embed', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
-        '<p>0123</p><iframe src="#" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
+        '<p>0123</p><iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
       );
       editor.applyDelta(
         new Delta()
@@ -517,13 +518,13 @@ describe('Editor', function () {
           .insert('abc\n')
           .delete(1),
       );
-      expect(this.container).toEqualHTML('<p>0123</p><p>abc</p>');
+      expect(container).toEqualHTML('<p>0123</p><p>abc</p>');
     });
 
     it('insert inline embed with delete in existing block', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
-        '<p>0123</p><iframe src="#" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
+        '<p>0123</p><iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
       );
       editor.applyDelta(
         new Delta()
@@ -533,15 +534,15 @@ describe('Editor', function () {
           .retain(1)
           .delete(1),
       );
-      expect(this.container).toEqualHTML(
+      expect(container).toEqualHTML(
         '<p>0123<img src="/assets/favicon.png"></p>',
       );
     });
 
     it('insert inline embed with delete before block embed', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
-        '<p>0123</p><iframe src="#" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
+        '<p>0123</p><iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
       );
       editor.applyDelta(
         new Delta()
@@ -551,15 +552,15 @@ describe('Editor', function () {
           .insert('\n')
           .delete(1),
       );
-      expect(this.container).toEqualHTML(
+      expect(container).toEqualHTML(
         '<p>0123</p><p><img src="/assets/favicon.png"></p>',
       );
     });
 
     it('insert inline embed with delete before block embed using delete op first', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
-        '<p>0123</p><iframe src="#" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
+        '<p>0123</p><iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
       );
       editor.applyDelta(
         new Delta()
@@ -569,15 +570,15 @@ describe('Editor', function () {
           // Explicit newline required to maintain correct index calculation for the delete.
           .insert('\n'),
       );
-      expect(this.container).toEqualHTML(
+      expect(container).toEqualHTML(
         '<p>0123</p><p><img src="/assets/favicon.png"></p>',
       );
     });
 
     it('insert inline embed and text with delete before block embed', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
-        '<p>0123</p><iframe src="#" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
+        '<p>0123</p><iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
       );
       editor.applyDelta(
         new Delta()
@@ -587,57 +588,57 @@ describe('Editor', function () {
           .insert('abc\n')
           .delete(1),
       );
-      expect(this.container).toEqualHTML(
+      expect(container).toEqualHTML(
         '<p>0123</p><p><img src="/assets/favicon.png">abc</p>',
       );
     });
 
     it('insert block embed with delete before block embed', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
-        '<p>0123</p><iframe src="#" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
+        '<p>0123</p><iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
       );
       editor.applyDelta(
-        new Delta().retain(5).insert({ video: '#changed' }).delete(1),
+        new Delta().retain(5).insert({ video: '/assets/favicon.png' }).delete(1),
       );
-      expect(this.container).toEqualHTML(
-        '<p>0123</p><iframe src="#changed" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
+      expect(container).toEqualHTML(
+        '<p>0123</p><iframe src="/assets/favicon.png" class="ql-video" frameborder="0" allowfullscreen="true"></iframe>',
       );
     });
 
     it('deletes block embed and appends text', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
-        '<p><br></p><iframe class="ql-video" frameborder="0" allowfullscreen="true" src="#"></iframe><p>b</p>',
+        '<p><br></p><iframe class="ql-video" frameborder="0" allowfullscreen="true" src="about:blank"></iframe><p>b</p>',
       );
       editor.applyDelta(new Delta().retain(1).insert('a').delete(1));
-      expect(this.container).toEqualHTML('<p><br></p><p>ab</p>');
+      expect(container).toEqualHTML('<p><br></p><p>ab</p>');
     });
 
     it('multiple delete block embed and append texts', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
-        '<p><br></p><iframe class="ql-video" frameborder="0" allowfullscreen="true" src="#"></iframe><iframe class="ql-video" frameborder="0" allowfullscreen="true" src="#"></iframe><p>b</p>',
+        '<p><br></p><iframe class="ql-video" frameborder="0" allowfullscreen="true" src="about:blank"></iframe><iframe class="ql-video" frameborder="0" allowfullscreen="true" src="about:blank"></iframe><p>b</p>',
       );
       editor.applyDelta(
         new Delta().retain(1).insert('a').delete(1)
           .insert('!')
           .delete(1),
       );
-      expect(this.container).toEqualHTML('<p><br></p><p>a!b</p>');
+      expect(container).toEqualHTML('<p><br></p><p>a!b</p>');
     });
 
     it('multiple nonconsecutive delete block embed and append texts', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         `<p><br></p>
-         <iframe class="ql-video" frameborder="0" allowfullscreen="true" src="#"></iframe>
+         <iframe class="ql-video" frameborder="0" allowfullscreen="true" src="about:blank"></iframe>
          <p>a</p>
-         <iframe class="ql-video" frameborder="0" allowfullscreen="true" src="#"></iframe>
+         <iframe class="ql-video" frameborder="0" allowfullscreen="true" src="about:blank"></iframe>
          <p>bb</p>
-         <iframe class="ql-video" frameborder="0" allowfullscreen="true" src="#"></iframe>
+         <iframe class="ql-video" frameborder="0" allowfullscreen="true" src="about:blank"></iframe>
          <p>ccc</p>
-         <iframe class="ql-video" frameborder="0" allowfullscreen="true" src="#"></iframe>
+         <iframe class="ql-video" frameborder="0" allowfullscreen="true" src="about:blank"></iframe>
          <p>dddd</p>`,
       );
       const old = editor.getDelta();
@@ -655,58 +656,58 @@ describe('Editor', function () {
         .insert('4')
         .delete(1);
       editor.applyDelta(delta);
-      expect(editor.getDelta()).toEqual(old.compose(delta));
-      expect(this.container).toEqualHTML(
+      expect(editor.getDelta()).toStrictEqual(old.compose(delta));
+      expect(container).toEqualHTML(
         '<p><br></p><p>1a</p><p>2bb</p><p>3ccc</p><p>4dddd</p>',
       );
     });
 
     it('improper block embed insert', function () {
-      const editor = this.initialize(Editor, '<p>0123</p>');
-      editor.applyDelta(new Delta().retain(2).insert({ video: '#' }));
-      expect(this.container).toEqualHTML(
-        '<p>01</p><iframe src="#" class="ql-video" frameborder="0" allowfullscreen="true"></iframe><p>23</p>',
+      const editor = initialize(Editor, '<p>0123</p>');
+      editor.applyDelta(new Delta().retain(2).insert({ video: 'about:blank' }));
+      expect(container).toEqualHTML(
+        '<p>01</p><iframe src="about:blank" class="ql-video" frameborder="0" allowfullscreen="true"></iframe><p>23</p>',
       );
     });
 
     it('append formatted block embed', function () {
-      const editor = this.initialize(Editor, '<p>0123</p><p><br></p>');
+      const editor = initialize(Editor, '<p>0123</p><p><br></p>');
       editor.applyDelta(
-        new Delta().retain(5).insert({ video: '#' }, { align: 'right' }),
+        new Delta().retain(5).insert({ video: 'about:blank' }, { align: 'right' }),
       );
-      expect(this.container).toEqualHTML(
-        '<p>0123</p><iframe src="#" class="ql-video ql-align-right" frameborder="0" allowfullscreen="true"></iframe><p><br></p>',
+      expect(container).toEqualHTML(
+        '<p>0123</p><iframe src="about:blank" class="ql-video ql-align-right" frameborder="0" allowfullscreen="true"></iframe><p><br></p>',
       );
     });
 
     it('append', function () {
-      const editor = this.initialize(Editor, '<p>0123</p>');
+      const editor = initialize(Editor, '<p>0123</p>');
       editor.applyDelta(new Delta().retain(5).insert('5678'));
-      expect(this.container).toEqualHTML('<p>0123</p><p>5678</p>');
+      expect(container).toEqualHTML('<p>0123</p><p>5678</p>');
     });
 
     it('append newline', function () {
-      const editor = this.initialize(Editor, '<p>0123</p>');
+      const editor = initialize(Editor, '<p>0123</p>');
       editor.applyDelta(new Delta().retain(5).insert('\n', { header: 2 }));
-      expect(this.container).toEqualHTML('<p>0123</p><h2><br></h2>');
+      expect(container).toEqualHTML('<p>0123</p><h2><br></h2>');
     });
 
     it('append text with newline', function () {
-      const editor = this.initialize(Editor, '<p>0123</p>');
+      const editor = initialize(Editor, '<p>0123</p>');
       editor.applyDelta(
         new Delta().retain(5).insert('5678').insert('\n', { header: 2 }),
       );
-      expect(this.container).toEqualHTML('<p>0123</p><h2>5678</h2>');
+      expect(container).toEqualHTML('<p>0123</p><h2>5678</h2>');
     });
 
     it('append non-isolated newline', function () {
-      const editor = this.initialize(Editor, '<p>0123</p>');
+      const editor = initialize(Editor, '<p>0123</p>');
       editor.applyDelta(new Delta().retain(5).insert('5678\n', { header: 2 }));
-      expect(this.container).toEqualHTML('<p>0123</p><h2>5678</h2>');
+      expect(container).toEqualHTML('<p>0123</p><h2>5678</h2>');
     });
 
     it('eventual append', function () {
-      const editor = this.initialize(Editor, '<p>0123</p>');
+      const editor = initialize(Editor, '<p>0123</p>');
       editor.applyDelta(
         new Delta()
           .retain(2)
@@ -714,11 +715,11 @@ describe('Editor', function () {
           .retain(3)
           .insert('cd\n', { header: 2 }),
       );
-      expect(this.container).toEqualHTML('<h1>01ab</h1><p>23</p><h2>cd</h2>');
+      expect(container).toEqualHTML('<h1>01ab</h1><p>23</p><h2>cd</h2>');
     });
 
     it('append text, embed and newline', function () {
-      const editor = this.initialize(Editor, '<p>0123</p>');
+      const editor = initialize(Editor, '<p>0123</p>');
       editor.applyDelta(
         new Delta()
           .retain(5)
@@ -726,13 +727,13 @@ describe('Editor', function () {
           .insert({ image: '/assets/favicon.png' })
           .insert('\n', { header: 2 }),
       );
-      expect(this.container).toEqualHTML(
+      expect(container).toEqualHTML(
         '<p>0123</p><h2>5678<img src="/assets/favicon.png"></h2>',
       );
     });
 
     it('append multiple lines', function () {
-      const editor = this.initialize(Editor, '<p>0123</p>');
+      const editor = initialize(Editor, '<p>0123</p>');
       editor.applyDelta(
         new Delta()
           .retain(5)
@@ -741,21 +742,21 @@ describe('Editor', function () {
           .insert('89')
           .insert('\n', { header: 2 }),
       );
-      expect(this.container).toEqualHTML('<p>0123</p><h1>56</h1><h2>89</h2>');
+      expect(container).toEqualHTML('<p>0123</p><h1>56</h1><h2>89</h2>');
     });
 
     it('code block', function () {
-      const editor = this.initialize(Editor, {
+      const editor = initialize(Editor, {
         html: '<p>0</p><div class="ql-code-block-container"><div class="ql-code-block">1</div><div class="ql-code-block">23</div></div><p><br></p>',
       });
       editor.applyDelta(new Delta().delete(4).retain(1).delete(2));
-      expect(editor.scroll.domNode.innerHTML).toEqual('<p>2</p>');
+      expect(editor.scroll.domNode.innerHTML).toStrictEqual('<p>2</p>');
     });
 
     it('prepending bold with a newline and unformatted text', function () {
-      const editor = this.initialize(Editor, '<p><strong>a</strong></p>');
+      const editor = initialize(Editor, '<p><strong>a</strong></p>');
       editor.applyDelta(new Delta().insert('\n1'));
-      expect(this.container).toEqualHTML(
+      expect(container).toEqualHTML(
         '<p><br></p><p>1<strong>a</strong></p>',
       );
     });
@@ -763,21 +764,21 @@ describe('Editor', function () {
 
   describe('getFormat()', function () {
     it('unformatted', function () {
-      const editor = this.initialize(Editor, '<p>0123</p>');
-      expect(editor.getFormat(1)).toEqual({});
+      const editor = initialize(Editor, '<p>0123</p>');
+      expect(editor.getFormat(1)).toStrictEqual({});
     });
 
     it('formatted', function () {
-      const editor = this.initialize(Editor, '<h1><em>0123</em></h1>');
-      expect(editor.getFormat(1)).toEqual({ header: 1, italic: true });
+      const editor = initialize(Editor, '<h1><em>0123</em></h1>');
+      expect(editor.getFormat(1)).toStrictEqual({ header: 1, italic: true });
     });
 
     it('cursor', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         '<h1><strong><em>0123</em></strong></h1><h2><u>5678</u></h2>',
       );
-      expect(editor.getFormat(2)).toEqual({
+      expect(editor.getFormat(2)).toStrictEqual({
         bold: true,
         italic: true,
         header: 1,
@@ -785,14 +786,14 @@ describe('Editor', function () {
     });
 
     it('cursor with preformat', function () {
-      const [editor, selection] = this.initialize(
+      const [editor, selection] = initialize(
         [Editor, Selection],
         '<h1><strong><em>0123</em></strong></h1>',
       );
       selection.setRange(new Range(2));
       selection.format('underline', true);
       selection.format('color', 'red');
-      expect(editor.getFormat(2)).toEqual({
+      expect(editor.getFormat(2)).toStrictEqual({
         bold: true,
         italic: true,
         header: 1,
@@ -802,7 +803,7 @@ describe('Editor', function () {
     });
 
     it('across leaves', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         `
         <h1>
@@ -812,7 +813,7 @@ describe('Editor', function () {
         </h1>
       `,
       );
-      expect(editor.getFormat(1, 4)).toEqual({
+      expect(editor.getFormat(1, 4)).toStrictEqual({
         italic: true,
         header: 1,
         size: ['small', 'large', 'huge'],
@@ -820,14 +821,14 @@ describe('Editor', function () {
     });
 
     it('across lines', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         `
         <h1 class="ql-align-right"><em>01</em></h1>
         <h1 class="ql-align-center"><em>34</em></h1>
       `,
       );
-      expect(editor.getFormat(1, 3)).toEqual({
+      expect(editor.getFormat(1, 3)).toStrictEqual({
         italic: true,
         header: 1,
         align: ['right', 'center'],
@@ -835,7 +836,7 @@ describe('Editor', function () {
     });
 
     it('across leaves repeated', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         `
         <h1>
@@ -846,7 +847,7 @@ describe('Editor', function () {
         </h1>
       `,
       );
-      expect(editor.getFormat(1, 4)).toEqual({
+      expect(editor.getFormat(1, 4)).toStrictEqual({
         italic: true,
         header: 1,
         size: ['small', 'large', 'huge'],
@@ -854,7 +855,7 @@ describe('Editor', function () {
     });
 
     it('across lines repeated', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         `
         <h1 class="ql-align-right"><em>01</em></h1>
@@ -863,7 +864,7 @@ describe('Editor', function () {
         <h1 class="ql-align-center"><em>33</em></h1>
       `,
       );
-      expect(editor.getFormat(1, 3)).toEqual({
+      expect(editor.getFormat(1, 3)).toStrictEqual({
         italic: true,
         header: 1,
         align: ['right', 'center'],
@@ -873,22 +874,22 @@ describe('Editor', function () {
 
   describe('getHTML', function () {
     it('inline', function () {
-      const editor = this.initialize(Editor, '<blockquote>Test</blockquote>');
-      expect(editor.getHTML(1, 2)).toEqual('es');
+      const editor = initialize(Editor, '<blockquote>Test</blockquote>');
+      expect(editor.getHTML(1, 2)).toStrictEqual('es');
     });
 
     it('across lines', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         '<h1 class="ql-align-center">Header</h1><p>Text</p><blockquote>Quote</blockquote>',
       );
-      expect(editor.getHTML(1, 14)).toEqual(
+      expect(editor.getHTML(1, 14)).toStrictEqual(
         '<h1 class="ql-align-center">eader</h1><p>Text</p><blockquote>Quo</blockquote>',
       );
     });
 
     it('mixed list', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         `
           <ol>
@@ -912,7 +913,7 @@ describe('Editor', function () {
     });
 
     it('nested list', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         `
           <ol>
@@ -944,7 +945,7 @@ describe('Editor', function () {
     });
 
     it('nested checklist', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         `
           <ol>
@@ -976,7 +977,7 @@ describe('Editor', function () {
     });
 
     it('partial list', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         `
         <ol>
@@ -1006,38 +1007,38 @@ describe('Editor', function () {
     });
 
     it('text within tag', function () {
-      const editor = this.initialize(Editor, '<p><a>a</a></p>');
-      expect(editor.getHTML(0, 1)).toEqual('<a>a</a>');
+      const editor = initialize(Editor, '<p><a>a</a></p>');
+      expect(editor.getHTML(0, 1)).toStrictEqual('<a>a</a>');
     });
 
     it('escape html', function () {
-      const editor = this.initialize(Editor, '<p><br></p>');
+      const editor = initialize(Editor, '<p><br></p>');
       editor.insertText(0, '<b>Test</b>');
-      expect(editor.getHTML(0, 11)).toEqual('&lt;b&gt;Test&lt;/b&gt;');
+      expect(editor.getHTML(0, 11)).toStrictEqual('&lt;b&gt;Test&lt;/b&gt;');
     });
 
     it('text should be wrapped to P tag when get part of initial text with new line on end', function () {
-      const editor = this.initialize(Editor, '<p>1</p><br><p>2</p>');
+      const editor = initialize(Editor, '<p>1</p><br><p>2</p>');
 
       const html = editor.getHTML(0, 2);
 
-      expect(html).toEqual('<p>1</p>');
+      expect(html).toStrictEqual('<p>1</p>');
     });
 
     it('multiline code', function () {
-      const editor = this.initialize(
+      const editor = initialize(
         Editor,
         '<p><br></p><p>0123</p><p><br></p><p><br></p><p>4567</p><p><br></p>',
       );
       const length = editor.scroll.length();
       editor.formatLine(0, length, { 'code-block': 'javascript' });
 
-      expect(editor.getHTML(0, length)).toEqual(
+      expect(editor.getHTML(0, length)).toStrictEqual(
         '<pre>\n\n0123\n\n\n4567\n\n</pre>',
       );
-      expect(editor.getHTML(1, 7)).toEqual('<pre>\n0123\n\n\n\n</pre>');
-      expect(editor.getHTML(2, 7)).toEqual('<pre>\n123\n\n\n4\n</pre>');
-      expect(editor.getHTML(5, 7)).toEqual('<pre>\n\n\n\n4567\n</pre>');
+      expect(editor.getHTML(1, 7)).toStrictEqual('<pre>\n0123\n\n\n\n</pre>');
+      expect(editor.getHTML(2, 7)).toStrictEqual('<pre>\n123\n\n\n4\n</pre>');
+      expect(editor.getHTML(5, 7)).toStrictEqual('<pre>\n\n\n\n4567\n</pre>');
     });
   });
 });

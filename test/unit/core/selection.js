@@ -1,123 +1,129 @@
 import Selection, { Range } from '../../../core/selection';
 import Cursor from '../../../blots/cursor';
 import Emitter from '../../../core/emitter';
+import { container, initialize } from '../../helpers/unit';
 
 describe('Selection', function () {
+  let setup;
+  let selection;
+
   beforeEach(function () {
-    this.setup = (html, index, container) => {
-      this.selection = this.initialize(Selection, html, container);
-      this.selection.setRange(new Range(index));
+    setup = (html, index, container) => {
+      selection = initialize(Selection, html, container);
+      selection.setRange(new Range(index));
     };
   });
 
   describe('focus()', function () {
+    let textarea;
+
     beforeEach(function () {
-      this.initialize(HTMLElement, '<textarea>Test</textarea><div></div>');
-      this.selection = this.initialize(
+      initialize(HTMLElement, '<textarea>Test</textarea><div></div>');
+      selection = initialize(
         Selection,
         '<p>0123</p>',
-        this.container.lastChild,
+        container.lastChild,
       );
-      this.textarea = this.container.querySelector('textarea');
-      this.textarea.focus();
-      this.textarea.select();
+      textarea = container.querySelector('textarea');
+      textarea.focus();
+      textarea.select();
     });
 
     it('initial focus', function () {
-      expect(this.selection.hasFocus()).toBe(false);
-      this.selection.focus();
-      expect(this.selection.hasFocus()).toBe(true);
+      expect(selection.hasFocus()).toBe(false);
+      selection.focus();
+      expect(selection.hasFocus()).toBe(true);
     });
 
     it('restore last range', function () {
       const range = new Range(1, 2);
-      this.selection.setRange(range);
-      this.textarea.focus();
-      this.textarea.select();
-      expect(this.selection.hasFocus()).toBe(false);
-      this.selection.focus();
-      expect(this.selection.hasFocus()).toBe(true);
-      expect(this.selection.getRange()[0]).toEqual(range);
+      selection.setRange(range);
+      textarea.focus();
+      textarea.select();
+      expect(selection.hasFocus()).toBe(false);
+      selection.focus();
+      expect(selection.hasFocus()).toBe(true);
+      expect(selection.getRange()[0]).toStrictEqual(range);
     });
   });
 
   describe('focusing should not trigger scroll', function () {
     beforeEach(function () {
-      this.initialize(HTMLElement, '<div></div>');
-      this.selection = this.initialize(Selection, '<p>0123</p>', this.container);
-      spyOn(this.selection.root, 'focus').and.callThrough();
+      initialize(HTMLElement, '<div></div>');
+      selection = initialize(Selection, '<p>0123</p>', container);
+      vi.spyOn(selection.root, 'focus');
     });
 
     it('on focus method call (T1297029)', function () {
-      this.selection.focus();
-      expect(this.selection.root.focus).toHaveBeenCalledOnceWith({ preventScroll: true });
+      selection.focus();
+      expect(selection.root.focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
     });
 
     it('on setNativeRange method call', function () {
-      this.selection.setNativeRange(this.container.firstChild, 0);
-      expect(this.selection.root.focus).toHaveBeenCalledOnceWith({ preventScroll: true });
+      selection.setNativeRange(container.firstChild, 0);
+      expect(selection.root.focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
     });
   });
 
   describe('getRange()', function () {
     it('empty document', function () {
-      const selection = this.initialize(Selection, '');
-      selection.setNativeRange(this.container.querySelector('br'), 0);
+      const selection = initialize(Selection, '');
+      selection.setNativeRange(container.querySelector('br'), 0);
       const [range] = selection.getRange();
-      expect(range.index).toEqual(0);
-      expect(range.length).toEqual(0);
+      expect(range.index).toStrictEqual(0);
+      expect(range.length).toStrictEqual(0);
     });
 
     it('empty line', function () {
-      const selection = this.initialize(
+      const selection = initialize(
         Selection,
         '<p>0</p><p><br></p><p>3</p>',
       );
-      selection.setNativeRange(this.container.querySelector('br'), 0);
+      selection.setNativeRange(container.querySelector('br'), 0);
       const [range] = selection.getRange();
-      expect(range.index).toEqual(2);
-      expect(range.length).toEqual(0);
+      expect(range.index).toStrictEqual(2);
+      expect(range.length).toStrictEqual(0);
     });
 
     it('end of line', function () {
-      const selection = this.initialize(Selection, '<p>0</p>');
-      selection.setNativeRange(this.container.firstChild.firstChild, 1);
+      const selection = initialize(Selection, '<p>0</p>');
+      selection.setNativeRange(container.firstChild.firstChild, 1);
       const [range] = selection.getRange();
-      expect(range.index).toEqual(1);
-      expect(range.length).toEqual(0);
+      expect(range.index).toStrictEqual(1);
+      expect(range.length).toStrictEqual(0);
     });
 
     it('text node', function () {
-      const selection = this.initialize(Selection, '<p>0123</p>');
-      selection.setNativeRange(this.container.firstChild.firstChild, 1);
+      const selection = initialize(Selection, '<p>0123</p>');
+      selection.setNativeRange(container.firstChild.firstChild, 1);
       const [range] = selection.getRange();
-      expect(range.index).toEqual(1);
-      expect(range.length).toEqual(0);
+      expect(range.index).toStrictEqual(1);
+      expect(range.length).toStrictEqual(0);
     });
 
     it('no exceptions should be presented when offset is negative', function () {
-      const selection = this.initialize(Selection, '<p>0123</p>');
-      selection.setNativeRange(this.container.firstChild.firstChild, -1);
+      const selection = initialize(Selection, '<p>0123</p>');
+      selection.setNativeRange(container.firstChild.firstChild, -1);
       const [range] = selection.getRange();
-      expect(range.index).toEqual(0);
-      expect(range.length).toEqual(0);
+      expect(range.index).toStrictEqual(0);
+      expect(range.length).toStrictEqual(0);
     });
 
     it('line boundaries', function () {
-      const selection = this.initialize(Selection, '<p><br></p><p>12</p>');
+      const selection = initialize(Selection, '<p><br></p><p>12</p>');
       selection.setNativeRange(
-        this.container.firstChild,
+        container.firstChild,
         0,
-        this.container.lastChild.lastChild,
+        container.lastChild.lastChild,
         2,
       );
       const [range] = selection.getRange();
-      expect(range.index).toEqual(0);
-      expect(range.length).toEqual(3);
+      expect(range.index).toStrictEqual(0);
+      expect(range.length).toStrictEqual(3);
     });
 
     it('nested text node', function () {
-      const selection = this.initialize(
+      const selection = initialize(
         Selection,
         `
         <p><strong><em>01</em></strong></p>
@@ -126,18 +132,18 @@ describe('Selection', function () {
         </ol>`,
       );
       selection.setNativeRange(
-        this.container.querySelector('em').firstChild,
+        container.querySelector('em').firstChild,
         1,
-        this.container.querySelector('u').firstChild,
+        container.querySelector('u').firstChild,
         1,
       );
       const [range] = selection.getRange();
-      expect(range.index).toEqual(1);
-      expect(range.length).toEqual(3);
+      expect(range.index).toStrictEqual(1);
+      expect(range.length).toStrictEqual(3);
     });
 
     it('between embed across lines', function () {
-      const selection = this.initialize(
+      const selection = initialize(
         Selection,
         `
         <p>
@@ -150,18 +156,18 @@ describe('Selection', function () {
         </p>`,
       );
       selection.setNativeRange(
-        this.container.firstChild,
+        container.firstChild,
         1,
-        this.container.lastChild,
+        container.lastChild,
         1,
       );
       const [range] = selection.getRange();
-      expect(range.index).toEqual(1);
-      expect(range.length).toEqual(3);
+      expect(range.index).toStrictEqual(1);
+      expect(range.length).toStrictEqual(3);
     });
 
     it('between embed across list', function () {
-      const selection = this.initialize(
+      const selection = initialize(
         Selection,
         `
         <p>
@@ -176,34 +182,34 @@ describe('Selection', function () {
         </ol>`,
       );
       selection.setNativeRange(
-        this.container.firstChild,
+        container.firstChild,
         1,
-        this.container.lastChild.firstChild,
+        container.lastChild.firstChild,
         2,
       );
       const [range] = selection.getRange();
-      expect(range.index).toEqual(1);
-      expect(range.length).toEqual(3);
+      expect(range.index).toStrictEqual(1);
+      expect(range.length).toStrictEqual(3);
     });
 
     it('between inlines', function () {
-      const selection = this.initialize(
+      const selection = initialize(
         Selection,
         '<p><em>01</em><s>23</s><u>45</u></p>',
       );
       selection.setNativeRange(
-        this.container.firstChild,
+        container.firstChild,
         1,
-        this.container.firstChild,
+        container.firstChild,
         2,
       );
       const [range] = selection.getRange();
-      expect(range.index).toEqual(2);
-      expect(range.length).toEqual(2);
+      expect(range.index).toStrictEqual(2);
+      expect(range.length).toStrictEqual(2);
     });
 
     it('between blocks', function () {
-      const selection = this.initialize(
+      const selection = initialize(
         Selection,
         `
         <p>01</p>
@@ -213,42 +219,42 @@ describe('Selection', function () {
           <li data-list="bullet">78</li>
         </ol>`,
       );
-      selection.setNativeRange(this.container, 1, this.container.lastChild, 1);
+      selection.setNativeRange(container, 1, container.lastChild, 1);
       const [range] = selection.getRange();
-      expect(range.index).toEqual(3);
-      expect(range.length).toEqual(4);
+      expect(range.index).toStrictEqual(3);
+      expect(range.length).toStrictEqual(4);
     });
 
     it('wrong input', function () {
-      const container = this.initialize(
+      const container = initialize(
         HTMLElement,
         `
         <textarea>Test</textarea>
         <div></div>`,
       );
-      const selection = this.initialize(
+      const selection = initialize(
         Selection,
         '<p>0123</p>',
         container.lastChild,
       );
       container.firstChild.select();
       const [range] = selection.getRange();
-      expect(range).toEqual(null);
+      expect(range).toStrictEqual(null);
     });
   });
 
   describe('setRange()', function () {
     it('empty document', function () {
-      const selection = this.initialize(Selection, '');
+      const selection = initialize(Selection, '');
       const expected = new Range(0);
       selection.setRange(expected);
       const [range] = selection.getRange();
-      expect(range).toEqual(expected);
+      expect(range).toStrictEqual(expected);
       expect(selection.hasFocus()).toBe(true);
     });
 
     it('empty lines', function () {
-      const selection = this.initialize(
+      const selection = initialize(
         Selection,
         `
         <p><br></p>
@@ -259,12 +265,12 @@ describe('Selection', function () {
       const expected = new Range(0, 1);
       selection.setRange(expected);
       const [range] = selection.getRange();
-      expect(range).toEqual(range);
+      expect(range).toStrictEqual(range);
       expect(selection.hasFocus()).toBe(true);
     });
 
     it('nested text node', function () {
-      const selection = this.initialize(
+      const selection = initialize(
         Selection,
         `
         <p><strong><em>01</em></strong></p>
@@ -275,36 +281,36 @@ describe('Selection', function () {
       const expected = new Range(1, 3);
       selection.setRange(expected);
       const [range] = selection.getRange();
-      expect(range).toEqual(expected);
+      expect(range).toStrictEqual(expected);
       expect(selection.hasFocus()).toBe(true);
     });
 
     it('between inlines', function () {
-      const selection = this.initialize(
+      const selection = initialize(
         Selection,
         '<p><em>01</em><s>23</s><u>45</u></p>',
       );
       const expected = new Range(2, 2);
       selection.setRange(expected);
       const [range] = selection.getRange();
-      expect(range).toEqual(expected);
+      expect(range).toStrictEqual(expected);
       expect(selection.hasFocus()).toBe(true);
     });
 
     it('single embed', function () {
-      const selection = this.initialize(
+      const selection = initialize(
         Selection,
         '<p><img src="/assets/favicon.png"></p>',
       );
       const expected = new Range(1, 0);
       selection.setRange(expected);
       const [range] = selection.getRange();
-      expect(range).toEqual(expected);
+      expect(range).toStrictEqual(expected);
       expect(selection.hasFocus()).toBe(true);
     });
 
     it('between embeds', function () {
-      const selection = this.initialize(
+      const selection = initialize(
         Selection,
         `
         <p>
@@ -321,50 +327,51 @@ describe('Selection', function () {
       const expected = new Range(1, 3);
       selection.setRange(expected);
       const [range] = selection.getRange();
-      expect(range).toEqual(expected);
+      expect(range).toStrictEqual(expected);
       expect(selection.hasFocus()).toBe(true);
     });
 
     it('null', function () {
-      const selection = this.initialize(Selection, '<p>0123</p>');
+      const selection = initialize(Selection, '<p>0123</p>');
       selection.setRange(new Range(1));
       let [range] = selection.getRange();
-      expect(range).not.toEqual(null);
+      expect(range).not.toStrictEqual(null);
       selection.setRange(null);
       [range] = selection.getRange();
-      expect(range).toEqual(null);
+      expect(range).toStrictEqual(null);
       expect(selection.hasFocus()).toBe(false);
     });
 
-    it('after format', function (done) {
-      const selection = this.initialize(Selection, '<p>0123 567 9012</p>');
+    it('after format', async function () {
+      const selection = initialize(Selection, '<p>0123 567 9012</p>');
       selection.setRange(new Range(5));
       selection.format('bold', true);
       selection.format('bold', false);
       selection.setRange(new Range(8));
-      selection.emitter.once(Emitter.events.SCROLL_OPTIMIZE, () => {
-        const [range] = selection.getRange();
-        expect(range.index).toEqual(8);
-        done();
+      const [range] = await new Promise((resolve) => {
+        selection.emitter.once(Emitter.events.SCROLL_OPTIMIZE, () => {
+          resolve(selection.getRange());
+        });
       });
+      expect(range.index).toStrictEqual(8);
     });
   });
 
   describe('format()', function () {
     it('trailing', function () {
-      this.setup('<p>0123</p>', 4);
-      this.selection.format('bold', true);
-      expect(this.selection.getRange()[0].index).toEqual(4);
-      expect(this.container).toEqualHTML(`
+      setup('<p>0123</p>', 4);
+      selection.format('bold', true);
+      expect(selection.getRange()[0].index).toStrictEqual(4);
+      expect(container).toEqualHTML(`
         <p>0123<strong><span class="ql-cursor">${Cursor.CONTENTS}</span></strong></p>
       `);
     });
 
     it('split nodes', function () {
-      this.setup('<p><em>0123</em></p>', 2);
-      this.selection.format('bold', true);
-      expect(this.selection.getRange()[0].index).toEqual(2);
-      expect(this.container).toEqualHTML(`
+      setup('<p><em>0123</em></p>', 2);
+      selection.format('bold', true);
+      expect(selection.getRange()[0].index).toStrictEqual(2);
+      expect(container).toEqualHTML(`
         <p>
           <em>01</em>
           <strong><em><span class="ql-cursor">${Cursor.CONTENTS}</span></em></strong>
@@ -374,39 +381,39 @@ describe('Selection', function () {
     });
 
     it('between characters', function () {
-      this.setup('<p><em>0</em><strong>1</strong></p>', 1);
-      this.selection.format('underline', true);
-      expect(this.selection.getRange()[0].index).toEqual(1);
-      expect(this.container).toEqualHTML(`
+      setup('<p><em>0</em><strong>1</strong></p>', 1);
+      selection.format('underline', true);
+      expect(selection.getRange()[0].index).toStrictEqual(1);
+      expect(container).toEqualHTML(`
         <p><em>0<u><span class="ql-cursor">${Cursor.CONTENTS}</span></u></em><strong>1</strong></p>
       `);
     });
 
     it('empty line', function () {
-      this.setup('<p><br></p>', 0);
-      this.selection.format('bold', true);
-      expect(this.selection.getRange()[0].index).toEqual(0);
-      expect(this.container).toEqualHTML(`
+      setup('<p><br></p>', 0);
+      selection.format('bold', true);
+      expect(selection.getRange()[0].index).toStrictEqual(0);
+      expect(container).toEqualHTML(`
         <p><strong><span class="ql-cursor">${Cursor.CONTENTS}</span></strong></p>
       `);
     });
 
     it('cursor interference', function () {
-      this.setup('<p>0123</p>', 2);
-      this.selection.format('underline', true);
-      this.selection.scroll.update();
-      const native = this.selection.getNativeRange();
-      expect(native.start.node).toEqual(this.selection.cursor.textNode);
+      setup('<p>0123</p>', 2);
+      selection.format('underline', true);
+      selection.scroll.update();
+      const native = selection.getNativeRange();
+      expect(native.start.node).toStrictEqual(selection.cursor.textNode);
     });
 
     it('multiple', function () {
-      this.setup('<p>0123</p>', 2);
-      this.selection.format('color', 'red');
-      this.selection.format('italic', true);
-      this.selection.format('underline', true);
-      this.selection.format('background', 'blue');
-      expect(this.selection.getRange()[0].index).toEqual(2);
-      expect(this.container).toEqualHTML(`
+      setup('<p>0123</p>', 2);
+      selection.format('color', 'red');
+      selection.format('italic', true);
+      selection.format('underline', true);
+      selection.format('background', 'blue');
+      expect(selection.getRange()[0].index).toStrictEqual(2);
+      expect(container).toEqualHTML(`
         <p>
           01
           <em style="color: red; background-color: blue;"><u>
@@ -418,12 +425,12 @@ describe('Selection', function () {
     });
 
     it('remove format', function () {
-      this.setup('<p><strong>0123</strong></p>', 2);
-      this.selection.format('italic', true);
-      this.selection.format('underline', true);
-      this.selection.format('italic', false);
-      expect(this.selection.getRange()[0].index).toEqual(2);
-      expect(this.container).toEqualHTML(`
+      setup('<p><strong>0123</strong></p>', 2);
+      selection.format('italic', true);
+      selection.format('underline', true);
+      selection.format('italic', false);
+      expect(selection.getRange()[0].index).toStrictEqual(2);
+      expect(container).toEqualHTML(`
         <p>
           <strong>
             01<u><span class="ql-cursor">${Cursor.CONTENTS}</span></u>23
@@ -433,240 +440,248 @@ describe('Selection', function () {
     });
 
     it('selection change cleanup', function () {
-      this.setup('<p>0123</p>', 2);
-      this.selection.format('italic', true);
-      this.selection.setRange(new Range(0, 0));
-      this.selection.scroll.update();
-      expect(this.container).toEqualHTML('<p>0123</p>');
+      setup('<p>0123</p>', 2);
+      selection.format('italic', true);
+      selection.setRange(new Range(0, 0));
+      selection.scroll.update();
+      expect(container).toEqualHTML('<p>0123</p>');
     });
 
     it('text change cleanup', function () {
-      this.setup('<p>0123</p>', 2);
-      this.selection.format('italic', true);
-      this.selection.cursor.textNode.data = `${Cursor.CONTENTS}|`;
-      this.selection.setNativeRange(this.selection.cursor.textNode, 2);
-      this.selection.scroll.update();
-      expect(this.container).toEqualHTML('<p>01<em>|</em>23</p>');
+      setup('<p>0123</p>', 2);
+      selection.format('italic', true);
+      selection.cursor.textNode.data = `${Cursor.CONTENTS}|`;
+      selection.setNativeRange(selection.cursor.textNode, 2);
+      selection.scroll.update();
+      expect(container).toEqualHTML('<p>01<em>|</em>23</p>');
     });
 
     it('no cleanup', function () {
-      this.setup('<p>0123</p><p><br></p>', 2);
-      this.selection.format('italic', true);
-      this.container.removeChild(this.container.lastChild);
-      this.selection.scroll.update();
-      expect(this.selection.getRange()[0].index).toEqual(2);
-      expect(this.container).toEqualHTML(`
+      setup('<p>0123</p><p><br></p>', 2);
+      selection.format('italic', true);
+      container.removeChild(container.lastChild);
+      selection.scroll.update();
+      expect(selection.getRange()[0].index).toStrictEqual(2);
+      expect(container).toEqualHTML(`
         <p>01<em><span class="ql-cursor">${Cursor.CONTENTS}</span></em>23</p>
       `);
     });
   });
 
   describe('getBounds()', function () {
+    let div;
+    let float;
+    let reference;
+    let bounds;
+
     beforeEach(function () {
-      this.container.classList.add('ql-editor');
-      this.container.style.fontFamily = 'monospace';
-      this.container.style.lineHeight = /Trident/i.test(navigator.userAgent)
+      container.classList.add('ql-editor');
+      container.style.fontFamily = 'monospace';
+      container.style.lineHeight = /Trident/i.test(navigator.userAgent)
         ? '18px'
         : 'initial';
-      this.initialize(HTMLElement, '<div></div><div>&nbsp;</div>');
-      this.div = this.container.firstChild;
-      this.div.style.border = '1px solid #777';
-      // this.float is for visually a check, does not affect test itself
-      this.float = this.container.lastChild;
-      this.float.style.backgroundColor = 'red';
-      this.float.style.position = 'absolute';
-      this.float.style.width = '1px';
-      if (this.reference != null) return;
-      this.initialize(HTMLElement, '<p><span>0</span></p>', this.div);
-      const span = this.div.firstChild.firstChild;
+      initialize(HTMLElement, '<div></div><div>&nbsp;</div>');
+      div = container.firstChild;
+      div.style.border = '1px solid #777';
+      // float is for visually a check, does not affect test itself
+      float = container.lastChild;
+      float.style.backgroundColor = 'red';
+      float.style.position = 'absolute';
+      float.style.width = '1px';
+      if (reference != null) return;
+      initialize(HTMLElement, '<p><span>0</span></p>', div);
+      const span = div.firstChild.firstChild;
       const bounds = span.getBoundingClientRect();
-      this.reference = {
+      reference = {
         height: bounds.height,
         left: bounds.left,
         lineHeight: span.parentNode.offsetHeight,
         width: bounds.width,
         top: bounds.top,
       };
-      this.initialize(HTMLElement, '', this.div);
+      initialize(HTMLElement, '', div);
     });
 
     afterEach(function () {
-      this.float.style.left = `${this.bounds.left}px`;
-      this.float.style.top = `${this.bounds.top}px`;
-      this.float.style.height = `${this.bounds.height}px`;
+      float.style.left = `${bounds.left}px`;
+      float.style.top = `${bounds.top}px`;
+      float.style.height = `${bounds.height}px`;
     });
 
     it('empty document', function () {
-      const selection = this.initialize(Selection, '<p><br></p>', this.div);
-      this.bounds = selection.getBounds(0);
+      const selection = initialize(Selection, '<p><br></p>', div);
+      bounds = selection.getBounds(0);
       if (/Android/i.test(navigator.userAgent)) return; // false positive on emulators atm
-      expect(this.bounds.left).toBeApproximately(this.reference.left, 1);
-      expect(this.bounds.height).toBeApproximately(this.reference.height, 1);
-      expect(this.bounds.top).toBeApproximately(this.reference.top, 1);
+      expect(bounds.left).toBeApproximately(reference.left, 1);
+      expect(bounds.height).toBeApproximately(reference.height, 1);
+      expect(bounds.top).toBeApproximately(reference.top, 1);
     });
 
     it('empty line', function () {
-      const selection = this.initialize(
+      const selection = initialize(
         Selection,
         `
         <p>0000</p>
         <p><br></p>
         <p>0000</p>`,
-        this.div,
+        div,
       );
-      this.bounds = selection.getBounds(5);
+      bounds = selection.getBounds(5);
       if (/Android/i.test(navigator.userAgent)) return; // false positive on emulators atm
-      expect(this.bounds.left).toBeApproximately(this.reference.left, 1);
-      expect(this.bounds.height).toBeApproximately(this.reference.height, 1);
-      expect(this.bounds.top).toBeApproximately(
-        this.reference.top + this.reference.lineHeight,
+      expect(bounds.left).toBeApproximately(reference.left, 1);
+      expect(bounds.height).toBeApproximately(reference.height, 1);
+      expect(bounds.top).toBeApproximately(
+        reference.top + reference.lineHeight,
         2,
       );
     });
 
     it('plain text', function () {
-      const selection = this.initialize(Selection, '<p>0123</p>', this.div);
-      this.bounds = selection.getBounds(2);
-      expect(this.bounds.left).toBeApproximately(
-        this.reference.left + this.reference.width * 2,
+      const selection = initialize(Selection, '<p>0123</p>', div);
+      bounds = selection.getBounds(2);
+      expect(bounds.left).toBeApproximately(
+        reference.left + reference.width * 2,
         2,
       );
-      expect(this.bounds.height).toBeApproximately(this.reference.height, 1);
-      expect(this.bounds.top).toBeApproximately(this.reference.top, 1);
+      expect(bounds.height).toBeApproximately(reference.height, 1);
+      expect(bounds.top).toBeApproximately(reference.top, 1);
     });
 
     it('multiple characters', function () {
-      const selection = this.initialize(Selection, '<p>0123</p>', this.div);
-      this.bounds = selection.getBounds(1, 2);
-      expect(this.bounds.left).toBeApproximately(
-        this.reference.left + this.reference.width,
+      const selection = initialize(Selection, '<p>0123</p>', div);
+      bounds = selection.getBounds(1, 2);
+      expect(bounds.left).toBeApproximately(
+        reference.left + reference.width,
         2,
       );
-      expect(this.bounds.height).toBeApproximately(this.reference.height, 1);
-      expect(this.bounds.top).toBeApproximately(this.reference.top, 1);
-      expect(this.bounds.width).toBeApproximately(this.reference.width * 2, 2);
+      expect(bounds.height).toBeApproximately(reference.height, 1);
+      expect(bounds.top).toBeApproximately(reference.top, 1);
+      expect(bounds.width).toBeApproximately(reference.width * 2, 2);
     });
 
     it('start of line', function () {
-      const selection = this.initialize(
+      const selection = initialize(
         Selection,
         `
         <p>0000</p>
         <p>0000</p>`,
-        this.div,
+        div,
       );
-      this.bounds = selection.getBounds(5);
-      expect(this.bounds.left).toBeApproximately(this.reference.left, 1);
-      expect(this.bounds.height).toBeApproximately(this.reference.height, 1);
-      expect(this.bounds.top).toBeApproximately(
-        this.reference.top + this.reference.lineHeight,
+      bounds = selection.getBounds(5);
+      expect(bounds.left).toBeApproximately(reference.left, 1);
+      expect(bounds.height).toBeApproximately(reference.height, 1);
+      expect(bounds.top).toBeApproximately(
+        reference.top + reference.lineHeight,
         1,
       );
     });
 
     it('end of line', function () {
-      const selection = this.initialize(
+      const selection = initialize(
         Selection,
         `
         <p>0000</p>
         <p>0000</p>
         <p>0000</p>`,
-        this.div,
+        div,
       );
-      this.bounds = selection.getBounds(9);
-      expect(this.bounds.left).toBeApproximately(
-        this.reference.left + this.reference.width * 4,
+      bounds = selection.getBounds(9);
+      expect(bounds.left).toBeApproximately(
+        reference.left + reference.width * 4,
         4,
       );
-      expect(this.bounds.height).toBeApproximately(this.reference.height, 1);
-      expect(this.bounds.top).toBeApproximately(
-        this.reference.top + this.reference.lineHeight,
+      expect(bounds.height).toBeApproximately(reference.height, 1);
+      expect(bounds.top).toBeApproximately(
+        reference.top + reference.lineHeight,
         1,
       );
     });
 
     it('multiple lines', function () {
-      const selection = this.initialize(
+      const selection = initialize(
         Selection,
         `
         <p>0000</p>
         <p>0000</p>
         <p>0000</p>`,
-        this.div,
+        div,
       );
-      this.bounds = selection.getBounds(2, 4);
-      expect(this.bounds.left).toBeApproximately(this.reference.left, 1);
-      expect(this.bounds.height).toBeApproximately(
-        this.reference.height * 2,
+      bounds = selection.getBounds(2, 4);
+      expect(bounds.left).toBeApproximately(reference.left, 1);
+      expect(bounds.height).toBeApproximately(
+        reference.height * 2,
         2,
       );
-      expect(this.bounds.top).toBeApproximately(this.reference.top, 1);
-      expect(this.bounds.width).toBeGreaterThan(3 * this.reference.width);
+      expect(bounds.top).toBeApproximately(reference.top, 1);
+      expect(bounds.width).toBeGreaterThan(3 * reference.width);
     });
 
     it('large text', function () {
-      const selection = this.initialize(
+      const selection = initialize(
         Selection,
         '<p><span class="ql-size-large">0000</span></p>',
-        this.div,
+        div,
       );
-      const span = this.div.querySelector('span');
+      const span = div.querySelector('span');
       if (/Trident/i.test(navigator.userAgent)) {
         span.style.lineHeight = '27px';
       }
-      this.bounds = selection.getBounds(2);
-      expect(this.bounds.left).toBeApproximately(
-        this.reference.left + span.offsetWidth / 2,
+      bounds = selection.getBounds(2);
+      expect(bounds.left).toBeApproximately(
+        reference.left + span.offsetWidth / 2,
         1,
       );
-      expect(this.bounds.height).toBeApproximately(span.offsetHeight, 1);
-      expect(this.bounds.top).toBeApproximately(this.reference.top, 1);
+      expect(bounds.height).toBeApproximately(span.offsetHeight, 1);
+      expect(bounds.top).toBeApproximately(reference.top, 1);
     });
 
     it('image', function () {
-      const selection = this.initialize(
+      const selection = initialize(
         Selection,
         `
         <p>
           <img src="/assets/favicon.png" width="32px" height="32px">
           <img src="/assets/favicon.png" width="32px" height="32px">
         </p>`,
-        this.div,
+        div,
       );
-      this.bounds = selection.getBounds(1);
-      expect(this.bounds.left).toBeApproximately(this.reference.left + 32, 1);
-      expect(this.bounds.height).toBeApproximately(32, 1);
-      expect(this.bounds.top).toBeApproximately(this.reference.top, 1);
+      bounds = selection.getBounds(1);
+      expect(bounds.left).toBeApproximately(reference.left + 32, 1);
+      expect(bounds.height).toBeApproximately(32, 1);
+      expect(bounds.top).toBeApproximately(reference.top, 1);
     });
 
     it('beyond document', function () {
-      const selection = this.initialize(Selection, '<p>0123</p>');
+      const selection = initialize(Selection, '<p>0123</p>');
       expect(() => {
-        this.bounds = selection.getBounds(10, 0);
+        bounds = selection.getBounds(10, 0);
       }).not.toThrow();
       expect(() => {
-        this.bounds = selection.getBounds(0, 10);
+        bounds = selection.getBounds(0, 10);
       }).not.toThrow();
     });
   });
 
   describe('ShadowDom', function () {
+    let containerForShadow;
+    let componentContainer;
+
     beforeEach(function () {
-      this.containerForShadow = document.body.appendChild(document.createElement('div'));
-      this.containerForShadow.attachShadow({ mode: 'open' });
+      containerForShadow = document.body.appendChild(document.createElement('div'));
+      containerForShadow.attachShadow({ mode: 'open' });
 
-      this.containerForShadow.shadowRoot.innerHTML = '<div></div>';
+      containerForShadow.shadowRoot.innerHTML = '<div></div>';
 
-      this.componentContainer = this.containerForShadow.shadowRoot.querySelector('div');
+      componentContainer = containerForShadow.shadowRoot.querySelector('div');
     });
 
     afterEach(function () {
-      this.containerForShadow.remove();
+      containerForShadow.remove();
     });
 
     it('getNativeRange should return actual result for selected content', function () {
-      this.setup('<p id="text_wrapper">0123</p>', 0, this.componentContainer);
-      const { shadowRoot } = this.containerForShadow;
+      setup('<p id="text_wrapper">0123</p>', 0, componentContainer);
+      const { shadowRoot } = containerForShadow;
       const textWrapper = shadowRoot.getElementById('text_wrapper');
       const range = new window.Range();
       range.setStart(textWrapper, 0);
@@ -674,19 +689,19 @@ describe('Selection', function () {
       shadowRoot.getSelection().removeAllRanges();
       shadowRoot.getSelection().addRange(range);
 
-      const nativeSelection = this.selection.getNativeRange();
+      const nativeSelection = selection.getNativeRange();
 
-      expect(nativeSelection.start.offset).toEqual(0);
-      expect(nativeSelection.end.offset).toEqual(4);
+      expect(nativeSelection.start.offset).toStrictEqual(0);
+      expect(nativeSelection.end.offset).toStrictEqual(4);
     });
 
     it('hasFocus should return actual state', function () {
-      this.setup('<p>0123</p>', 2, this.componentContainer);
-      const textWrapper = this.containerForShadow.shadowRoot.querySelector('p');
+      setup('<p>0123</p>', 2, componentContainer);
+      const textWrapper = containerForShadow.shadowRoot.querySelector('p');
 
       textWrapper.focus();
 
-      expect(this.selection.hasFocus()).toEqual(true);
+      expect(selection.hasFocus()).toStrictEqual(true);
     });
   });
 });

@@ -43,9 +43,9 @@ describe('subscriptions', function () {
     const addEventListenerInfo = quillMock.getCallbackInfo('addEventListener');
     const { args } = addEventListenerInfo;
 
-    expect(addEventListenerInfo.callCount).toEqual(1);
-    expect(args[0].name).toEqual('beforeinput');
-    expect(typeof args[0].handler).toEqual('function');
+    expect(addEventListenerInfo.callCount).toStrictEqual(1);
+    expect(args[0].name).toStrictEqual('beforeinput');
+    expect(typeof args[0].handler).toStrictEqual('function');
   });
 
   it('subscription on COMPOSITION_BEFORE_START event should be', function () {
@@ -58,8 +58,8 @@ describe('subscriptions', function () {
     const quillOnInfo = quillMock.getCallbackInfo('on');
     const { args } = quillOnInfo;
 
-    expect(quillOnInfo.callCount).toEqual(1);
-    expect(args[0].name).toEqual(Quill.events.COMPOSITION_BEFORE_START);
-    expect(typeof args[0].handler).toEqual('function');
+    expect(quillOnInfo.callCount).toStrictEqual(1);
+    expect(args[0].name).toStrictEqual(Quill.events.COMPOSITION_BEFORE_START);
+    expect(typeof args[0].handler).toStrictEqual('function');
   });
 });
