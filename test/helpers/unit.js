@@ -18,23 +18,50 @@ beforeEach(() => {
   container = div.firstChild;
 });
 
-expect.extend({
-  toEqualHTML: compareHTML,
-  toBeApproximately: compareApproximately,
-});
-
-export function sleep(ms) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
-
 function compareApproximately(actual, expected, tolerance) {
   const pass = Math.abs(actual - expected) <= tolerance;
   return {
     pass,
     message: () => `${actual} is ${pass ? '' : 'not'} approximately ${expected}`,
   };
+}
+
+function compareNodes(node1, node2, ignoredAttributes = []) {
+  if (node1.nodeType !== node2.nodeType) {
+    return `Expected nodeType '${node1.nodeType}' to equal '${node2.nodeType}'`;
+  }
+  if (node1.nodeType === node1.ELEMENT_NODE) {
+    if (node1.tagName !== node2.tagName) {
+      return `Expected tagName '${node1.tagName}' to equal '${node2.tagName}'`;
+    }
+    const [attr1, attr2] = [node1, node2].map(
+      (node) => Array.from(node.attributes || []).reduce((attr, elem) => {
+        if (ignoredAttributes.indexOf(elem.name) < 0) {
+          attr[elem.name] = elem.name === 'style' ? elem.value.trim() : elem.value;
+        }
+        return attr;
+      }, {}),
+    );
+    if (!isEqual(attr1, attr2)) {
+      return `Expected attributes ${JSON.stringify(attr1)} to equal ${JSON.stringify(attr2)}`;
+    }
+    if (node1.childNodes.length !== node2.childNodes.length) {
+      return `Expected node childNodes length '${node1.childNodes.length}' to equal '${node2.childNodes.length}'`;
+    }
+    if (node1.childNodes.length === 0) return null;
+    let message = '';
+    if (
+      Array.from(node1.childNodes).some((child1, i) => {
+        message = compareNodes(child1, node2.childNodes[i], ignoredAttributes);
+        return message;
+      })
+    ) {
+      return message;
+    }
+  } else if (node1.data !== node2.data) {
+    return `Expected node text '${node1.data}' to equal '${node2.data}'`;
+  }
+  return null;
 }
 
 function compareHTML(actual, expected, ignoreClassId, ignoreUI = true) {
@@ -105,42 +132,15 @@ function compareHTML(actual, expected, ignoreClassId, ignoreUI = true) {
   return { pass: true, message: () => 'HTMLs equal' };
 }
 
-function compareNodes(node1, node2, ignoredAttributes = []) {
-  if (node1.nodeType !== node2.nodeType) {
-    return `Expected nodeType '${node1.nodeType}' to equal '${node2.nodeType}'`;
-  }
-  if (node1.nodeType === node1.ELEMENT_NODE) {
-    if (node1.tagName !== node2.tagName) {
-      return `Expected tagName '${node1.tagName}' to equal '${node2.tagName}'`;
-    }
-    const [attr1, attr2] = [node1, node2].map(
-      (node) => Array.from(node.attributes || []).reduce((attr, elem) => {
-        if (ignoredAttributes.indexOf(elem.name) < 0) {
-          attr[elem.name] = elem.name === 'style' ? elem.value.trim() : elem.value;
-        }
-        return attr;
-      }, {}),
-    );
-    if (!isEqual(attr1, attr2)) {
-      return `Expected attributes ${JSON.stringify(attr1)} to equal ${JSON.stringify(attr2)}`;
-    }
-    if (node1.childNodes.length !== node2.childNodes.length) {
-      return `Expected node childNodes length '${node1.childNodes.length}' to equal '${node2.childNodes.length}'`;
-    }
-    if (node1.childNodes.length === 0) return null;
-    let message = '';
-    if (
-      Array.from(node1.childNodes).some((child1, i) => {
-        message = compareNodes(child1, node2.childNodes[i], ignoredAttributes);
-        return message;
-      })
-    ) {
-      return message;
-    }
-  } else if (node1.data !== node2.data) {
-    return `Expected node text '${node1.data}' to equal '${node2.data}'`;
-  }
-  return null;
+expect.extend({
+  toEqualHTML: compareHTML,
+  toBeApproximately: compareApproximately,
+});
+
+export function sleep(ms) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
 }
 
 const MockComposition = {

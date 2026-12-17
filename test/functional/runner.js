@@ -4,6 +4,37 @@ const parseArgs = require('minimist');
 require('nconf').argv();
 
 let testCafe;
+
+function setTestingPlatform(args) {
+  process.env.platform = args.platform;
+}
+
+function expandBrowserAlias(browser) {
+  switch (browser) {
+    case 'chrome:devextreme-shr2':
+      return 'chrome:headless --disable-gpu --window-size=1200,800';
+    case 'chrome:docker':
+      return 'chromium:headless --no-sandbox --disable-gpu --window-size=1200,800';
+    default:
+      return browser;
+  }
+}
+
+function getArgs() {
+  return parseArgs(process.argv.slice(1), {
+    default: {
+      concurrency: 0,
+      browsers: 'chrome',
+      test: '',
+      reporter: [process.env.CI === 'true' ? 'list' : 'minimal'],
+      file: '*',
+      cache: true,
+      quarantineMode: false,
+      indices: '',
+      platform: '',
+    },
+  });
+}
 createTestCafe({
   hostname: 'localhost',
   port1: 1437,
@@ -67,34 +98,3 @@ createTestCafe({
     testCafe.close();
     process.exit(failedCount);
   });
-
-function setTestingPlatform(args) {
-  process.env.platform = args.platform;
-}
-
-function expandBrowserAlias(browser) {
-  switch (browser) {
-    case 'chrome:devextreme-shr2':
-      return 'chrome:headless --disable-gpu --window-size=1200,800';
-    case 'chrome:docker':
-      return 'chromium:headless --no-sandbox --disable-gpu --window-size=1200,800';
-    default:
-      return browser;
-  }
-}
-
-function getArgs() {
-  return parseArgs(process.argv.slice(1), {
-    default: {
-      concurrency: 0,
-      browsers: 'chrome',
-      test: '',
-      reporter: [process.env.CI === 'true' ? 'list' : 'minimal'],
-      file: '*',
-      cache: true,
-      quarantineMode: false,
-      indices: '',
-      platform: '',
-    },
-  });
-}

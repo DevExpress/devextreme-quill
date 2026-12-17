@@ -19,6 +19,95 @@ const STYLE_ATTRIBUTE_KEY = 'style-data-key';
 const globalRegistry = new Parchment.Registry();
 Parchment.ParentBlot.uiClass = 'ql-ui';
 
+function shiftRange(range, index, length, source) {
+  if (range == null) return null;
+  let start;
+  let end;
+  if (index instanceof Delta) {
+    [start, end] = [range.index, range.index + range.length]
+      .map((pos) => index.transformPosition(pos, source !== Emitter.sources.USER));
+  } else {
+    [start, end] = [range.index, range.index + range.length].map((pos) => {
+      if (pos < index || (pos === index && source === Emitter.sources.USER)) return pos;
+      if (length >= 0) {
+        return pos + length;
+      }
+      return Math.max(index, pos + length);
+    });
+  }
+  return new Range(start, end - start);
+}
+
+// Handle selection preservation and TEXT_CHANGE emission
+// common to modification APIs
+function modify(modifier, source, index, shift) {
+  if (
+    !this.isEnabled()
+    && source === Emitter.sources.USER
+    && !this.allowReadOnlyEdits
+  ) {
+    return new Delta();
+  }
+  let range = index == null ? null : this.getSelection();
+  const oldDelta = this.editor.delta;
+  const change = modifier();
+  if (range != null) {
+    if (index === true) {
+      index = range.index;
+    }
+    if (shift == null) {
+      range = shiftRange(range, change, source);
+    } else if (shift !== 0) {
+      range = shiftRange(range, index, shift, source);
+    }
+    this.setSelection(range, Emitter.sources.SILENT);
+  }
+  if (change.length() > 0) {
+    const args = [Emitter.events.TEXT_CHANGE, change, oldDelta, source];
+    this.emitter.emit(Emitter.events.EDITOR_CHANGE, ...args);
+    if (source !== Emitter.sources.SILENT) {
+      this.emitter.emit(...args);
+    }
+  }
+  return change;
+}
+
+function overload(index, length, name, value, source) {
+  let formats = {};
+  if (typeof index.index === 'number' && typeof index.length === 'number') {
+    // Allow for throwaway end (used by insertText/insertEmbed)
+    if (typeof length !== 'number') {
+      source = value;
+      value = name;
+      name = length;
+      length = index.length;
+      index = index.index;
+    } else {
+      length = index.length;
+      index = index.index;
+    }
+  } else if (typeof length !== 'number') {
+    source = value;
+    value = name;
+    name = length;
+    length = 0;
+  }
+  // Handle format being object, two format name/value strings or excluded
+  if (typeof name === 'object') {
+    formats = name;
+    source = value;
+  } else if (typeof name === 'string') {
+    if (value != null) {
+      formats[name] = value;
+    } else {
+      source = name;
+    }
+  }
+  // Handle optional source
+  source = source || Emitter.sources.API;
+  return [index, length, formats, source];
+}
+
 class Quill {
   static debug(limit) {
     if (limit === true) {
@@ -565,95 +654,6 @@ function expandConfig(container, userConfig) {
     {},
   );
   return userConfig;
-}
-
-// Handle selection preservation and TEXT_CHANGE emission
-// common to modification APIs
-function modify(modifier, source, index, shift) {
-  if (
-    !this.isEnabled()
-    && source === Emitter.sources.USER
-    && !this.allowReadOnlyEdits
-  ) {
-    return new Delta();
-  }
-  let range = index == null ? null : this.getSelection();
-  const oldDelta = this.editor.delta;
-  const change = modifier();
-  if (range != null) {
-    if (index === true) {
-      index = range.index;
-    }
-    if (shift == null) {
-      range = shiftRange(range, change, source);
-    } else if (shift !== 0) {
-      range = shiftRange(range, index, shift, source);
-    }
-    this.setSelection(range, Emitter.sources.SILENT);
-  }
-  if (change.length() > 0) {
-    const args = [Emitter.events.TEXT_CHANGE, change, oldDelta, source];
-    this.emitter.emit(Emitter.events.EDITOR_CHANGE, ...args);
-    if (source !== Emitter.sources.SILENT) {
-      this.emitter.emit(...args);
-    }
-  }
-  return change;
-}
-
-function overload(index, length, name, value, source) {
-  let formats = {};
-  if (typeof index.index === 'number' && typeof index.length === 'number') {
-    // Allow for throwaway end (used by insertText/insertEmbed)
-    if (typeof length !== 'number') {
-      source = value;
-      value = name;
-      name = length;
-      length = index.length;
-      index = index.index;
-    } else {
-      length = index.length;
-      index = index.index;
-    }
-  } else if (typeof length !== 'number') {
-    source = value;
-    value = name;
-    name = length;
-    length = 0;
-  }
-  // Handle format being object, two format name/value strings or excluded
-  if (typeof name === 'object') {
-    formats = name;
-    source = value;
-  } else if (typeof name === 'string') {
-    if (value != null) {
-      formats[name] = value;
-    } else {
-      source = name;
-    }
-  }
-  // Handle optional source
-  source = source || Emitter.sources.API;
-  return [index, length, formats, source];
-}
-
-function shiftRange(range, index, length, source) {
-  if (range == null) return null;
-  let start;
-  let end;
-  if (index instanceof Delta) {
-    [start, end] = [range.index, range.index + range.length]
-      .map((pos) => index.transformPosition(pos, source !== Emitter.sources.USER));
-  } else {
-    [start, end] = [range.index, range.index + range.length].map((pos) => {
-      if (pos < index || (pos === index && source === Emitter.sources.USER)) return pos;
-      if (length >= 0) {
-        return pos + length;
-      }
-      return Math.max(index, pos + length);
-    });
-  }
-  return new Range(start, end - start);
 }
 
 export {

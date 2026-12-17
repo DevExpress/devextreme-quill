@@ -20,6 +20,23 @@ class Range {
   }
 }
 
+function contains(parent, descendant) {
+  try {
+    // Firefox inserts inaccessible nodes around video elements
+    descendant.parentNode; // eslint-disable-line no-unused-expressions
+  } catch {
+    return false;
+  }
+
+  // IE11 has bug with Text nodes
+  // https://connect.microsoft.com/IE/feedback/details/780874/node-contains-is-incorrect
+  if (descendant instanceof Text) {
+    descendant = descendant.parentNode;
+  }
+
+  return parent.contains(descendant);
+}
+
 class Selection {
   constructor(scroll, emitter, composition) {
     this.emitter = emitter;
@@ -409,23 +426,6 @@ class Selection {
       }
     }
   }
-}
-
-function contains(parent, descendant) {
-  try {
-    // Firefox inserts inaccessible nodes around video elements
-    descendant.parentNode; // eslint-disable-line no-unused-expressions
-  } catch {
-    return false;
-  }
-
-  // IE11 has bug with Text nodes
-  // https://connect.microsoft.com/IE/feedback/details/780874/node-contains-is-incorrect
-  if (descendant instanceof Text) {
-    descendant = descendant.parentNode;
-  }
-
-  return parent.contains(descendant);
 }
 
 // eslint-disable-next-line no-restricted-exports

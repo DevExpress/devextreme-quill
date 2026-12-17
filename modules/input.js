@@ -5,6 +5,23 @@ import { deleteRange } from './keyboard';
 
 const INSERT_TYPES = ['insertText', 'insertReplacementText'];
 
+function getPlainTextFromInputEvent(event) {
+  // When `inputType` is "insertText":
+  // - `event.data` should be string (Safari uses `event.dataTransfer`).
+  // - `event.dataTransfer` should be null.
+  // When `inputType` is "insertReplacementText":
+  // - `event.data` should be null.
+  // - `event.dataTransfer` should contain "text/plain" data.
+
+  if (typeof event.data === 'string') {
+    return event.data;
+  }
+  if (event.dataTransfer?.types.includes('text/plain')) {
+    return event.dataTransfer.getData('text/plain');
+  }
+  return null;
+}
+
 class Input extends Module {
   constructor(quill, options) {
     super(quill, options);
@@ -88,23 +105,6 @@ class Input extends Module {
       this.replaceText(range);
     }
   }
-}
-
-function getPlainTextFromInputEvent(event) {
-  // When `inputType` is "insertText":
-  // - `event.data` should be string (Safari uses `event.dataTransfer`).
-  // - `event.dataTransfer` should be null.
-  // When `inputType` is "insertReplacementText":
-  // - `event.data` should be null.
-  // - `event.dataTransfer` should contain "text/plain" data.
-
-  if (typeof event.data === 'string') {
-    return event.data;
-  }
-  if (event.dataTransfer?.types.includes('text/plain')) {
-    return event.dataTransfer.getData('text/plain');
-  }
-  return null;
 }
 
 export default Input;

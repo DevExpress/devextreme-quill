@@ -34,6 +34,33 @@ import insertParagraphBelow from './utils/insert_pr_above';
 const EMPTY_RESULT = [null, null, null, -1];
 const ELEMENT_NODE = 1;
 
+function matchCell(node, delta) {
+  const row = node.parentNode;
+  const table = row.parentNode.tagName === 'TABLE'
+    ? row.parentNode
+    : row.parentNode.parentNode;
+  const isHeaderRow = row.parentNode.tagName === 'THEAD' ? true : null;
+  const rows = Array.from(table.querySelectorAll('tr'));
+  const cells = Array.from(row.querySelectorAll('th,td'));
+  const rowId = rows.indexOf(row) + 1;
+  const cellId = cells.indexOf(node) + 1;
+  const cellLineBlotName = isHeaderRow
+    ? 'tableHeaderCellLine'
+    : 'tableCellLine';
+
+  if (delta.length() === 0) {
+    delta = new Delta().insert('\n', {
+      [cellLineBlotName]: { row: rowId, cell: cellId },
+    });
+    return delta;
+  }
+  if (!deltaEndsWith(delta, '\n')) {
+    delta.insert('\n');
+  }
+
+  return applyFormat(delta, cellLineBlotName, { row: rowId, cell: cellId });
+}
+
 class Table extends Module {
   static register() {
     Quill.register(CellLine, true);
@@ -370,32 +397,5 @@ Table.keyboardBindings = {
     'tableHeaderCellLine',
   ]),
 };
-
-function matchCell(node, delta) {
-  const row = node.parentNode;
-  const table = row.parentNode.tagName === 'TABLE'
-    ? row.parentNode
-    : row.parentNode.parentNode;
-  const isHeaderRow = row.parentNode.tagName === 'THEAD' ? true : null;
-  const rows = Array.from(table.querySelectorAll('tr'));
-  const cells = Array.from(row.querySelectorAll('th,td'));
-  const rowId = rows.indexOf(row) + 1;
-  const cellId = cells.indexOf(node) + 1;
-  const cellLineBlotName = isHeaderRow
-    ? 'tableHeaderCellLine'
-    : 'tableCellLine';
-
-  if (delta.length() === 0) {
-    delta = new Delta().insert('\n', {
-      [cellLineBlotName]: { row: rowId, cell: cellId },
-    });
-    return delta;
-  }
-  if (!deltaEndsWith(delta, '\n')) {
-    delta.insert('\n');
-  }
-
-  return applyFormat(delta, cellLineBlotName, { row: rowId, cell: cellId });
-}
 
 export default Table;

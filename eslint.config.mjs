@@ -39,11 +39,16 @@ export default defineConfig([globalIgnores([
 
     'no-param-reassign': 'off',
 
-    'no-use-before-define': ['error', {
-      functions: false,
-    }],
-
     'max-classes-per-file': 'off',
+  },
+},
+{
+  // convertHTML and convertListHTML call each other, and the Quill class and expandConfig
+  // refer to each other, so one function of each pair is used before it is defined.
+  files: ['core/editor.js', 'core/quill.js'],
+
+  rules: {
+    'no-use-before-define': ['error', { functions: false, classes: true, variables: true }],
   },
 },
 {

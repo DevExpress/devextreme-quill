@@ -27,24 +27,25 @@ const debug = logger('quill:clipboard');
 const ELEMENT_NODE = 1;
 const TEXT_NODE = 3;
 
-const CLIPBOARD_CONFIG = [
-  [TEXT_NODE, matchText],
-  [TEXT_NODE, matchNewline],
-  ['br', matchBreak],
-  [ELEMENT_NODE, matchNewline],
-  [ELEMENT_NODE, matchBlot],
-  [ELEMENT_NODE, matchAttributor],
-  [ELEMENT_NODE, matchStyles],
-  ['li', matchIndent],
-  ['ol, ul', matchList],
-  ['pre', matchCodeBlock],
-  ['b', matchAlias.bind(matchAlias, 'bold')],
-  ['i', matchAlias.bind(matchAlias, 'italic')],
-  ['strike', matchAlias.bind(matchAlias, 'strike')],
-  ['style', matchIgnore],
-];
+function applyFormat(delta, format, value) {
+  if (typeof format === 'object') {
+    return Object.keys(format).reduce(
+      (newDelta, key) => applyFormat(newDelta, key, format[key]),
+      delta,
+    );
+  }
+  return delta.reduce((newDelta, op) => {
+    if (op.attributes && op.attributes[format]) {
+      return newDelta.push(op);
+    }
+    const formats = value ? { [format]: value } : {};
+    return newDelta.insert(op.insert, { ...formats, ...op.attributes });
+  }, new Delta());
+}
 
-const HTML_TEXT_MATCHERS = [matchText, matchNewline];
+function matchAlias(format, node, delta) {
+  return applyFormat(delta, format, true);
+}
 const ATTRIBUTE_ATTRIBUTORS = [AlignAttribute, DirectionAttribute].reduce(
   (memo, attr) => {
     memo[attr.keyName] = attr;
@@ -64,6 +65,336 @@ const STYLE_ATTRIBUTORS = [
   memo[attr.keyName] = attr;
   return memo;
 }, {});
+
+function matchAttributor(node, delta, scroll) {
+  if (['TD', 'TH', 'TR', 'TABLE'].indexOf(node.tagName) === -1) {
+    const attributes = Attributor.keys(node);
+    const classes = ClassAttributor.keys(node);
+    const styles = StyleAttributor.keys(node);
+    const formats = {};
+    attributes
+      .concat(classes)
+      .concat(styles)
+      .forEach((name) => {
+        let attr = scroll.query(name, Scope.ATTRIBUTE);
+        if (attr != null) {
+          formats[attr.attrName] = attr.value(node);
+          if (formats[attr.attrName]) return;
+        }
+        attr = ATTRIBUTE_ATTRIBUTORS[name];
+        if (attr != null && (attr.attrName === name || attr.keyName === name)) {
+          formats[attr.attrName] = attr.value(node) || undefined;
+        }
+        attr = STYLE_ATTRIBUTORS[name];
+        if (attr != null && (attr.attrName === name || attr.keyName === name)) {
+          attr = STYLE_ATTRIBUTORS[name];
+          formats[attr.attrName] = attr.value(node) || undefined;
+        }
+      });
+    if (Object.keys(formats).length > 0) {
+      return applyFormat(delta, formats);
+    }
+  }
+  return delta;
+}
+
+function deltaEndsWith(delta, text) {
+  let endText = '';
+  for (
+    let i = delta.ops.length - 1;
+    i >= 0 && endText.length < text.length;
+    --i // eslint-disable-line no-plusplus
+  ) {
+    const op = delta.ops[i];
+    if (typeof op.insert !== 'string') break;
+    endText = op.insert + endText;
+  }
+  return endText.slice(-1 * text.length) === text;
+}
+
+function matchBlot(node, delta, scroll) {
+  const match = scroll.query(node);
+  if (match == null) return delta;
+  if (match.prototype instanceof EmbedBlot) {
+    const embed = {};
+    const value = match.value(node);
+    if (value != null) {
+      embed[match.blotName] = value;
+      return new Delta().insert(embed, match.formats(node, scroll));
+    }
+  } else {
+    if (match.prototype instanceof BlockBlot && !deltaEndsWith(delta, '\n')) {
+      delta.insert('\n');
+    }
+    if (typeof match.formats === 'function') {
+      return applyFormat(delta, match.blotName, match.formats(node, scroll));
+    }
+  }
+  return delta;
+}
+
+function matchBreak(node, delta) {
+  if (!deltaEndsWith(delta, '\n')) {
+    delta.insert('\n');
+  }
+  return delta;
+}
+
+function matchCodeBlock(node, delta, scroll) {
+  const match = scroll.query('code-block');
+  const language = match ? match.formats(node, scroll) : true;
+  return applyFormat(delta, 'code-block', language);
+}
+
+function matchIgnore() {
+  return new Delta();
+}
+
+function matchIndent(node, delta, scroll) {
+  const match = scroll.query(node);
+  if (
+    match == null
+    || match.blotName !== 'list'
+    || !deltaEndsWith(delta, '\n')
+  ) {
+    return delta;
+  }
+  let indent = -1;
+  let parent = node.parentNode;
+  while (parent != null) {
+    if (['OL', 'UL'].indexOf(parent.tagName) !== -1) {
+      indent += 1;
+    }
+    parent = parent.parentNode;
+  }
+  if (indent <= 0) return delta;
+  return delta.reduce((composed, op) => {
+    if (op.attributes && typeof op.attributes.indent === 'number') {
+      return composed.push(op);
+    }
+    return composed.insert(op.insert, { indent, ...(op.attributes || {}) });
+  }, new Delta());
+}
+
+function matchList(node, delta) {
+  const list = node.tagName === 'OL' ? 'ordered' : 'bullet';
+  return applyFormat(delta, 'list', list);
+}
+
+function isLine(node) {
+  if (node.childNodes.length === 0) return false; // Exclude embed blocks
+  return (
+    [
+      'address',
+      'article',
+      'blockquote',
+      'canvas',
+      'dd',
+      'div',
+      'dl',
+      'dt',
+      'fieldset',
+      'figcaption',
+      'figure',
+      'footer',
+      'form',
+      'h1',
+      'h2',
+      'h3',
+      'h4',
+      'h5',
+      'h6',
+      'header',
+      'iframe',
+      'li',
+      'main',
+      'nav',
+      'ol',
+      'output',
+      'p',
+      'pre',
+      'section',
+      'table',
+      'td',
+      'tr',
+      'ul',
+      'video',
+    ].indexOf(node.tagName.toLowerCase()) !== -1
+  );
+}
+
+function matchNewline(node, delta, scroll) {
+  if (!deltaEndsWith(delta, '\n')) {
+    if (isLine(node)) {
+      return delta.insert('\n');
+    }
+    if (delta.length() > 0 && node.nextSibling) {
+      let { nextSibling } = node;
+      while (nextSibling != null) {
+        if (isLine(nextSibling)) {
+          return delta.insert('\n');
+        }
+        const match = scroll.query(nextSibling);
+        if (match?.prototype instanceof BlockEmbed) {
+          return delta.insert('\n');
+        }
+        nextSibling = nextSibling.firstChild;
+      }
+    }
+  }
+  return delta;
+}
+
+function matchStyles(node, delta) {
+  const formats = {};
+  const style = node.style || {};
+
+  ['height', 'width'].forEach((dimension) => {
+    const isCell = ['TD', 'TH'].indexOf(node.tagName) !== -1;
+    const isTable = node.tagName === 'TABLE';
+    if ((isCell || isTable) && style[dimension]) {
+      const name = `${isTable ? 'table' : 'cell'}${capitalize(dimension)}`;
+      formats[name] = style[dimension];
+    }
+  });
+  if (style.fontStyle === 'italic') {
+    formats.italic = true;
+  }
+  if (style.textDecoration.indexOf('underline') !== -1) {
+    formats.underline = true;
+  }
+  if (style.textDecoration.indexOf('line-through') !== -1) {
+    formats.strike = true;
+  }
+  if (
+    style.fontWeight.indexOf('bold') === 0
+    || parseInt(style.fontWeight, 10) >= 700
+  ) {
+    formats.bold = true;
+  }
+  if (Object.keys(formats).length > 0) {
+    delta = applyFormat(delta, formats);
+  }
+  if (parseFloat(style.textIndent || 0) > 0) {
+    // Could be 0.5in
+    return new Delta().insert('\t').concat(delta);
+  }
+  return delta;
+}
+
+const preNodes = new WeakMap();
+function isPre(node) {
+  if (node == null) return false;
+  if (!preNodes.has(node)) {
+    if (node.tagName === 'PRE') {
+      preNodes.set(node, true);
+    } else {
+      preNodes.set(node, isPre(node.parentNode));
+    }
+  }
+  return preNodes.get(node);
+}
+
+function matchText(node, delta) {
+  let text = node.data;
+  // Word represents empty line with <o:p>&nbsp;</o:p>
+  if (node.parentNode.tagName === 'O:P') {
+    return delta.insert(text.trim());
+  }
+  if (text.trim().length === 0 && text.indexOf('\n') !== -1) {
+    return delta;
+  }
+  if (!isPre(node)) {
+    const replacer = (collapse, match) => {
+      const replaced = match.replace(/[^\u00a0]/g, ''); // \u00a0 is nbsp;
+      return replaced.length < 1 && collapse ? ' ' : replaced;
+    };
+    text = text.replace(/\r\n/g, ' ').replace(/\n/g, ' ');
+    text = text.replace(/\s\s+/g, replacer.bind(replacer, true)); // collapse whitespace
+    if (
+      (node.previousSibling == null && isLine(node.parentNode))
+      || (node.previousSibling != null && isLine(node.previousSibling))
+    ) {
+      text = text.replace(/^\s+/, replacer.bind(replacer, false));
+    }
+    if (
+      (node.nextSibling == null && isLine(node.parentNode))
+      || (node.nextSibling != null && isLine(node.nextSibling))
+    ) {
+      text = text.replace(/\s+$/, replacer.bind(replacer, false));
+    }
+  }
+  return delta.insert(text);
+}
+
+const CLIPBOARD_CONFIG = [
+  [TEXT_NODE, matchText],
+  [TEXT_NODE, matchNewline],
+  ['br', matchBreak],
+  [ELEMENT_NODE, matchNewline],
+  [ELEMENT_NODE, matchBlot],
+  [ELEMENT_NODE, matchAttributor],
+  [ELEMENT_NODE, matchStyles],
+  ['li', matchIndent],
+  ['ol, ul', matchList],
+  ['pre', matchCodeBlock],
+  ['b', matchAlias.bind(matchAlias, 'bold')],
+  ['i', matchAlias.bind(matchAlias, 'italic')],
+  ['strike', matchAlias.bind(matchAlias, 'strike')],
+  ['style', matchIgnore],
+];
+
+const HTML_TEXT_MATCHERS = [matchText, matchNewline];
+
+function traverse(scroll, node, elementMatchers, textMatchers, nodeMatches, multilineParagraph) {
+  // Post-order
+  if (node.nodeType === node.TEXT_NODE) {
+    return textMatchers.reduce((delta, matcher) => matcher(node, delta, scroll), new Delta());
+  }
+  if (node.nodeType === node.ELEMENT_NODE) {
+    return Array.from(node.childNodes || []).reduce((delta, childNode, idx, allNodes) => {
+      let childrenDelta = traverse(
+        scroll,
+        childNode,
+        elementMatchers,
+        textMatchers,
+        nodeMatches,
+        multilineParagraph,
+      );
+      const nextNode = idx < allNodes.length - 1 && allNodes[idx + 1];
+      const isNextNodeList = nextNode
+        && nextNode.nodeType === node.ELEMENT_NODE
+        && ['ul', 'ol'].indexOf(nextNode.tagName.toLowerCase()) > -1;
+
+      if (childNode.nodeType === node.ELEMENT_NODE) {
+        multilineParagraph = childNode.tagName.toLowerCase() === 'br';
+        childrenDelta = elementMatchers.reduce(
+          (reducedDelta, matcher) => matcher(childNode, reducedDelta, scroll),
+          childrenDelta,
+        );
+        childrenDelta = (nodeMatches.get(childNode) || []).reduce(
+          (reducedDelta, matcher) => matcher(childNode, reducedDelta, scroll),
+          childrenDelta,
+        );
+      }
+
+      const newDelta = delta.concat(childrenDelta);
+
+      if (multilineParagraph && isNextNodeList) {
+        newDelta.insert('\n');
+      }
+
+      return newDelta;
+    }, new Delta());
+  }
+  return new Delta();
+}
+
+function matchPlainText(node, delta) {
+  let text = node.data || '';
+  text = text.replace(/\r\n/g, '\n');
+  return delta.insert(text);
+}
 
 class Clipboard extends Module {
   constructor(quill, options) {
@@ -306,337 +637,6 @@ class Clipboard extends Module {
 Clipboard.DEFAULTS = {
   matchers: [],
 };
-
-function applyFormat(delta, format, value) {
-  if (typeof format === 'object') {
-    return Object.keys(format).reduce(
-      (newDelta, key) => applyFormat(newDelta, key, format[key]),
-      delta,
-    );
-  }
-  return delta.reduce((newDelta, op) => {
-    if (op.attributes && op.attributes[format]) {
-      return newDelta.push(op);
-    }
-    const formats = value ? { [format]: value } : {};
-    return newDelta.insert(op.insert, { ...formats, ...op.attributes });
-  }, new Delta());
-}
-
-function deltaEndsWith(delta, text) {
-  let endText = '';
-  for (
-    let i = delta.ops.length - 1;
-    i >= 0 && endText.length < text.length;
-    --i // eslint-disable-line no-plusplus
-  ) {
-    const op = delta.ops[i];
-    if (typeof op.insert !== 'string') break;
-    endText = op.insert + endText;
-  }
-  return endText.slice(-1 * text.length) === text;
-}
-
-function isLine(node) {
-  if (node.childNodes.length === 0) return false; // Exclude embed blocks
-  return (
-    [
-      'address',
-      'article',
-      'blockquote',
-      'canvas',
-      'dd',
-      'div',
-      'dl',
-      'dt',
-      'fieldset',
-      'figcaption',
-      'figure',
-      'footer',
-      'form',
-      'h1',
-      'h2',
-      'h3',
-      'h4',
-      'h5',
-      'h6',
-      'header',
-      'iframe',
-      'li',
-      'main',
-      'nav',
-      'ol',
-      'output',
-      'p',
-      'pre',
-      'section',
-      'table',
-      'td',
-      'tr',
-      'ul',
-      'video',
-    ].indexOf(node.tagName.toLowerCase()) !== -1
-  );
-}
-
-const preNodes = new WeakMap();
-function isPre(node) {
-  if (node == null) return false;
-  if (!preNodes.has(node)) {
-    if (node.tagName === 'PRE') {
-      preNodes.set(node, true);
-    } else {
-      preNodes.set(node, isPre(node.parentNode));
-    }
-  }
-  return preNodes.get(node);
-}
-
-function traverse(scroll, node, elementMatchers, textMatchers, nodeMatches, multilineParagraph) {
-  // Post-order
-  if (node.nodeType === node.TEXT_NODE) {
-    return textMatchers.reduce((delta, matcher) => matcher(node, delta, scroll), new Delta());
-  }
-  if (node.nodeType === node.ELEMENT_NODE) {
-    return Array.from(node.childNodes || []).reduce((delta, childNode, idx, allNodes) => {
-      let childrenDelta = traverse(
-        scroll,
-        childNode,
-        elementMatchers,
-        textMatchers,
-        nodeMatches,
-        multilineParagraph,
-      );
-      const nextNode = idx < allNodes.length - 1 && allNodes[idx + 1];
-      const isNextNodeList = nextNode
-        && nextNode.nodeType === node.ELEMENT_NODE
-        && ['ul', 'ol'].indexOf(nextNode.tagName.toLowerCase()) > -1;
-
-      if (childNode.nodeType === node.ELEMENT_NODE) {
-        multilineParagraph = childNode.tagName.toLowerCase() === 'br';
-        childrenDelta = elementMatchers.reduce(
-          (reducedDelta, matcher) => matcher(childNode, reducedDelta, scroll),
-          childrenDelta,
-        );
-        childrenDelta = (nodeMatches.get(childNode) || []).reduce(
-          (reducedDelta, matcher) => matcher(childNode, reducedDelta, scroll),
-          childrenDelta,
-        );
-      }
-
-      const newDelta = delta.concat(childrenDelta);
-
-      if (multilineParagraph && isNextNodeList) {
-        newDelta.insert('\n');
-      }
-
-      return newDelta;
-    }, new Delta());
-  }
-  return new Delta();
-}
-
-function matchAlias(format, node, delta) {
-  return applyFormat(delta, format, true);
-}
-
-function matchAttributor(node, delta, scroll) {
-  if (['TD', 'TH', 'TR', 'TABLE'].indexOf(node.tagName) === -1) {
-    const attributes = Attributor.keys(node);
-    const classes = ClassAttributor.keys(node);
-    const styles = StyleAttributor.keys(node);
-    const formats = {};
-    attributes
-      .concat(classes)
-      .concat(styles)
-      .forEach((name) => {
-        let attr = scroll.query(name, Scope.ATTRIBUTE);
-        if (attr != null) {
-          formats[attr.attrName] = attr.value(node);
-          if (formats[attr.attrName]) return;
-        }
-        attr = ATTRIBUTE_ATTRIBUTORS[name];
-        if (attr != null && (attr.attrName === name || attr.keyName === name)) {
-          formats[attr.attrName] = attr.value(node) || undefined;
-        }
-        attr = STYLE_ATTRIBUTORS[name];
-        if (attr != null && (attr.attrName === name || attr.keyName === name)) {
-          attr = STYLE_ATTRIBUTORS[name];
-          formats[attr.attrName] = attr.value(node) || undefined;
-        }
-      });
-    if (Object.keys(formats).length > 0) {
-      return applyFormat(delta, formats);
-    }
-  }
-  return delta;
-}
-
-function matchBlot(node, delta, scroll) {
-  const match = scroll.query(node);
-  if (match == null) return delta;
-  if (match.prototype instanceof EmbedBlot) {
-    const embed = {};
-    const value = match.value(node);
-    if (value != null) {
-      embed[match.blotName] = value;
-      return new Delta().insert(embed, match.formats(node, scroll));
-    }
-  } else {
-    if (match.prototype instanceof BlockBlot && !deltaEndsWith(delta, '\n')) {
-      delta.insert('\n');
-    }
-    if (typeof match.formats === 'function') {
-      return applyFormat(delta, match.blotName, match.formats(node, scroll));
-    }
-  }
-  return delta;
-}
-
-function matchBreak(node, delta) {
-  if (!deltaEndsWith(delta, '\n')) {
-    delta.insert('\n');
-  }
-  return delta;
-}
-
-function matchCodeBlock(node, delta, scroll) {
-  const match = scroll.query('code-block');
-  const language = match ? match.formats(node, scroll) : true;
-  return applyFormat(delta, 'code-block', language);
-}
-
-function matchIgnore() {
-  return new Delta();
-}
-
-function matchIndent(node, delta, scroll) {
-  const match = scroll.query(node);
-  if (
-    match == null
-    || match.blotName !== 'list'
-    || !deltaEndsWith(delta, '\n')
-  ) {
-    return delta;
-  }
-  let indent = -1;
-  let parent = node.parentNode;
-  while (parent != null) {
-    if (['OL', 'UL'].indexOf(parent.tagName) !== -1) {
-      indent += 1;
-    }
-    parent = parent.parentNode;
-  }
-  if (indent <= 0) return delta;
-  return delta.reduce((composed, op) => {
-    if (op.attributes && typeof op.attributes.indent === 'number') {
-      return composed.push(op);
-    }
-    return composed.insert(op.insert, { indent, ...(op.attributes || {}) });
-  }, new Delta());
-}
-
-function matchList(node, delta) {
-  const list = node.tagName === 'OL' ? 'ordered' : 'bullet';
-  return applyFormat(delta, 'list', list);
-}
-
-function matchNewline(node, delta, scroll) {
-  if (!deltaEndsWith(delta, '\n')) {
-    if (isLine(node)) {
-      return delta.insert('\n');
-    }
-    if (delta.length() > 0 && node.nextSibling) {
-      let { nextSibling } = node;
-      while (nextSibling != null) {
-        if (isLine(nextSibling)) {
-          return delta.insert('\n');
-        }
-        const match = scroll.query(nextSibling);
-        if (match?.prototype instanceof BlockEmbed) {
-          return delta.insert('\n');
-        }
-        nextSibling = nextSibling.firstChild;
-      }
-    }
-  }
-  return delta;
-}
-
-function matchStyles(node, delta) {
-  const formats = {};
-  const style = node.style || {};
-
-  ['height', 'width'].forEach((dimension) => {
-    const isCell = ['TD', 'TH'].indexOf(node.tagName) !== -1;
-    const isTable = node.tagName === 'TABLE';
-    if ((isCell || isTable) && style[dimension]) {
-      const name = `${isTable ? 'table' : 'cell'}${capitalize(dimension)}`;
-      formats[name] = style[dimension];
-    }
-  });
-  if (style.fontStyle === 'italic') {
-    formats.italic = true;
-  }
-  if (style.textDecoration.indexOf('underline') !== -1) {
-    formats.underline = true;
-  }
-  if (style.textDecoration.indexOf('line-through') !== -1) {
-    formats.strike = true;
-  }
-  if (
-    style.fontWeight.indexOf('bold') === 0
-    || parseInt(style.fontWeight, 10) >= 700
-  ) {
-    formats.bold = true;
-  }
-  if (Object.keys(formats).length > 0) {
-    delta = applyFormat(delta, formats);
-  }
-  if (parseFloat(style.textIndent || 0) > 0) {
-    // Could be 0.5in
-    return new Delta().insert('\t').concat(delta);
-  }
-  return delta;
-}
-
-function matchPlainText(node, delta) {
-  let text = node.data || '';
-  text = text.replace(/\r\n/g, '\n');
-  return delta.insert(text);
-}
-
-function matchText(node, delta) {
-  let text = node.data;
-  // Word represents empty line with <o:p>&nbsp;</o:p>
-  if (node.parentNode.tagName === 'O:P') {
-    return delta.insert(text.trim());
-  }
-  if (text.trim().length === 0 && text.indexOf('\n') !== -1) {
-    return delta;
-  }
-  if (!isPre(node)) {
-    const replacer = (collapse, match) => {
-      const replaced = match.replace(/[^\u00a0]/g, ''); // \u00a0 is nbsp;
-      return replaced.length < 1 && collapse ? ' ' : replaced;
-    };
-    text = text.replace(/\r\n/g, ' ').replace(/\n/g, ' ');
-    text = text.replace(/\s\s+/g, replacer.bind(replacer, true)); // collapse whitespace
-    if (
-      (node.previousSibling == null && isLine(node.parentNode))
-      || (node.previousSibling != null && isLine(node.previousSibling))
-    ) {
-      text = text.replace(/^\s+/, replacer.bind(replacer, false));
-    }
-    if (
-      (node.nextSibling == null && isLine(node.parentNode))
-      || (node.nextSibling != null && isLine(node.nextSibling))
-    ) {
-      text = text.replace(/\s+$/, replacer.bind(replacer, false));
-    }
-  }
-  return delta.insert(text);
-}
 
 export {
   // eslint-disable-next-line no-restricted-exports

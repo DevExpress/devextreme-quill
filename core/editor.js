@@ -13,6 +13,206 @@ import isDefined from '../utils/is_defined';
 
 const ASCII = /^[ -~]*$/;
 
+function removeIndentClass(classString) {
+  return classString.replace(/ql-indent-\d/g, '').trim();
+}
+
+function getBlotNodeAttributes({ domNode }) {
+  if (!domNode.hasAttributes()) {
+    return '';
+  }
+
+  const { attributes } = domNode;
+  let attributesString = ' ';
+
+  for (let i = 0; i < attributes.length; i += 1) {
+    const { name } = attributes[i];
+    let { value } = attributes[i];
+
+    if (name === 'class') {
+      value = removeIndentClass(value);
+    }
+
+    if (value.length && name.indexOf('data-') === -1) {
+      attributesString += `${name}="${value}"`;
+    }
+  }
+
+  return attributesString.length > 1 ? attributesString : '';
+}
+
+function getListType(type, child) {
+  const tag = type === 'ordered' ? 'ol' : 'ul';
+  const attributes = child ? `${getBlotNodeAttributes(child)}` : '';
+  switch (type) {
+    case 'checked':
+      return [tag, `${attributes} data-list="checked"`];
+    case 'unchecked':
+      return [tag, `${attributes} data-list="unchecked"`];
+    default:
+      return [tag, attributes];
+  }
+}
+
+function convertListHTML(items, lastIndent, types) {
+  if (items.length === 0) {
+    const [endTag] = getListType(types.pop());
+    if (lastIndent <= 0) {
+      return `</li></${endTag}>`;
+    }
+    return `</li></${endTag}>${convertListHTML([], lastIndent - 1, types)}`;
+  }
+  const [{
+    child, offset, length, indent, type,
+  }, ...rest] = items;
+  const [tag, attribute] = getListType(type, child);
+  if (indent > lastIndent) {
+    types.push(type);
+    if (indent === lastIndent + 1) {
+      return `<${tag}><li${attribute}>${convertHTML(
+        child,
+        offset,
+        length,
+      )}${convertListHTML(rest, indent, types)}`;
+    }
+    return `<${tag}><li>${convertListHTML(items, lastIndent + 1, types)}`;
+  }
+  const previousType = types[types.length - 1];
+  if (indent === lastIndent && type === previousType) {
+    return `</li><li${attribute}>${convertHTML(
+      child,
+      offset,
+      length,
+    )}${convertListHTML(rest, indent, types)}`;
+  }
+  const [endTag] = getListType(types.pop());
+  return `</li></${endTag}>${convertListHTML(items, lastIndent - 1, types)}`;
+}
+
+function handleBreakLine(linkedList, parts) {
+  if (linkedList.length === 1 && linkedList.head instanceof Break) {
+    parts.push('<br>');
+  }
+}
+
+function removeTableServiceClasses(blot, domNode) {
+  const BLOTS_WITH_SERVICE_CLASS = [
+    'tableCellLine',
+    'tableHeaderCellLine',
+    'tableCell',
+    'tableHeaderCell',
+  ];
+
+  if (BLOTS_WITH_SERVICE_CLASS.includes(blot.statics.blotName)) {
+    removeClass(domNode, blot.statics.className);
+  }
+
+  return domNode;
+}
+
+function extractNodeFromBlot(blot) {
+  const domNode = blot.domNode.cloneNode(true);
+
+  return removeTableServiceClasses(blot, domNode);
+}
+
+function convertHTML(blot, index, length, isRoot = false) {
+  if (typeof blot.html === 'function') {
+    return blot.html(index, length);
+  }
+  if (blot instanceof TextBlot) {
+    return escapeText(blot.value().slice(index, index + length));
+  }
+  if (blot.children) {
+    // TODO fix API
+    if (blot.statics.blotName === 'list-container') {
+      const items = [];
+      blot.children.forEachAt(index, length, (child, offset, childLength) => {
+        const formats = child.formats();
+        items.push({
+          child,
+          offset,
+          length: childLength,
+          indent: formats.indent || 0,
+          type: formats.list,
+        });
+      });
+      return convertListHTML(items, -1, []);
+    }
+    const parts = [];
+    blot.children.forEachAt(index, length, (child, offset, childLength) => {
+      parts.push(convertHTML(child, offset, childLength));
+    });
+
+    handleBreakLine(blot.children, parts);
+
+    if (isRoot || blot.statics.blotName === 'list') {
+      return parts.join('');
+    }
+
+    const domNode = extractNodeFromBlot(blot);
+
+    const { outerHTML, innerHTML } = domNode;
+    const [start, end] = outerHTML.split(`>${innerHTML}<`);
+    if (start.indexOf('<table') === 0) {
+      return `${start.replace(/(\sdata-.+?=["'].*?["'])/g, '')}>${parts
+        .join('')
+        .replace(/(\sdata-table.+?=["'].*?["'])/g, '')}<${end}`;
+    }
+    return `${start}>${parts.join('')}<${end}`;
+  }
+  return blot.domNode.outerHTML;
+}
+
+function combineFormats(formats, combined) {
+  return Object.keys(combined).reduce((merged, name) => {
+    if (formats[name] == null) return merged;
+    if (combined[name] === formats[name]) {
+      merged[name] = combined[name];
+    } else if (Array.isArray(combined[name])) {
+      if (combined[name].indexOf(formats[name]) < 0) {
+        merged[name] = combined[name].concat([formats[name]]);
+      } else {
+        merged[name] = combined[name];
+      }
+    } else {
+      merged[name] = [combined[name], formats[name]];
+    }
+    return merged;
+  }, {});
+}
+
+function normalizeDelta(delta) {
+  return delta.reduce((normalizedDelta, op) => {
+    if (typeof op.insert === 'string') {
+      const text = op.insert.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      return normalizedDelta.insert(text, op.attributes);
+    }
+    return normalizedDelta.push(op);
+  }, new Delta());
+}
+
+function shiftRange({ index, length }, amount) {
+  return new Range(index + amount, length);
+}
+
+function splitOpLines(ops) {
+  const split = [];
+  ops.forEach((op) => {
+    if (typeof op.insert === 'string') {
+      const lines = op.insert.split('\n');
+      lines.forEach((line, index) => {
+        if (index) split.push({ insert: '\n', attributes: op.attributes });
+        if (line) split.push({ insert: line, attributes: op.attributes });
+      });
+    } else {
+      split.push(op);
+    }
+  });
+
+  return split;
+}
+
 class Editor {
   constructor(scroll) {
     this.scroll = scroll;
@@ -255,206 +455,6 @@ class Editor {
   deltaContainsRetain(delta) {
     return delta.ops.some((op) => isDefined(op.retain));
   }
-}
-
-function convertListHTML(items, lastIndent, types) {
-  if (items.length === 0) {
-    const [endTag] = getListType(types.pop());
-    if (lastIndent <= 0) {
-      return `</li></${endTag}>`;
-    }
-    return `</li></${endTag}>${convertListHTML([], lastIndent - 1, types)}`;
-  }
-  const [{
-    child, offset, length, indent, type,
-  }, ...rest] = items;
-  const [tag, attribute] = getListType(type, child);
-  if (indent > lastIndent) {
-    types.push(type);
-    if (indent === lastIndent + 1) {
-      return `<${tag}><li${attribute}>${convertHTML(
-        child,
-        offset,
-        length,
-      )}${convertListHTML(rest, indent, types)}`;
-    }
-    return `<${tag}><li>${convertListHTML(items, lastIndent + 1, types)}`;
-  }
-  const previousType = types[types.length - 1];
-  if (indent === lastIndent && type === previousType) {
-    return `</li><li${attribute}>${convertHTML(
-      child,
-      offset,
-      length,
-    )}${convertListHTML(rest, indent, types)}`;
-  }
-  const [endTag] = getListType(types.pop());
-  return `</li></${endTag}>${convertListHTML(items, lastIndent - 1, types)}`;
-}
-
-function convertHTML(blot, index, length, isRoot = false) {
-  if (typeof blot.html === 'function') {
-    return blot.html(index, length);
-  }
-  if (blot instanceof TextBlot) {
-    return escapeText(blot.value().slice(index, index + length));
-  }
-  if (blot.children) {
-    // TODO fix API
-    if (blot.statics.blotName === 'list-container') {
-      const items = [];
-      blot.children.forEachAt(index, length, (child, offset, childLength) => {
-        const formats = child.formats();
-        items.push({
-          child,
-          offset,
-          length: childLength,
-          indent: formats.indent || 0,
-          type: formats.list,
-        });
-      });
-      return convertListHTML(items, -1, []);
-    }
-    const parts = [];
-    blot.children.forEachAt(index, length, (child, offset, childLength) => {
-      parts.push(convertHTML(child, offset, childLength));
-    });
-
-    handleBreakLine(blot.children, parts);
-
-    if (isRoot || blot.statics.blotName === 'list') {
-      return parts.join('');
-    }
-
-    const domNode = extractNodeFromBlot(blot);
-
-    const { outerHTML, innerHTML } = domNode;
-    const [start, end] = outerHTML.split(`>${innerHTML}<`);
-    if (start.indexOf('<table') === 0) {
-      return `${start.replace(/(\sdata-.+?=["'].*?["'])/g, '')}>${parts
-        .join('')
-        .replace(/(\sdata-table.+?=["'].*?["'])/g, '')}<${end}`;
-    }
-    return `${start}>${parts.join('')}<${end}`;
-  }
-  return blot.domNode.outerHTML;
-}
-
-function handleBreakLine(linkedList, parts) {
-  if (linkedList.length === 1 && linkedList.head instanceof Break) {
-    parts.push('<br>');
-  }
-}
-
-function extractNodeFromBlot(blot) {
-  const domNode = blot.domNode.cloneNode(true);
-
-  return removeTableServiceClasses(blot, domNode);
-}
-
-function removeTableServiceClasses(blot, domNode) {
-  const BLOTS_WITH_SERVICE_CLASS = [
-    'tableCellLine',
-    'tableHeaderCellLine',
-    'tableCell',
-    'tableHeaderCell',
-  ];
-
-  if (BLOTS_WITH_SERVICE_CLASS.includes(blot.statics.blotName)) {
-    removeClass(domNode, blot.statics.className);
-  }
-
-  return domNode;
-}
-
-function combineFormats(formats, combined) {
-  return Object.keys(combined).reduce((merged, name) => {
-    if (formats[name] == null) return merged;
-    if (combined[name] === formats[name]) {
-      merged[name] = combined[name];
-    } else if (Array.isArray(combined[name])) {
-      if (combined[name].indexOf(formats[name]) < 0) {
-        merged[name] = combined[name].concat([formats[name]]);
-      } else {
-        merged[name] = combined[name];
-      }
-    } else {
-      merged[name] = [combined[name], formats[name]];
-    }
-    return merged;
-  }, {});
-}
-
-function getListType(type, child) {
-  const tag = type === 'ordered' ? 'ol' : 'ul';
-  const attributes = child ? `${getBlotNodeAttributes(child)}` : '';
-  switch (type) {
-    case 'checked':
-      return [tag, `${attributes} data-list="checked"`];
-    case 'unchecked':
-      return [tag, `${attributes} data-list="unchecked"`];
-    default:
-      return [tag, attributes];
-  }
-}
-
-function getBlotNodeAttributes({ domNode }) {
-  if (!domNode.hasAttributes()) {
-    return '';
-  }
-
-  const { attributes } = domNode;
-  let attributesString = ' ';
-
-  for (let i = 0; i < attributes.length; i += 1) {
-    const { name } = attributes[i];
-    let { value } = attributes[i];
-
-    if (name === 'class') {
-      value = removeIndentClass(value);
-    }
-
-    if (value.length && name.indexOf('data-') === -1) {
-      attributesString += `${name}="${value}"`;
-    }
-  }
-
-  return attributesString.length > 1 ? attributesString : '';
-}
-
-function removeIndentClass(classString) {
-  return classString.replace(/ql-indent-\d/g, '').trim();
-}
-
-function normalizeDelta(delta) {
-  return delta.reduce((normalizedDelta, op) => {
-    if (typeof op.insert === 'string') {
-      const text = op.insert.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-      return normalizedDelta.insert(text, op.attributes);
-    }
-    return normalizedDelta.push(op);
-  }, new Delta());
-}
-
-function shiftRange({ index, length }, amount) {
-  return new Range(index + amount, length);
-}
-
-function splitOpLines(ops) {
-  const split = [];
-  ops.forEach((op) => {
-    if (typeof op.insert === 'string') {
-      const lines = op.insert.split('\n');
-      lines.forEach((line, index) => {
-        if (index) split.push({ insert: '\n', attributes: op.attributes });
-        if (line) split.push({ insert: line, attributes: op.attributes });
-      });
-    } else {
-      split.push(op);
-    }
-  });
-
-  return split;
 }
 
 export default Editor;

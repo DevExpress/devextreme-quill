@@ -8,6 +8,10 @@ import toggleAttribute from './toggle_attribute';
 const TABLE_TAGS = ['TD', 'TH', 'TR', 'TBODY', 'THEAD', 'TABLE'];
 const DATA_PREFIX = 'data-tablelite-';
 
+function tableId() {
+  return `row-${getId()}`;
+}
+
 class BaseCell extends Block {
   static create(value) {
     const node = super.create();
@@ -352,10 +356,6 @@ TableHeaderRow.requiredContainer = TableHeader;
 
 TableHeaderRow.allowedChildren = [TableHeaderCell];
 TableHeaderCell.requiredContainer = TableHeaderRow;
-
-function tableId() {
-  return `row-${getId()}`;
-}
 
 export {
   TableCell,

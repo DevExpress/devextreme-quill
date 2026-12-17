@@ -17,6 +17,14 @@ function deleteChildrenAt(children, index, length) {
   });
 }
 
+function tableId() {
+  return `row-${getId()}`;
+}
+
+function cellId() {
+  return `cell-${getId()}`;
+}
+
 class CellLine extends Block {
   static create(value) {
     const node = super.create(value);
@@ -584,14 +592,6 @@ TableHeaderCell.allowedChildren = [HeaderCellLine];
 
 TableHeaderRow.allowedChildren = [TableHeaderCell];
 TableHeaderCell.requiredContainer = TableHeaderRow;
-
-function tableId() {
-  return `row-${getId()}`;
-}
-
-function cellId() {
-  return `cell-${getId()}`;
-}
 
 export {
   CellLine,

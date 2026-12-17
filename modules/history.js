@@ -3,6 +3,39 @@ import Quill from '../core/quill';
 import Module from '../core/module';
 import hasWindow from '../utils/has_window';
 
+function transformStack(stack, delta) {
+  let remoteDelta = delta;
+  for (let i = stack.length - 1; i >= 0; i -= 1) {
+    const oldDelta = stack[i];
+    stack[i] = remoteDelta.transform(oldDelta, true);
+    remoteDelta = oldDelta.transform(remoteDelta);
+    if (stack[i].length() === 0) {
+      stack.splice(i, 1);
+    }
+  }
+}
+
+function endsWithNewlineChange(scroll, delta) {
+  const lastOp = delta.ops[delta.ops.length - 1];
+  if (lastOp == null) return false;
+  if (lastOp.insert != null) {
+    return typeof lastOp.insert === 'string' && lastOp.insert.endsWith('\n');
+  }
+  if (lastOp.attributes != null) {
+    return Object.keys(lastOp.attributes).some((attr) => scroll.query(attr, Scope.BLOCK) != null);
+  }
+  return false;
+}
+
+function getLastChangeIndex(scroll, delta) {
+  const deleteLength = delta.reduce((length, op) => length + (op.delete || 0), 0);
+  let changeIndex = delta.length() - deleteLength;
+  if (endsWithNewlineChange(scroll, delta)) {
+    changeIndex -= 1;
+  }
+  return changeIndex;
+}
+
 class History extends Module {
   constructor(quill, options) {
     super(quill, options);
@@ -107,39 +140,6 @@ History.DEFAULTS = {
   maxStack: 100,
   userOnly: false,
 };
-
-function transformStack(stack, delta) {
-  let remoteDelta = delta;
-  for (let i = stack.length - 1; i >= 0; i -= 1) {
-    const oldDelta = stack[i];
-    stack[i] = remoteDelta.transform(oldDelta, true);
-    remoteDelta = oldDelta.transform(remoteDelta);
-    if (stack[i].length() === 0) {
-      stack.splice(i, 1);
-    }
-  }
-}
-
-function endsWithNewlineChange(scroll, delta) {
-  const lastOp = delta.ops[delta.ops.length - 1];
-  if (lastOp == null) return false;
-  if (lastOp.insert != null) {
-    return typeof lastOp.insert === 'string' && lastOp.insert.endsWith('\n');
-  }
-  if (lastOp.attributes != null) {
-    return Object.keys(lastOp.attributes).some((attr) => scroll.query(attr, Scope.BLOCK) != null);
-  }
-  return false;
-}
-
-function getLastChangeIndex(scroll, delta) {
-  const deleteLength = delta.reduce((length, op) => length + (op.delete || 0), 0);
-  let changeIndex = delta.length() - deleteLength;
-  if (endsWithNewlineChange(scroll, delta)) {
-    changeIndex -= 1;
-  }
-  return changeIndex;
-}
 
 // eslint-disable-next-line no-restricted-exports
 export { History as default, getLastChangeIndex };
