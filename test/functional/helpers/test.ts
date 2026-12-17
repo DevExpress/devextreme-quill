@@ -1,17 +1,17 @@
 import { expect, test as base } from '@playwright/test';
 
 // TestCafe failed a test on an uncaught error in the page, Playwright does not.
-// This fixture keeps that check for every test: it listens from before the page loads
-// and fails the test if the page threw.
-export const test = base.extend<{ pageErrors: Error[] }>({
-  pageErrors: [async ({ page }, use) => {
-    const pageErrors: Error[] = [];
-    page.on('pageerror', (error) => { pageErrors.push(error); });
+// The page keeps that check for every test, and some tests check nothing else.
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    const pageErrors: string[] = [];
 
-    await use(pageErrors);
+    page.on('pageerror', (error) => { pageErrors.push(error.stack ?? error.message); });
 
-    expect(pageErrors).toEqual([]);
-  }, { auto: true }],
+    await use(page);
+
+    expect(pageErrors, 'uncaught errors in the page').toEqual([]);
+  },
 });
 
 export { expect };
