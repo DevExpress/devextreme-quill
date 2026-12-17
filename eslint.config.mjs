@@ -5,6 +5,7 @@ import devextremeTestcafeConfig from 'eslint-config-devextreme/testcafe';
 import devextremeTypescriptConfig from 'eslint-config-devextreme/typescript';
 
 const functionalTests = ['test/functional/**/*.ts'];
+const typings = ['index.d.ts'];
 
 export default defineConfig([globalIgnores([
   'dist/**/*',
@@ -162,6 +163,19 @@ export default defineConfig([globalIgnores([
     globals: globals.node,
     parserOptions: {
       project: './test/functional/tsconfig.json',
+      tsconfigRootDir: import.meta.dirname,
+    },
+  },
+},
+...devextremeTypescriptConfig.map((config) => ({ ...config, files: typings })),
+{
+  // The package typings. Their tsconfig is not named tsconfig.json,
+  // so that ts-loader and Vite do not apply it to the parchment sources.
+  files: typings,
+
+  languageOptions: {
+    parserOptions: {
+      project: './tsconfig.eslint.json',
       tsconfigRootDir: import.meta.dirname,
     },
   },
