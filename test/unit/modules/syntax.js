@@ -8,12 +8,12 @@ import { initialize } from '../../helpers/unit';
 
 const HIGHLIGHT_INTERVAL = 10;
 
-describe('Syntax', function () {
+describe('Syntax', () => {
   let quill;
   let moduleHighlightSpy;
   let optimizeSpy;
 
-  beforeAll(function () {
+  beforeAll(() => {
     Syntax.register();
     Syntax.DEFAULTS.languages = [
       { key: 'javascript', label: 'Javascript' },
@@ -21,12 +21,12 @@ describe('Syntax', function () {
     ];
   });
 
-  afterAll(function () {
+  afterAll(() => {
     Quill.register(CodeBlock, true);
     Quill.register(CodeBlockContainer, true);
   });
 
-  beforeEach(function () {
+  beforeEach(() => {
     moduleHighlightSpy = vi.spyOn(Syntax.prototype, 'highlight');
     optimizeSpy = vi.fn();
   });
@@ -57,8 +57,8 @@ describe('Syntax', function () {
     quill.on(Quill.events.SCROLL_OPTIMIZE, optimizeSpy);
   }
 
-  describe('highlightjs api', function () {
-    it('logs no deprecation warning after code-block is applied (T1247520)', async function () {
+  describe('highlightjs api', () => {
+    it('logs no deprecation warning after code-block is applied (T1247520)', async () => {
       const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
       initializeQuill();
@@ -70,7 +70,7 @@ describe('Syntax', function () {
       consoleSpy.mockClear();
     });
 
-    it('works with no errors if old version of highlightjs is used', async function () {
+    it('works with no errors if old version of highlightjs is used', async () => {
       const { versionString } = hljs;
       const initialCodeBlockText = 'my text\n';
 
@@ -85,7 +85,7 @@ describe('Syntax', function () {
       highlightSpy.mockClear();
     });
 
-    it('uses modern api for new versions', async function () {
+    it('uses modern api for new versions', async () => {
       const { versionString } = hljs;
       const initialCodeBlockText = 'my text\n';
 
@@ -101,12 +101,12 @@ describe('Syntax', function () {
     });
   });
 
-  describe('highlighting', function () {
-    beforeEach(function () {
+  describe('highlighting', () => {
+    beforeEach(() => {
       initializeQuill();
     });
 
-    it('initialize', function () {
+    it('initialize', () => {
       expect(quill.root).toEqualHTML(
         `<div class="ql-code-block-container" spellcheck="false">
           <div class="ql-code-block" data-language="javascript">var test = 1;</div>
@@ -124,7 +124,7 @@ describe('Syntax', function () {
       );
     });
 
-    it('adds token', async function () {
+    it('adds token', async () => {
       await waitForHighlight();
       expect(quill.root).toEqualHTML(
         `<div class="ql-code-block-container" spellcheck="false">
@@ -143,7 +143,7 @@ describe('Syntax', function () {
       );
     });
 
-    it('tokens do not escape', async function () {
+    it('tokens do not escape', async () => {
       quill.deleteText(22, 6);
       await waitForHighlight();
       expect(quill.root).toEqualHTML(`
@@ -159,7 +159,7 @@ describe('Syntax', function () {
       );
     });
 
-    it('change language', async function () {
+    it('change language', async () => {
       quill.formatLine(0, 20, 'code-block', 'ruby');
       await waitForHighlight();
       expect(quill.root).toEqualHTML(`
@@ -178,7 +178,7 @@ describe('Syntax', function () {
       );
     });
 
-    it('invalid language', async function () {
+    it('invalid language', async () => {
       quill.formatLine(0, 20, 'code-block', 'invalid');
       await waitForHighlight();
       expect(quill.root).toEqualHTML(`
@@ -197,7 +197,7 @@ describe('Syntax', function () {
       );
     });
 
-    it('unformat first line', async function () {
+    it('unformat first line', async () => {
       quill.formatLine(0, 1, 'code-block', false);
       await waitForHighlight();
       expect(quill.root).toEqualHTML(`
@@ -214,7 +214,7 @@ describe('Syntax', function () {
       );
     });
 
-    it('split container', async function () {
+    it('split container', async () => {
       quill.updateContents(new Delta().retain(14).insert('\n'));
       await waitForHighlight();
       expect(quill.root).toEqualHTML(
@@ -248,7 +248,7 @@ describe('Syntax', function () {
       );
     });
 
-    it('merge containers', async function () {
+    it('merge containers', async () => {
       quill.updateContents(new Delta().retain(14).insert('\n'));
       await waitForHighlight();
       quill.deleteText(14, 1);
@@ -277,13 +277,13 @@ describe('Syntax', function () {
       );
     });
 
-    it('code language', function () {
+    it('code language', () => {
       expect(quill.getSemanticHTML()).toContain(
         'data-language="javascript"',
       );
     });
 
-    it('should not call selection change if editor is not focused to not refocus (T1233316)', function () {
+    it('should not call selection change if editor is not focused to not refocus (T1233316)', () => {
       quill.setSelection(1, 1);
       quill.root.blur();
 
@@ -294,16 +294,16 @@ describe('Syntax', function () {
       setSelectionSpy.mockClear();
     });
 
-    describe('allowedChildren', function () {
-      beforeAll(function () {
+    describe('allowedChildren', () => {
+      beforeAll(() => {
         SyntaxCodeBlock.allowedChildren.push(BoldBlot);
       });
 
-      afterAll(function () {
+      afterAll(() => {
         SyntaxCodeBlock.allowedChildren.pop();
       });
 
-      it('modification', async function () {
+      it('modification', async () => {
         quill.formatText(2, 3, 'bold', true);
         await waitForHighlight();
         expect(quill.root).toEqualHTML(`
@@ -324,7 +324,7 @@ describe('Syntax', function () {
         );
       });
 
-      it('removal', async function () {
+      it('removal', async () => {
         quill.formatText(2, 3, 'bold', true);
         await waitForHighlight();
         quill.formatLine(0, 15, 'code-block', false);
@@ -339,7 +339,7 @@ describe('Syntax', function () {
         );
       });
 
-      it('addition', async function () {
+      it('addition', async () => {
         quill.setText('var test = 1;\n');
         quill.formatText(2, 3, 'bold', true);
         quill.formatLine(0, 1, 'code-block', 'javascript');

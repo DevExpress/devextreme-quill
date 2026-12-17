@@ -69,12 +69,41 @@ const KEY_CODES = {
 
 const SHORTKEY = hasWindow() && /Mac/i.test(navigator.platform) ? 'metaKey' : 'ctrlKey';
 
+function normalize(bindingArg) {
+  let binding = bindingArg;
+  if (typeof binding === 'string' || typeof binding === 'number') {
+    binding = { key: binding };
+  } else if (typeof binding === 'object') {
+    binding = cloneDeep(binding);
+  } else {
+    return null;
+  }
+  if (binding.shortKey) {
+    binding[SHORTKEY] = binding.shortKey;
+    delete binding.shortKey;
+  }
+  return binding;
+}
+
+function deleteRange({ quill, range }) {
+  const lines = quill.getLines(range);
+  let formats = {};
+  if (lines.length > 1) {
+    const firstFormats = lines[0].formats();
+    const lastFormats = lines[lines.length - 1].formats();
+    formats = AttributeMap.diff(lastFormats, firstFormats) || {};
+  }
+  quill.deleteText(range, Quill.sources.USER);
+  if (Object.keys(formats).length > 0) {
+    quill.formatLine(range.index, 1, formats, Quill.sources.USER);
+  }
+  quill.setSelection(range.index, Quill.sources.SILENT);
+}
+
 class Keyboard extends Module {
   static match(evt, binding) {
     if (
-      ['altKey', 'ctrlKey', 'metaKey', 'shiftKey'].some((key) => {
-        return !!binding[key] !== evt[key] && binding[key] !== null;
-      })
+      ['altKey', 'ctrlKey', 'metaKey', 'shiftKey'].some((key) => !!binding[key] !== evt[key] && binding[key] !== null)
     ) {
       return false;
     }
@@ -167,7 +196,9 @@ class Keyboard extends Module {
     });
   }
 
-  addBinding(keyBinding, context = {}, handler = {}) {
+  addBinding(keyBinding, contextArg = {}, handlerArg = {}) {
+    let context = contextArg;
+    let handler = handlerArg;
     const binding = normalize(keyBinding);
     if (binding == null) {
       debug.warn('Attempted to add invalid keyboard binding', binding);
@@ -368,14 +399,14 @@ class Keyboard extends Module {
 
   handleEnter(range, context) {
     const lineFormats = Object.keys(context.format).reduce(
-      (formats, format) => {
+      (acc, format) => {
         if (
           this.quill.scroll.query(format, Scope.BLOCK)
           && !Array.isArray(context.format[format])
         ) {
-          formats[format] = context.format[format];
+          acc[format] = context.format[format];
         }
-        return formats;
+        return acc;
       },
       {},
     );
@@ -402,6 +433,93 @@ class Keyboard extends Module {
       this.quill.format(name, context.format[name], Quill.sources.USER);
     });
   }
+}
+
+function makeCodeBlockHandler(indent) {
+  return {
+    key: 'tab',
+    shiftKey: !indent,
+    format: { 'code-block': true },
+    handler(range) {
+      const CodeBlock = this.quill.scroll.query('code-block');
+      const lines = range.length === 0
+        ? this.quill.getLines(range.index, 1)
+        : this.quill.getLines(range);
+      let { index, length } = range;
+      lines.forEach((line, i) => {
+        if (indent) {
+          line.insertAt(0, CodeBlock.TAB);
+          if (i === 0) {
+            index += CodeBlock.TAB.length;
+          } else {
+            length += CodeBlock.TAB.length;
+          }
+        } else if (line.domNode.textContent.indexOf(CodeBlock.TAB) === 0) {
+          line.deleteAt(0, CodeBlock.TAB.length);
+          if (i === 0) {
+            index -= CodeBlock.TAB.length;
+          } else {
+            length -= CodeBlock.TAB.length;
+          }
+        }
+      });
+      this.quill.update(Quill.sources.USER);
+      this.quill.setSelection(index, length, Quill.sources.SILENT);
+    },
+  };
+}
+
+function makeEmbedArrowHandler(key, shiftKey) {
+  const where = key === 'leftArrow' ? 'prefix' : 'suffix';
+  return {
+    key,
+    shiftKey,
+    altKey: null,
+    [where]: /^$/,
+    handler(range) {
+      let { index } = range;
+      if (key === 'rightArrow') {
+        index += range.length + 1;
+      }
+      const [leaf] = this.quill.getLeaf(index);
+      if (!(leaf instanceof EmbedBlot)) return true;
+      if (key === 'leftArrow') {
+        if (shiftKey) {
+          this.quill.setSelection(
+            range.index - 1,
+            range.length + 1,
+            Quill.sources.USER,
+          );
+        } else {
+          this.quill.setSelection(range.index - 1, Quill.sources.USER);
+        }
+      } else if (shiftKey) {
+        this.quill.setSelection(
+          range.index,
+          range.length + 1,
+          Quill.sources.USER,
+        );
+      } else {
+        this.quill.setSelection(
+          range.index + range.length + 1,
+          Quill.sources.USER,
+        );
+      }
+      return false;
+    },
+  };
+}
+
+function makeFormatHandler(format, which) {
+  return {
+    key: format[0],
+    which,
+    shortKey: true,
+    handler(range, context) {
+      this.quill.format(format, !context.format[format], Quill.sources.USER);
+      return { preventAfterAllMatches: true };
+    },
+  };
 }
 
 Keyboard.DEFAULTS = {
@@ -626,123 +744,6 @@ Keyboard.DEFAULTS = {
     'embed right shift': makeEmbedArrowHandler('rightArrow', true),
   },
 };
-
-function makeCodeBlockHandler(indent) {
-  return {
-    key: 'tab',
-    shiftKey: !indent,
-    format: { 'code-block': true },
-    handler(range) {
-      const CodeBlock = this.quill.scroll.query('code-block');
-      const lines = range.length === 0
-        ? this.quill.getLines(range.index, 1)
-        : this.quill.getLines(range);
-      let { index, length } = range;
-      lines.forEach((line, i) => {
-        if (indent) {
-          line.insertAt(0, CodeBlock.TAB);
-          if (i === 0) {
-            index += CodeBlock.TAB.length;
-          } else {
-            length += CodeBlock.TAB.length;
-          }
-        } else if (line.domNode.textContent.indexOf(CodeBlock.TAB) === 0) {
-          line.deleteAt(0, CodeBlock.TAB.length);
-          if (i === 0) {
-            index -= CodeBlock.TAB.length;
-          } else {
-            length -= CodeBlock.TAB.length;
-          }
-        }
-      });
-      this.quill.update(Quill.sources.USER);
-      this.quill.setSelection(index, length, Quill.sources.SILENT);
-    },
-  };
-}
-
-function makeEmbedArrowHandler(key, shiftKey) {
-  const where = key === 'leftArrow' ? 'prefix' : 'suffix';
-  return {
-    key,
-    shiftKey,
-    altKey: null,
-    [where]: /^$/,
-    handler(range) {
-      let { index } = range;
-      if (key === 'rightArrow') {
-        index += range.length + 1;
-      }
-      const [leaf] = this.quill.getLeaf(index);
-      if (!(leaf instanceof EmbedBlot)) return true;
-      if (key === 'leftArrow') {
-        if (shiftKey) {
-          this.quill.setSelection(
-            range.index - 1,
-            range.length + 1,
-            Quill.sources.USER,
-          );
-        } else {
-          this.quill.setSelection(range.index - 1, Quill.sources.USER);
-        }
-      } else if (shiftKey) {
-        this.quill.setSelection(
-          range.index,
-          range.length + 1,
-          Quill.sources.USER,
-        );
-      } else {
-        this.quill.setSelection(
-          range.index + range.length + 1,
-          Quill.sources.USER,
-        );
-      }
-      return false;
-    },
-  };
-}
-
-function makeFormatHandler(format, which) {
-  return {
-    key: format[0],
-    which,
-    shortKey: true,
-    handler(range, context) {
-      this.quill.format(format, !context.format[format], Quill.sources.USER);
-      return { preventAfterAllMatches: true };
-    },
-  };
-}
-
-function normalize(binding) {
-  if (typeof binding === 'string' || typeof binding === 'number') {
-    binding = { key: binding };
-  } else if (typeof binding === 'object') {
-    binding = cloneDeep(binding);
-  } else {
-    return null;
-  }
-  if (binding.shortKey) {
-    binding[SHORTKEY] = binding.shortKey;
-    delete binding.shortKey;
-  }
-  return binding;
-}
-
-function deleteRange({ quill, range }) {
-  const lines = quill.getLines(range);
-  let formats = {};
-  if (lines.length > 1) {
-    const firstFormats = lines[0].formats();
-    const lastFormats = lines[lines.length - 1].formats();
-    formats = AttributeMap.diff(lastFormats, firstFormats) || {};
-  }
-  quill.deleteText(range, Quill.sources.USER);
-  if (Object.keys(formats).length > 0) {
-    quill.formatLine(range.index, 1, formats, Quill.sources.USER);
-  }
-  quill.setSelection(range.index, Quill.sources.SILENT);
-}
 
 export {
   // eslint-disable-next-line no-restricted-exports

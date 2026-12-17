@@ -153,7 +153,8 @@ class Scroll extends ScrollBlot {
     // Never remove self
   }
 
-  update(mutations) {
+  update(mutationsArg) {
+    let mutations = mutationsArg;
     if (this.batch) {
       if (Array.isArray(mutations)) {
         this.batch = this.batch.concat(mutations);

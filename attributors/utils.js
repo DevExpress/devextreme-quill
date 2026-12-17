@@ -7,19 +7,19 @@ export const KeyNameType = {
 };
 
 const OVERRIDDEN_ATTRIBUTORS_TAG_INFO = {
-  ...tableConfig.allowedTags.reduce((result, tag) => {
-    result[tag] = {
+  ...tableConfig.allowedTags.reduce((acc, tag) => {
+    acc[tag] = {
       name: tableConfig.name,
       keyNamesSet: TABLE_KEY_NAME_SET,
     };
-    return result;
+    return acc;
   }, {}),
-  ...cellConfig.allowedTags.reduce((result, tag) => {
-    result[tag] = {
+  ...cellConfig.allowedTags.reduce((acc, tag) => {
+    acc[tag] = {
       name: cellConfig.name,
       keyNamesSet: TABLE_CELL_KEY_NAME_SET,
     };
-    return result;
+    return acc;
   }, {}),
 };
 

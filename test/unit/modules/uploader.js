@@ -2,8 +2,8 @@ import Uploader from '../../../modules/uploader';
 import { Range } from '../../../core/selection';
 import sanitizeSvg from '../../../utils/sanitize_svg';
 
-describe('Uploader', function () {
-  describe('image uploading', function () {
+describe('Uploader', () => {
+  describe('image uploading', () => {
     [
       {
         name: 'test.png',
@@ -43,7 +43,7 @@ describe('Uploader', function () {
         isNotImage: true,
       },
     ].forEach((file) => {
-      it(`upload ${file.name}`, function () {
+      it(`upload ${file.name}`, () => {
         const testRange = new Range(0);
         let uploads = [];
 
@@ -66,7 +66,7 @@ describe('Uploader', function () {
       });
     });
 
-    it('should not prevent default when no files to drop', function () {
+    it('should not prevent default when no files to drop', () => {
       const quillMock = {
         root: document.createElement('input'),
       };
@@ -84,7 +84,7 @@ describe('Uploader', function () {
       expect(dropEvent.defaultPrevented).toBe(false);
     });
 
-    it('should prevent default on drop files', function () {
+    it('should prevent default on drop files', () => {
       const quillMock = {
         root: document.createElement('input'),
         selection: {
@@ -124,7 +124,7 @@ describe('Uploader', function () {
         forceUpload: true,
       },
     ].forEach((data) => {
-      it(`check preventImageUploading ${data.preventValue}`, function () {
+      it(`check preventImageUploading ${data.preventValue}`, () => {
         const testRange = new Range(0);
         const file = {
           name: 'test.png',
@@ -158,7 +158,7 @@ describe('Uploader', function () {
       });
     });
 
-    describe('SVG uploading', function () {
+    describe('SVG uploading', () => {
       function uploadFiles(files) {
         return new Promise((resolve) => {
           const quillMock = {
@@ -169,7 +169,7 @@ describe('Uploader', function () {
         });
       }
 
-      it('should sanitize SVG before converting to data URL', async function () {
+      it('should sanitize SVG before converting to data URL', async () => {
         const unsanitized = '<svg><script>alert(1)</script><circle cx="1" cy="2" r="3"/></svg>';
         const file = new File([unsanitized], 'icon.svg', { type: 'image/svg+xml' });
 
@@ -188,7 +188,7 @@ describe('Uploader', function () {
         expect(decoded).toStrictEqual(expected);
       });
 
-      it('should not sanitize non-SVG and keep original content (including <script> text) in data URL', async function () {
+      it('should not sanitize non-SVG and keep original content (including <script> text) in data URL', async () => {
         const pngContent = 'PNGDATA<script>alert(2)</script>';
         const file = new File([pngContent], 'test.png', { type: 'image/png' });
 
@@ -203,7 +203,7 @@ describe('Uploader', function () {
         expect(decoded.includes('<script>alert(2)</script>')).toBe(true);
       });
 
-      it('should process mixed SVG and other types of images correctly', async function () {
+      it('should process mixed SVG and other types of images correctly', async () => {
         const svgRaw = '<svg><circle cx="5" cy="5" r="2"/></svg>';
         const pngRaw = 'RAWPNG';
         const svgFile = new File([svgRaw], 'a.svg', { type: 'image/svg+xml' });
@@ -229,7 +229,7 @@ describe('Uploader', function () {
         expect(decodedPng).toStrictEqual(pngRaw);
       });
 
-      it('should handle invalid SVG returning null sanitized result', async function () {
+      it('should handle invalid SVG returning null sanitized result', async () => {
         const invalidSvg = '<div>not svg</div>';
         const file = new File([invalidSvg], 'bad.svg', { type: 'image/svg+xml' });
 

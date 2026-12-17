@@ -16,7 +16,8 @@ const TokenAttributor = new ClassAttributor('code-token', 'hljs', {
   scope: Scope.INLINE,
 });
 class CodeToken extends Inline {
-  static formats(node, scroll) {
+  static formats(nodeArg, scroll) {
+    let node = nodeArg;
     while (node != null && node !== scroll.domNode) {
       if (node.classList && node.classList.contains(CodeBlock.className)) {
         return super.formats(node, scroll);
@@ -113,9 +114,10 @@ class SyntaxCodeBlockContainer extends CodeBlockContainer {
     const language = SyntaxCodeBlock.formats(this.children.head.domNode);
     if (forced || this.forceNext || this.cachedText !== text) {
       if (text.trim().length > 0 || this.cachedText == null) {
-        const oldDelta = this.children.reduce((delta, child) => {
-          return delta.concat(blockDelta(child, false));
-        }, new Delta());
+        const oldDelta = this.children.reduce(
+          (delta, child) => delta.concat(blockDelta(child, false)),
+          new Delta(),
+        );
         const delta = highlight(text, language);
         oldDelta.diff(delta).reduce((index, { retain, attributes }) => {
           // Should be all retains
@@ -183,9 +185,9 @@ class Syntax extends Module {
         'Syntax module requires highlight.js. Please include the library on the page before Quill.',
       );
     }
-    this.languages = this.options.languages.reduce((memo, { key }) => {
-      memo[key] = true;
-      return memo;
+    this.languages = this.options.languages.reduce((acc, { key }) => {
+      acc[key] = true;
+      return acc;
     }, {});
     this.highlightBlot = this.highlightBlot.bind(this);
     this.initListener();
@@ -243,7 +245,8 @@ class Syntax extends Module {
     }
   }
 
-  highlightBlot(text, language = 'plain') {
+  highlightBlot(text, languageArg = 'plain') {
+    let language = languageArg;
     language = this.languages[language] ? language : 'plain';
     if (language === 'plain') {
       return escapeText(text)
@@ -283,12 +286,10 @@ class Syntax extends Module {
         },
       ],
       [
-        (node, delta) => {
-          return node.data.split('\n').reduce((memo, nodeText, i) => {
-            if (i !== 0) memo.insert('\n', { [CodeBlock.blotName]: language });
-            return memo.insert(nodeText);
-          }, delta);
-        },
+        (node, delta) => node.data.split('\n').reduce((memo, nodeText, i) => {
+          if (i !== 0) memo.insert('\n', { [CodeBlock.blotName]: language });
+          return memo.insert(nodeText);
+        }, delta),
       ],
       new WeakMap(),
     );

@@ -1,5 +1,12 @@
 import Inline from '../blots/inline';
 
+function sanitize(url, protocols) {
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  const protocol = anchor.href.slice(0, anchor.href.indexOf(':'));
+  return protocols.indexOf(protocol) > -1;
+}
+
 class Link extends Inline {
   static create(value) {
     const node = super.create(value);
@@ -29,13 +36,6 @@ Link.blotName = 'link';
 Link.tagName = 'A';
 Link.SANITIZED_URL = 'about:blank';
 Link.PROTOCOL_WHITELIST = ['http', 'https', 'mailto', 'tel'];
-
-function sanitize(url, protocols) {
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  const protocol = anchor.href.slice(0, anchor.href.indexOf(':'));
-  return protocols.indexOf(protocol) > -1;
-}
 
 // eslint-disable-next-line no-restricted-exports
 export { Link as default, sanitize };

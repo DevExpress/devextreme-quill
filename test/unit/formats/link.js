@@ -3,8 +3,8 @@ import Editor from '../../../core/editor';
 import Link from '../../../formats/link';
 import { initialize } from '../../helpers/unit';
 
-describe('Link', function () {
-  it('add', function () {
+describe('Link', () => {
+  it('add', () => {
     const editor = initialize(Editor, '<p>0123</p>');
     editor.formatText(1, 2, { link: 'https://quilljs.com' });
     expect(editor.getDelta()).toStrictEqual(
@@ -18,7 +18,7 @@ describe('Link', function () {
     );
   });
 
-  it('add invalid', function () {
+  it('add invalid', () => {
     const editor = initialize(Editor, '<p>0123</p>');
     editor.formatText(1, 2, { link: 'javascript:alert(0);' });
     expect(editor.getDelta()).toStrictEqual(
@@ -29,7 +29,7 @@ describe('Link', function () {
     );
   });
 
-  it('add non-whitelisted protocol', function () {
+  it('add non-whitelisted protocol', () => {
     const editor = initialize(Editor, '<p>0123</p>');
     editor.formatText(1, 2, { link: 'gopher://quilljs.com' });
     expect(editor.getDelta()).toStrictEqual(
@@ -43,7 +43,7 @@ describe('Link', function () {
     );
   });
 
-  it('change', function () {
+  it('change', () => {
     const editor = initialize(
       Editor,
       '<p>0<a href="https://github.com" target="_blank" rel="noopener noreferrer">12</a>3</p>',
@@ -60,7 +60,7 @@ describe('Link', function () {
     );
   });
 
-  it('remove', function () {
+  it('remove', () => {
     const editor = initialize(
       Editor,
       '<p>0<a class="ql-size-large" href="https://quilljs.com" target="_blank" rel="noopener noreferrer">12</a>3</p>',

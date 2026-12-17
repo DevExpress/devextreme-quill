@@ -2,8 +2,8 @@ import Delta from 'quill-delta';
 import Editor from '../../../core/editor';
 import { initialize } from '../../helpers/unit';
 
-describe('Color', function () {
-  it('add', function () {
+describe('Color', () => {
+  it('add', () => {
     const editor = initialize(Editor, '<p>0123</p>');
     editor.formatText(1, 2, { color: 'red' });
     expect(editor.getDelta()).toStrictEqual(
@@ -14,7 +14,7 @@ describe('Color', function () {
     );
   });
 
-  it('remove', function () {
+  it('remove', () => {
     const editor = initialize(
       Editor,
       '<p>0<strong style="color: red;">12</strong>3</p>',
@@ -28,7 +28,7 @@ describe('Color', function () {
     expect(editor.scroll.domNode).toEqualHTML('<p>0<strong>12</strong>3</p>');
   });
 
-  it('remove unwrap', function () {
+  it('remove unwrap', () => {
     const editor = initialize(
       Editor,
       '<p>0<span style="color: red;">12</span>3</p>',
@@ -38,7 +38,7 @@ describe('Color', function () {
     expect(editor.scroll.domNode).toEqualHTML('<p>0123</p>');
   });
 
-  it('invalid scope', function () {
+  it('invalid scope', () => {
     const editor = initialize(Editor, '<p>0123</p>');
     const initial = editor.scroll.domNode.innerHTML;
     editor.formatText(4, 1, { color: 'red' });

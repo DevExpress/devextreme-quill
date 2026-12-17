@@ -18,9 +18,9 @@ function fillAttributes(tagName, blot, keyNames, keyType) {
       : keyName;
     return blot.scroll.query(normalizedKeyName, Scope.ATTRIBUTE);
   }).filter((attributor) => attributor instanceof Attributor)
-    .reduce((result, attributor) => {
-      result[attributor.attrName] = attributor;
-      return result;
+    .reduce((acc, attributor) => {
+      acc[attributor.attrName] = attributor;
+      return acc;
     }, {});
 }
 

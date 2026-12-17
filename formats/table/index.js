@@ -17,6 +17,14 @@ function deleteChildrenAt(children, index, length) {
   });
 }
 
+function tableId() {
+  return `row-${getId()}`;
+}
+
+function cellId() {
+  return `cell-${getId()}`;
+}
+
 class CellLine extends Block {
   static create(value) {
     const node = super.create(value);
@@ -29,12 +37,12 @@ class CellLine extends Block {
   }
 
   static formats(domNode) {
-    return CELL_IDENTITY_KEYS.reduce((formats, attribute) => {
+    return CELL_IDENTITY_KEYS.reduce((acc, attribute) => {
       const attrName = `${DATA_PREFIX}${attribute}`;
       if (domNode.hasAttribute(attrName)) {
-        formats[attribute] = domNode.getAttribute(attrName) || undefined;
+        acc[attribute] = domNode.getAttribute(attrName) || undefined;
       }
-      return formats;
+      return acc;
     }, {});
   }
 
@@ -58,7 +66,8 @@ class CellLine extends Block {
     super.optimize(...args);
   }
 
-  format(name, value) {
+  format(name, valueArg) {
+    let value = valueArg;
     const isCellLine = name === 'tableCellLine';
     if (isCellLine && value === null) {
       value = this.formats().tableCellLine;
@@ -584,14 +593,6 @@ TableHeaderCell.allowedChildren = [HeaderCellLine];
 
 TableHeaderRow.allowedChildren = [TableHeaderCell];
 TableHeaderCell.requiredContainer = TableHeaderRow;
-
-function tableId() {
-  return `row-${getId()}`;
-}
-
-function cellId() {
-  return `cell-${getId()}`;
-}
 
 export {
   CellLine,

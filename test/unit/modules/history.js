@@ -4,66 +4,66 @@ import { globalRegistry } from '../../../core/quill';
 import { getLastChangeIndex } from '../../../modules/history';
 import { container, initialize, sleep } from '../../helpers/unit';
 
-describe('History', function () {
-  describe('getLastChangeIndex', function () {
-    it('delete', function () {
+describe('History', () => {
+  describe('getLastChangeIndex', () => {
+    it('delete', () => {
       const delta = new Delta().retain(4).delete(2);
       expect(getLastChangeIndex(globalRegistry, delta)).toStrictEqual(4);
     });
 
-    it('delete with inserts', function () {
+    it('delete with inserts', () => {
       const delta = new Delta().retain(4).insert('test').delete(2);
       expect(getLastChangeIndex(globalRegistry, delta)).toStrictEqual(8);
     });
 
-    it('insert text', function () {
+    it('insert text', () => {
       const delta = new Delta().retain(4).insert('testing');
       expect(getLastChangeIndex(globalRegistry, delta)).toStrictEqual(11);
     });
 
-    it('insert embed', function () {
+    it('insert embed', () => {
       const delta = new Delta().retain(4).insert({ image: true });
       expect(getLastChangeIndex(globalRegistry, delta)).toStrictEqual(5);
     });
 
-    it('insert with deletes', function () {
+    it('insert with deletes', () => {
       const delta = new Delta().retain(4).delete(3).insert('!');
       expect(getLastChangeIndex(globalRegistry, delta)).toStrictEqual(5);
     });
 
-    it('format', function () {
+    it('format', () => {
       const delta = new Delta().retain(4).retain(3, { bold: true });
       expect(getLastChangeIndex(globalRegistry, delta)).toStrictEqual(7);
     });
 
-    it('format newline', function () {
+    it('format newline', () => {
       const delta = new Delta().retain(4).retain(1, { align: 'left' });
       expect(getLastChangeIndex(globalRegistry, delta)).toStrictEqual(4);
     });
 
-    it('format mixed', function () {
+    it('format mixed', () => {
       const delta = new Delta()
         .retain(4)
         .retain(1, { align: 'left', bold: true });
       expect(getLastChangeIndex(globalRegistry, delta)).toStrictEqual(4);
     });
 
-    it('insert newline', function () {
+    it('insert newline', () => {
       const delta = new Delta().retain(4).insert('a\n');
       expect(getLastChangeIndex(globalRegistry, delta)).toStrictEqual(5);
     });
 
-    it('mutliple newline inserts', function () {
+    it('mutliple newline inserts', () => {
       const delta = new Delta().retain(4).insert('ab\n\n');
       expect(getLastChangeIndex(globalRegistry, delta)).toStrictEqual(7);
     });
   });
 
-  describe('undo/redo', function () {
+  describe('undo/redo', () => {
     let quill;
     let original;
 
-    beforeEach(function () {
+    beforeEach(() => {
       initialize(HTMLElement, '<div><p>The lazy fox</p></div>');
       quill = new Quill(container.firstChild, {
         modules: {
@@ -73,19 +73,19 @@ describe('History', function () {
       original = quill.getContents();
     });
 
-    it('limits undo stack size', function () {
+    it('limits undo stack size', () => {
       quill = new Quill(container.firstChild, {
         modules: {
           history: { delay: 0, maxStack: 2 },
         },
       });
-      ['A', 'B', 'C'].forEach(function (text) {
+      ['A', 'B', 'C'].forEach((text) => {
         quill.insertText(0, text);
       });
       expect(quill.history.stack.undo.length).toStrictEqual(2);
     });
 
-    it('user change', function () {
+    it('user change', () => {
       quill.root.firstChild.innerHTML = 'The lazy foxes';
       quill.update();
       const changed = quill.getContents();
@@ -96,7 +96,7 @@ describe('History', function () {
       expect(quill.getContents()).toStrictEqual(changed);
     });
 
-    it('merge changes', function () {
+    it('merge changes', () => {
       expect(quill.history.stack.undo.length).toStrictEqual(0);
       quill.updateContents(new Delta().retain(12).insert('e'));
       expect(quill.history.stack.undo.length).toStrictEqual(1);
@@ -107,7 +107,7 @@ describe('History', function () {
       expect(quill.history.stack.undo.length).toStrictEqual(0);
     });
 
-    it('dont merge changes', async function () {
+    it('dont merge changes', async () => {
       expect(quill.history.stack.undo.length).toStrictEqual(0);
       quill.updateContents(new Delta().retain(12).insert('e'));
       expect(quill.history.stack.undo.length).toStrictEqual(1);
@@ -116,7 +116,7 @@ describe('History', function () {
       expect(quill.history.stack.undo.length).toStrictEqual(2);
     });
 
-    it('multiple undos', async function () {
+    it('multiple undos', async () => {
       expect(quill.history.stack.undo.length).toStrictEqual(0);
       quill.updateContents(new Delta().retain(12).insert('e'));
       const contents = quill.getContents();
@@ -128,7 +128,7 @@ describe('History', function () {
       expect(quill.getContents()).toStrictEqual(original);
     });
 
-    it('transform api change', function () {
+    it('transform api change', () => {
       quill.history.options.userOnly = true;
       quill.updateContents(
         new Delta().retain(12).insert('es'),
@@ -159,7 +159,7 @@ describe('History', function () {
       );
     });
 
-    it('transform preserve intention', function () {
+    it('transform preserve intention', () => {
       const url = 'https://www.google.com/';
       quill.history.options.userOnly = true;
       quill.updateContents(
@@ -190,7 +190,7 @@ describe('History', function () {
       );
     });
 
-    it('ignore remote changes', function () {
+    it('ignore remote changes', () => {
       quill.history.options.delay = 0;
       quill.history.options.userOnly = true;
       quill.setText('\n');
@@ -209,7 +209,7 @@ describe('History', function () {
       expect(quill.getText()).toStrictEqual('abcd\n');
     });
 
-    it('correctly transform against remote changes', function () {
+    it('correctly transform against remote changes', () => {
       quill.history.options.delay = 0;
       quill.history.options.userOnly = true;
       quill.setText('b\n');
@@ -227,7 +227,7 @@ describe('History', function () {
       expect(quill.getText()).toStrictEqual('abcd\n');
     });
 
-    it('correctly transform against remote changes breaking up an insert', function () {
+    it('correctly transform against remote changes breaking up an insert', () => {
       quill.history.options.delay = 0;
       quill.history.options.userOnly = true;
       quill.setText('\n');

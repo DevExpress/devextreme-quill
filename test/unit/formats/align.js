@@ -2,8 +2,8 @@ import Delta from 'quill-delta';
 import Editor from '../../../core/editor';
 import { initialize } from '../../helpers/unit';
 
-describe('Align', function () {
-  it('add', function () {
+describe('Align', () => {
+  it('add', () => {
     const editor = initialize(Editor, '<p>0123</p>');
     editor.formatText(4, 1, { align: 'center' });
     expect(editor.getDelta()).toStrictEqual(
@@ -14,7 +14,7 @@ describe('Align', function () {
     );
   });
 
-  it('remove', function () {
+  it('remove', () => {
     const editor = initialize(
       Editor,
       '<p class="ql-align-center">0123</p>',
@@ -24,7 +24,7 @@ describe('Align', function () {
     expect(editor.scroll.domNode).toEqualHTML('<p>0123</p>');
   });
 
-  it('whitelist', function () {
+  it('whitelist', () => {
     const editor = initialize(
       Editor,
       '<p class="ql-align-center">0123</p>',
@@ -37,7 +37,7 @@ describe('Align', function () {
     expect(editor.scroll.domNode).toEqualHTML(initial);
   });
 
-  it('invalid scope', function () {
+  it('invalid scope', () => {
     const editor = initialize(Editor, '<p>0123</p>');
     const initial = editor.scroll.domNode.innerHTML;
     editor.formatText(1, 2, { align: 'center' });

@@ -19,8 +19,104 @@ const STYLE_ATTRIBUTE_KEY = 'style-data-key';
 const globalRegistry = new Parchment.Registry();
 Parchment.ParentBlot.uiClass = 'ql-ui';
 
+function shiftRange(range, index, length, source) {
+  if (range == null) return null;
+  let start;
+  let end;
+  if (index instanceof Delta) {
+    [start, end] = [range.index, range.index + range.length]
+      .map((pos) => index.transformPosition(pos, source !== Emitter.sources.USER));
+  } else {
+    [start, end] = [range.index, range.index + range.length].map((pos) => {
+      if (pos < index || (pos === index && source === Emitter.sources.USER)) return pos;
+      if (length >= 0) {
+        return pos + length;
+      }
+      return Math.max(index, pos + length);
+    });
+  }
+  return new Range(start, end - start);
+}
+
+// Handle selection preservation and TEXT_CHANGE emission
+// common to modification APIs
+function modify(modifier, source, indexArg, shift) {
+  let index = indexArg;
+  if (
+    !this.isEnabled()
+    && source === Emitter.sources.USER
+    && !this.allowReadOnlyEdits
+  ) {
+    return new Delta();
+  }
+  let range = index == null ? null : this.getSelection();
+  const oldDelta = this.editor.delta;
+  const change = modifier();
+  if (range != null) {
+    if (index === true) {
+      index = range.index;
+    }
+    if (shift == null) {
+      range = shiftRange(range, change, source);
+    } else if (shift !== 0) {
+      range = shiftRange(range, index, shift, source);
+    }
+    this.setSelection(range, Emitter.sources.SILENT);
+  }
+  if (change.length() > 0) {
+    const args = [Emitter.events.TEXT_CHANGE, change, oldDelta, source];
+    this.emitter.emit(Emitter.events.EDITOR_CHANGE, ...args);
+    if (source !== Emitter.sources.SILENT) {
+      this.emitter.emit(...args);
+    }
+  }
+  return change;
+}
+
+function overload(indexArg, lengthArg, nameArg, valueArg, sourceArg) {
+  let index = indexArg;
+  let length = lengthArg;
+  let name = nameArg;
+  let value = valueArg;
+  let source = sourceArg;
+  let formats = {};
+  if (typeof index.index === 'number' && typeof index.length === 'number') {
+    // Allow for throwaway end (used by insertText/insertEmbed)
+    if (typeof length !== 'number') {
+      source = value;
+      value = name;
+      name = length;
+      length = index.length;
+      index = index.index;
+    } else {
+      length = index.length;
+      index = index.index;
+    }
+  } else if (typeof length !== 'number') {
+    source = value;
+    value = name;
+    name = length;
+    length = 0;
+  }
+  // Handle format being object, two format name/value strings or excluded
+  if (typeof name === 'object') {
+    formats = name;
+    source = value;
+  } else if (typeof name === 'string') {
+    if (value != null) {
+      formats[name] = value;
+    } else {
+      source = name;
+    }
+  }
+  // Handle optional source
+  source = source || Emitter.sources.API;
+  return [index, length, formats, source];
+}
+
 class Quill {
-  static debug(limit) {
+  static debug(limitArg) {
+    let limit = limitArg;
     if (limit === true) {
       limit = 'log';
     }
@@ -139,7 +235,8 @@ class Quill {
     this.root.classList.toggle('ql-blank', this.editor.isBlank(isCompositionInProgress));
   }
 
-  addContainer(container, refNode = null) {
+  addContainer(containerArg, refNode = null) {
+    let container = containerArg;
     if (typeof container === 'string') {
       const className = container;
       container = document.createElement('div');
@@ -153,13 +250,11 @@ class Quill {
     this.selection.setRange(null);
   }
 
-  deleteText(index, length, source) {
-    [index, length, , source] = overload(index, length, source);
+  deleteText(indexArg, lengthArg, sourceArg) {
+    const [index, length, , source] = overload(indexArg, lengthArg, sourceArg);
     return modify.call(
       this,
-      () => {
-        return this.editor.deleteText(index, length);
-      },
+      () => this.editor.deleteText(index, length),
       source,
       index,
       -1 * length,
@@ -216,42 +311,34 @@ class Quill {
     );
   }
 
-  formatLine(index, length, name, value, source) {
-    let formats;
-
-    [index, length, formats, source] = overload(
-      index,
-      length,
+  formatLine(indexArg, lengthArg, name, value, sourceArg) {
+    const [index, length, formats, source] = overload(
+      indexArg,
+      lengthArg,
       name,
       value,
-      source,
+      sourceArg,
     );
     return modify.call(
       this,
-      () => {
-        return this.editor.formatLine(index, length, formats);
-      },
+      () => this.editor.formatLine(index, length, formats),
       source,
       index,
       0,
     );
   }
 
-  formatText(index, length, name, value, source) {
-    let formats;
-
-    [index, length, formats, source] = overload(
-      index,
-      length,
+  formatText(indexArg, lengthArg, name, value, sourceArg) {
+    const [index, length, formats, source] = overload(
+      indexArg,
+      lengthArg,
       name,
       value,
-      source,
+      sourceArg,
     );
     return modify.call(
       this,
-      () => {
-        return this.editor.formatText(index, length, formats);
-      },
+      () => this.editor.formatText(index, length, formats),
       source,
       index,
       0,
@@ -276,8 +363,8 @@ class Quill {
     };
   }
 
-  getContents(index = 0, length = this.getLength() - index) {
-    [index, length] = overload(index, length);
+  getContents(indexArg = 0, lengthArg = this.getLength() - indexArg) {
+    const [index, length] = overload(indexArg, lengthArg);
     return this.editor.getContents(index, length);
   }
 
@@ -324,13 +411,13 @@ class Quill {
     return this.selection.getRange()[0];
   }
 
-  getSemanticHTML(index = 0, length = this.getLength() - index) {
-    [index, length] = overload(index, length);
+  getSemanticHTML(indexArg = 0, lengthArg = this.getLength() - indexArg) {
+    const [index, length] = overload(indexArg, lengthArg);
     return this.editor.getHTML(index, length);
   }
 
-  getText(index = 0, length = this.getLength() - index) {
-    [index, length] = overload(index, length);
+  getText(indexArg = 0, lengthArg = this.getLength() - indexArg) {
+    const [index, length] = overload(indexArg, lengthArg);
     return this.editor.getText(index, length);
   }
 
@@ -341,23 +428,17 @@ class Quill {
   insertEmbed(index, embed, value, source = Quill.sources.API) {
     return modify.call(
       this,
-      () => {
-        return this.editor.insertEmbed(index, embed, value);
-      },
+      () => this.editor.insertEmbed(index, embed, value),
       source,
       index,
     );
   }
 
-  insertText(index, text, name, value, source) {
-    let formats;
-
-    [index, , formats, source] = overload(index, 0, name, value, source);
+  insertText(indexArg, text, name, value, sourceArg) {
+    const [index, , formats, source] = overload(indexArg, 0, name, value, sourceArg);
     return modify.call(
       this,
-      () => {
-        return this.editor.insertText(index, text, formats);
-      },
+      () => this.editor.insertText(index, text, formats),
       source,
       index,
       text.length,
@@ -380,13 +461,11 @@ class Quill {
     return this.emitter.once(...args);
   }
 
-  removeFormat(index, length, source) {
-    [index, length, , source] = overload(index, length, source);
+  removeFormat(indexArg, lengthArg, sourceArg) {
+    const [index, length, , source] = overload(indexArg, lengthArg, sourceArg);
     return modify.call(
       this,
-      () => {
-        return this.editor.removeFormat(index, length);
-      },
+      () => this.editor.removeFormat(index, length),
       source,
       index,
     );
@@ -396,7 +475,8 @@ class Quill {
     this.selection.scrollIntoView(this.scrollingContainer);
   }
 
-  setContents(delta, source = Emitter.sources.API) {
+  setContents(deltaArg, source = Emitter.sources.API) {
+    let delta = deltaArg;
     return modify.call(
       this,
       () => {
@@ -415,7 +495,10 @@ class Quill {
     );
   }
 
-  setSelection(index, length, source) {
+  setSelection(indexArg, lengthArg, sourceArg) {
+    let index = indexArg;
+    let length = lengthArg;
+    let source = sourceArg;
     if (index == null) {
       this.selection.setRange(null, length || Quill.sources.API);
     } else {
@@ -440,7 +523,8 @@ class Quill {
     return change;
   }
 
-  updateContents(delta, source = Emitter.sources.API) {
+  updateContents(deltaArg, source = Emitter.sources.API) {
+    let delta = deltaArg;
     return modify.call(
       this,
       () => {
@@ -499,7 +583,8 @@ Quill.imports = {
   'core/theme': Theme,
 };
 
-function expandConfig(container, userConfig) {
+function expandConfig(container, userConfigArg) {
+  let userConfig = userConfigArg;
   userConfig = merge(
     {
       container,
@@ -534,16 +619,16 @@ function expandConfig(container, userConfig) {
   const moduleNames = Object.keys(themeConfig.modules).concat(
     Object.keys(userConfig.modules),
   );
-  const moduleConfig = moduleNames.reduce((config, name) => {
+  const moduleConfig = moduleNames.reduce((acc, name) => {
     const moduleClass = Quill.import(`modules/${name}`);
     if (moduleClass == null) {
       debug.error(
         `Cannot load ${name} module. Are you sure you registered it?`,
       );
     } else {
-      config[name] = moduleClass.DEFAULTS || {};
+      acc[name] = moduleClass.DEFAULTS || {};
     }
-    return config;
+    return acc;
   }, {});
   // Special case toolbar shorthand
   if (
@@ -568,104 +653,15 @@ function expandConfig(container, userConfig) {
     }
   });
   userConfig.modules = Object.keys(userConfig.modules).reduce(
-    (config, name) => {
+    (acc, name) => {
       if (userConfig.modules[name]) {
-        config[name] = userConfig.modules[name];
+        acc[name] = userConfig.modules[name];
       }
-      return config;
+      return acc;
     },
     {},
   );
   return userConfig;
-}
-
-// Handle selection preservation and TEXT_CHANGE emission
-// common to modification APIs
-function modify(modifier, source, index, shift) {
-  if (
-    !this.isEnabled()
-    && source === Emitter.sources.USER
-    && !this.allowReadOnlyEdits
-  ) {
-    return new Delta();
-  }
-  let range = index == null ? null : this.getSelection();
-  const oldDelta = this.editor.delta;
-  const change = modifier();
-  if (range != null) {
-    if (index === true) {
-      index = range.index;
-    }
-    if (shift == null) {
-      range = shiftRange(range, change, source);
-    } else if (shift !== 0) {
-      range = shiftRange(range, index, shift, source);
-    }
-    this.setSelection(range, Emitter.sources.SILENT);
-  }
-  if (change.length() > 0) {
-    const args = [Emitter.events.TEXT_CHANGE, change, oldDelta, source];
-    this.emitter.emit(Emitter.events.EDITOR_CHANGE, ...args);
-    if (source !== Emitter.sources.SILENT) {
-      this.emitter.emit(...args);
-    }
-  }
-  return change;
-}
-
-function overload(index, length, name, value, source) {
-  let formats = {};
-  if (typeof index.index === 'number' && typeof index.length === 'number') {
-    // Allow for throwaway end (used by insertText/insertEmbed)
-    if (typeof length !== 'number') {
-      source = value;
-      value = name;
-      name = length;
-      length = index.length;
-      index = index.index;
-    } else {
-      length = index.length;
-      index = index.index;
-    }
-  } else if (typeof length !== 'number') {
-    source = value;
-    value = name;
-    name = length;
-    length = 0;
-  }
-  // Handle format being object, two format name/value strings or excluded
-  if (typeof name === 'object') {
-    formats = name;
-    source = value;
-  } else if (typeof name === 'string') {
-    if (value != null) {
-      formats[name] = value;
-    } else {
-      source = name;
-    }
-  }
-  // Handle optional source
-  source = source || Emitter.sources.API;
-  return [index, length, formats, source];
-}
-
-function shiftRange(range, index, length, source) {
-  if (range == null) return null;
-  let start;
-  let end;
-  if (index instanceof Delta) {
-    [start, end] = [range.index, range.index + range.length]
-      .map((pos) => index.transformPosition(pos, source !== Emitter.sources.USER));
-  } else {
-    [start, end] = [range.index, range.index + range.length].map((pos) => {
-      if (pos < index || (pos === index && source === Emitter.sources.USER)) return pos;
-      if (length >= 0) {
-        return pos + length;
-      }
-      return Math.max(index, pos + length);
-    });
-  }
-  return new Range(start, end - start);
 }
 
 export {

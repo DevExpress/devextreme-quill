@@ -5,9 +5,9 @@ import TableLite from '../../../modules/table/lite';
 import TableMain from '../../../modules/table';
 import { container, initialize } from '../../helpers/unit';
 
-describe('Keyboard', function () {
-  describe('match', function () {
-    it('no modifiers', function () {
+describe('Keyboard', () => {
+  describe('match', () => {
+    it('no modifiers', () => {
       const binding = normalize({
         key: 'a',
       });
@@ -37,7 +37,7 @@ describe('Keyboard', function () {
       ).toBe(false);
     });
 
-    it('simple modifier', function () {
+    it('simple modifier', () => {
       const binding = normalize({
         key: 'a',
         altKey: true,
@@ -68,7 +68,7 @@ describe('Keyboard', function () {
       ).toBe(true);
     });
 
-    it('optional modifier', function () {
+    it('optional modifier', () => {
       const binding = normalize({
         key: 'a',
         altKey: null,
@@ -99,7 +99,7 @@ describe('Keyboard', function () {
       ).toBe(true);
     });
 
-    it('shortkey modifier', function () {
+    it('shortkey modifier', () => {
       const binding = normalize({
         key: 'a',
         shortKey: true,
@@ -131,7 +131,7 @@ describe('Keyboard', function () {
       ).toBe(true);
     });
 
-    it('native shortkey modifier', function () {
+    it('native shortkey modifier', () => {
       const binding = normalize({
         key: 'a',
         [SHORTKEY]: true,
@@ -163,9 +163,9 @@ describe('Keyboard', function () {
       ).toBe(true);
     });
   });
-  describe('onKeydown', function () {
+  describe('onKeydown', () => {
     ['a', 'delete', 'backspace'].forEach((key) => {
-      it(`handle ${key} keydown event`, function () {
+      it(`handle ${key} keydown event`, () => {
         const quillMock = {
           root: document.createElement('div'),
           once: (eventName, handler) => {
@@ -195,26 +195,18 @@ describe('Keyboard', function () {
     });
   });
 
-  describe('bindings', function () {
-    it('which modifier', function () {
+  describe('bindings', () => {
+    it('which modifier', () => {
       const quillMock = {
         root: document.createElement('div'),
         once: (eventName, handler) => {
           handler();
         },
         hasFocus: () => true,
-        getSelection: () => {
-          return { index: 0, length: 0 };
-        },
-        getFormat: () => {
-          return {};
-        },
-        getLine: () => {
-          return [{ length: () => 0 }, 0];
-        },
-        getLeaf: () => {
-          return [0, 0];
-        },
+        getSelection: () => ({ index: 0, length: 0 }),
+        getFormat: () => ({}),
+        getLine: () => [{ length: () => 0 }, 0],
+        getLeaf: () => [0, 0],
       };
       const fakeEvent = {
         key: 'b',
@@ -230,7 +222,7 @@ describe('Keyboard', function () {
 
       const nativeAddEventListener = quillMock.root.addEventListener;
 
-      quillMock.root.addEventListener = function (type, handler) {
+      quillMock.root.addEventListener = function addEventListener(type, handler) {
         const modifiedHandler = () => {
           handler(fakeEvent);
         };
@@ -263,8 +255,8 @@ describe('Keyboard', function () {
     });
   });
 
-  describe('tab navigation on main table', function () {
-    beforeAll(function () {
+  describe('tab navigation on main table', () => {
+    beforeAll(() => {
       Quill.register({ 'modules/table': TableMain }, true);
     });
     const markup = `
@@ -291,7 +283,7 @@ describe('Keyboard', function () {
         </table>
       `;
 
-    it('should select next cell on tab click', function () {
+    it('should select next cell on tab click', () => {
       const quill = initialize(Quill, markup, container, {
         modules: {
           table: true,
@@ -306,7 +298,7 @@ describe('Keyboard', function () {
       expect(quill.getSelection()).toStrictEqual(new Range(24));
     });
 
-    it('should select the first cell in the by tab press if cursor is in the last cell of the first row', function () {
+    it('should select the first cell in the by tab press if cursor is in the last cell of the first row', () => {
       const quill = initialize(Quill, markup, container, {
         modules: {
           table: true,
@@ -321,7 +313,7 @@ describe('Keyboard', function () {
       expect(quill.getSelection()).toStrictEqual(new Range(36));
     });
 
-    it('should select previous cell on tab + shift click', function () {
+    it('should select previous cell on tab + shift click', () => {
       const quill = initialize(Quill, markup, container, {
         modules: {
           table: true,
@@ -337,7 +329,7 @@ describe('Keyboard', function () {
       expect(quill.getSelection()).toStrictEqual(new Range(29));
     });
 
-    it('should select last cell of the first row by tab+shift if cursor is in the first cell of the second row', function () {
+    it('should select last cell of the first row by tab+shift if cursor is in the first cell of the second row', () => {
       const quill = initialize(Quill, markup, container, {
         modules: {
           table: true,
@@ -353,7 +345,7 @@ describe('Keyboard', function () {
       expect(quill.getSelection()).toStrictEqual(new Range(35));
     });
 
-    it('should select next cell in header on tab click', function () {
+    it('should select next cell in header on tab click', () => {
       const quill = initialize(Quill, markup, container, {
         modules: {
           table: true,
@@ -368,7 +360,7 @@ describe('Keyboard', function () {
       expect(quill.getSelection()).toStrictEqual(new Range(6));
     });
 
-    it('should select previous cell in header on tab + shift click', function () {
+    it('should select previous cell in header on tab + shift click', () => {
       const quill = initialize(Quill, markup, container, {
         modules: {
           table: true,
@@ -385,11 +377,11 @@ describe('Keyboard', function () {
     });
   });
 
-  describe('tab navigation on lite table', function () {
-    beforeAll(function () {
+  describe('tab navigation on lite table', () => {
+    beforeAll(() => {
       Quill.register({ 'modules/table': TableLite }, true);
     });
-    afterAll(function () {
+    afterAll(() => {
       Quill.register({ 'modules/table': TableMain }, true);
     });
     const markup = `
@@ -416,7 +408,7 @@ describe('Keyboard', function () {
         </table>
       `;
 
-    it('should select next cell on tab click', function () {
+    it('should select next cell on tab click', () => {
       const quill = initialize(Quill, markup, container, {
         modules: {
           table: true,
@@ -431,7 +423,7 @@ describe('Keyboard', function () {
       expect(quill.getSelection()).toStrictEqual(new Range(24));
     });
 
-    it('should select the first cell in the by tab press if cursor is in the last cell of the first row', function () {
+    it('should select the first cell in the by tab press if cursor is in the last cell of the first row', () => {
       const quill = initialize(Quill, markup, container, {
         modules: {
           table: true,
@@ -446,7 +438,7 @@ describe('Keyboard', function () {
       expect(quill.getSelection()).toStrictEqual(new Range(36));
     });
 
-    it('should select previous cell on tab + shift click', function () {
+    it('should select previous cell on tab + shift click', () => {
       const quill = initialize(Quill, markup, container, {
         modules: {
           table: true,
@@ -462,7 +454,7 @@ describe('Keyboard', function () {
       expect(quill.getSelection()).toStrictEqual(new Range(29));
     });
 
-    it('should select last cell of the first row by tab+shift if cursor is in the first cell of the second row', function () {
+    it('should select last cell of the first row by tab+shift if cursor is in the first cell of the second row', () => {
       const quill = initialize(Quill, markup, container, {
         modules: {
           table: true,
@@ -478,7 +470,7 @@ describe('Keyboard', function () {
       expect(quill.getSelection()).toStrictEqual(new Range(35));
     });
 
-    it('should select next cell in header on tab click', function () {
+    it('should select next cell in header on tab click', () => {
       const quill = initialize(Quill, markup, container, {
         modules: {
           table: true,
@@ -493,7 +485,7 @@ describe('Keyboard', function () {
       expect(quill.getSelection()).toStrictEqual(new Range(6));
     });
 
-    it('should select previous cell in header on tab + shift click', function () {
+    it('should select previous cell in header on tab + shift click', () => {
       const quill = initialize(Quill, markup, container, {
         modules: {
           table: true,
@@ -510,8 +502,8 @@ describe('Keyboard', function () {
     });
   });
 
-  describe('inlineTabInsertion (default: true) restores the pre-fix trapping behavior', function () {
-    it('should insert a tab character and prevent default when Tab is pressed outside list/blockquote/indent/table/code-block', function () {
+  describe('inlineTabInsertion (default: true) restores the pre-fix trapping behavior', () => {
+    it('should insert a tab character and prevent default when Tab is pressed outside list/blockquote/indent/table/code-block', () => {
       const quill = initialize(Quill, '<p>Hello</p>', container);
       quill.setSelection(2);
       const keydownEvent = new KeyboardEvent('keydown', {
@@ -525,7 +517,7 @@ describe('Keyboard', function () {
       expect(quill.root).toEqualHTML('<p>He\tllo</p>');
     });
 
-    it('should not prevent default or change content when Shift+Tab is pressed outside list/blockquote/indent/table/code-block', function () {
+    it('should not prevent default or change content when Shift+Tab is pressed outside list/blockquote/indent/table/code-block', () => {
       const quill = initialize(Quill, '<p>Hello</p>', container);
       quill.setSelection(2);
       const keydownEvent = new KeyboardEvent('keydown', {
@@ -540,7 +532,7 @@ describe('Keyboard', function () {
       expect(quill.root).toEqualHTML('<p>Hello</p>');
     });
 
-    it('should indent a list item on Tab when the caret is at the start of the line', function () {
+    it('should indent a list item on Tab when the caret is at the start of the line', () => {
       const quill = initialize(
         Quill,
         `
@@ -566,7 +558,7 @@ describe('Keyboard', function () {
       `);
     });
 
-    it('should insert a tab character instead of indenting when the caret is not at the start of the line', function () {
+    it('should insert a tab character instead of indenting when the caret is not at the start of the line', () => {
       const quill = initialize(
         Quill,
         `
@@ -593,10 +585,10 @@ describe('Keyboard', function () {
     });
   });
 
-  describe('inlineTabInsertion: false restores the keyboard-trap fix', function () {
+  describe('inlineTabInsertion: false restores the keyboard-trap fix', () => {
     const options = { modules: { keyboard: { inlineTabInsertion: false } } };
 
-    it('should not prevent default or change content when Tab is pressed outside list/blockquote/indent/table/code-block', function () {
+    it('should not prevent default or change content when Tab is pressed outside list/blockquote/indent/table/code-block', () => {
       const quill = initialize(Quill, '<p>Hello</p>', container, options);
       quill.setSelection(2);
       const keydownEvent = new KeyboardEvent('keydown', {
@@ -610,7 +602,7 @@ describe('Keyboard', function () {
       expect(quill.root).toEqualHTML('<p>Hello</p>');
     });
 
-    it('should not prevent default or change content when Shift+Tab is pressed outside list/blockquote/indent/table/code-block', function () {
+    it('should not prevent default or change content when Shift+Tab is pressed outside list/blockquote/indent/table/code-block', () => {
       const quill = initialize(Quill, '<p>Hello</p>', container, options);
       quill.setSelection(2);
       const keydownEvent = new KeyboardEvent('keydown', {
@@ -625,7 +617,7 @@ describe('Keyboard', function () {
       expect(quill.root).toEqualHTML('<p>Hello</p>');
     });
 
-    it('should indent a list item on Tab even when the caret is not at the start of the line', function () {
+    it('should indent a list item on Tab even when the caret is not at the start of the line', () => {
       const quill = initialize(
         Quill,
         `
@@ -652,7 +644,7 @@ describe('Keyboard', function () {
       `);
     });
 
-    it('should outdent an indented list item on Shift+Tab even when the caret is not at the start of the line', function () {
+    it('should outdent an indented list item on Shift+Tab even when the caret is not at the start of the line', () => {
       const quill = initialize(
         Quill,
         `
@@ -681,8 +673,8 @@ describe('Keyboard', function () {
     });
   });
 
-  describe('indent/outdent in a code-block (unaffected by inlineTabInsertion)', function () {
-    it('should still indent the line on Tab inside a code-block', function () {
+  describe('indent/outdent in a code-block (unaffected by inlineTabInsertion)', () => {
+    it('should still indent the line on Tab inside a code-block', () => {
       const quill = initialize(
         Quill,
         `

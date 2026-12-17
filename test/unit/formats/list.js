@@ -2,8 +2,8 @@ import Delta from 'quill-delta';
 import Editor from '../../../core/editor';
 import { container, initialize } from '../../helpers/unit';
 
-describe('List', function () {
-  it('add', function () {
+describe('List', () => {
+  it('add', () => {
     const editor = initialize(
       Editor,
       `
@@ -25,7 +25,7 @@ describe('List', function () {
     `);
   });
 
-  it('checklist', function () {
+  it('checklist', () => {
     const editor = initialize(
       Editor,
       `
@@ -54,7 +54,7 @@ describe('List', function () {
     `);
   });
 
-  it('remove', function () {
+  it('remove', () => {
     const editor = initialize(
       Editor,
       `
@@ -72,7 +72,7 @@ describe('List', function () {
     `);
   });
 
-  it('replace', function () {
+  it('replace', () => {
     const editor = initialize(
       Editor,
       `
@@ -95,7 +95,7 @@ describe('List', function () {
     `);
   });
 
-  it('replace checklist with bullet', function () {
+  it('replace checklist with bullet', () => {
     const editor = initialize(
       Editor,
       `
@@ -113,7 +113,7 @@ describe('List', function () {
     `);
   });
 
-  it('replace with attributes', function () {
+  it('replace with attributes', () => {
     const editor = initialize(
       Editor,
       '<ol><li data-list="ordered" class="ql-align-center">0123</li></ol>',
@@ -129,7 +129,7 @@ describe('List', function () {
     );
   });
 
-  it('format merge', function () {
+  it('format merge', () => {
     const editor = initialize(
       Editor,
       `
@@ -156,7 +156,7 @@ describe('List', function () {
       </ol>`);
   });
 
-  it('delete merge', function () {
+  it('delete merge', () => {
     const editor = initialize(
       Editor,
       `
@@ -179,7 +179,7 @@ describe('List', function () {
       </ol>`);
   });
 
-  it('merge checklist', function () {
+  it('merge checklist', () => {
     const editor = initialize(
       Editor,
       `
@@ -206,7 +206,7 @@ describe('List', function () {
       </ol>`);
   });
 
-  it('empty line interop', function () {
+  it('empty line interop', () => {
     const editor = initialize(
       Editor,
       '<ol><li data-list="ordered"><br></li></ol>',
@@ -221,7 +221,7 @@ describe('List', function () {
     );
   });
 
-  it('delete multiple items', function () {
+  it('delete multiple items', () => {
     const editor = initialize(
       Editor,
       `
@@ -239,7 +239,7 @@ describe('List', function () {
       </ol>`);
   });
 
-  it('delete across last item', function () {
+  it('delete across last item', () => {
     const editor = initialize(
       Editor,
       `
@@ -250,7 +250,7 @@ describe('List', function () {
     expect(container).toEqualHTML('<p>0178</p>');
   });
 
-  it('delete partial', function () {
+  it('delete partial', () => {
     const editor = initialize(
       Editor,
       '<p>0123</p><ol><li data-list="ordered">5678</li></ol>',
@@ -261,7 +261,7 @@ describe('List', function () {
     );
   });
 
-  it('nested list replacement', function () {
+  it('nested list replacement', () => {
     const editor = initialize(
       Editor,
       `
@@ -282,7 +282,7 @@ describe('List', function () {
     `);
   });
 
-  it('copy atttributes', function () {
+  it('copy atttributes', () => {
     const editor = initialize(
       Editor,
       '<p class="ql-align-center">Test</p>',
@@ -293,7 +293,7 @@ describe('List', function () {
     );
   });
 
-  it('insert block embed', function () {
+  it('insert block embed', () => {
     const editor = initialize(
       Editor,
       '<ol><li data-list="ordered">Test</li></ol>',
@@ -310,7 +310,7 @@ describe('List', function () {
     `);
   });
 
-  it('insert block embed at beginning', function () {
+  it('insert block embed at beginning', () => {
     const editor = initialize(
       Editor,
       '<ol><li data-list="ordered">Test</li></ol>',
@@ -326,7 +326,7 @@ describe('List', function () {
     `);
   });
 
-  it('insert block embed at end', function () {
+  it('insert block embed at end', () => {
     const editor = initialize(
       Editor,
       '<ol><li data-list="ordered">Test</li></ol>',

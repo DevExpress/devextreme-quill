@@ -32,6 +32,16 @@ import {
 
 const EMPTY_RESULT = [null, null, null, -1];
 
+function matchTable(node, delta) {
+  const table = node.parentNode.tagName === 'TABLE'
+    ? node.parentNode
+    : node.parentNode.parentNode;
+  const isHeaderRow = node.parentNode.tagName === 'THEAD' ? true : null;
+  const rows = Array.from(table.querySelectorAll('tr'));
+  const row = rows.indexOf(node) + 1;
+  return applyFormat(delta, isHeaderRow ? 'tableHeaderCell' : 'table', row);
+}
+
 class TableLite extends Module {
   static register() {
     Quill.register(TableHeaderCell, true);
@@ -338,15 +348,5 @@ TableLite.keyboardBindings = {
   'table down': makeTableArrowHandler(false, ['table', 'tableHeaderCell']),
   'table up': makeTableArrowHandler(true, ['table', 'tableHeaderCell']),
 };
-
-function matchTable(node, delta) {
-  const table = node.parentNode.tagName === 'TABLE'
-    ? node.parentNode
-    : node.parentNode.parentNode;
-  const isHeaderRow = node.parentNode.tagName === 'THEAD' ? true : null;
-  const rows = Array.from(table.querySelectorAll('tr'));
-  const row = rows.indexOf(node) + 1;
-  return applyFormat(delta, isHeaderRow ? 'tableHeaderCell' : 'table', row);
-}
 
 export default TableLite;

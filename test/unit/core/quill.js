@@ -9,35 +9,35 @@ import { container, initialize, sleep } from '../../helpers/unit';
 
 const STYLE_ATTRIBUTE_KEY = 'style-data-key';
 
-describe('Quill', function () {
+describe('Quill', () => {
   let oldDelta;
 
-  it('imports', function () {
-    Object.keys(Quill.imports).forEach(function (path) {
+  it('imports', () => {
+    Object.keys(Quill.imports).forEach((path) => {
       expect(Quill.import(path)).toBeTruthy();
     });
   });
 
-  describe('construction', function () {
-    it('empty', function () {
+  describe('construction', () => {
+    it('empty', () => {
       const quill = initialize(Quill, '');
       expect(quill.getContents()).toStrictEqual(new Delta().insert('\n'));
       expect(quill.root).toEqualHTML('<p><br></p>');
     });
 
-    it('text', function () {
+    it('text', () => {
       const quill = initialize(Quill, '0123');
       expect(quill.getContents()).toStrictEqual(new Delta().insert('0123\n'));
       expect(quill.root).toEqualHTML('<p>0123</p>');
     });
 
-    it('newlines', function () {
+    it('newlines', () => {
       const quill = initialize(Quill, '<p><br></p><p><br></p><p><br></p>');
       expect(quill.getContents()).toStrictEqual(new Delta().insert('\n\n\n'));
       expect(quill.root).toEqualHTML('<p><br></p><p><br></p><p><br></p>');
     });
 
-    it('formatted ending', function () {
+    it('formatted ending', () => {
       const quill = initialize(
         Quill,
         '<p class="ql-align-center">Test</p>',
@@ -49,16 +49,16 @@ describe('Quill', function () {
     });
   });
 
-  describe('api', function () {
+  describe('api', () => {
     let quill;
 
-    beforeEach(function () {
+    beforeEach(() => {
       quill = initialize(Quill, '<p>0123<em>45</em>67</p>');
       oldDelta = quill.getContents();
       vi.spyOn(quill.emitter, 'emit');
     });
 
-    it('deleteText()', function () {
+    it('deleteText()', () => {
       quill.deleteText(3, 2);
       const change = new Delta().retain(3).delete(2);
       expect(quill.root).toEqualHTML('<p>012<em>5</em>67</p>');
@@ -70,7 +70,7 @@ describe('Quill', function () {
       );
     });
 
-    it('format()', function () {
+    it('format()', () => {
       quill.setSelection(3, 2);
       quill.format('bold', true);
       const change = new Delta().retain(3).retain(2, { bold: true });
@@ -86,7 +86,7 @@ describe('Quill', function () {
       expect(quill.getSelection()).toStrictEqual(new Range(3, 2));
     });
 
-    it('should respect formatting attributes of the list item', function () {
+    it('should respect formatting attributes of the list item', () => {
       const instance = initialize(Quill, '<ul><li>test</li></ul>');
 
       instance.setSelection(0, 4);
@@ -97,7 +97,7 @@ describe('Quill', function () {
       );
     });
 
-    it('formatLine()', function () {
+    it('formatLine()', () => {
       quill.formatLine(1, 1, 'header', 2);
       const change = new Delta().retain(8).retain(1, { header: 2 });
       expect(quill.root).toEqualHTML('<h2>0123<em>45</em>67</h2>');
@@ -109,7 +109,7 @@ describe('Quill', function () {
       );
     });
 
-    it('formatText()', function () {
+    it('formatText()', () => {
       quill.formatText(3, 2, 'bold', true);
       const change = new Delta().retain(3).retain(2, { bold: true });
       expect(quill.root).toEqualHTML(
@@ -123,7 +123,7 @@ describe('Quill', function () {
       );
     });
 
-    it('insertEmbed()', function () {
+    it('insertEmbed()', () => {
       quill.insertEmbed(5, 'image', '/assets/favicon.png');
       const change = new Delta()
         .retain(5)
@@ -139,7 +139,7 @@ describe('Quill', function () {
       );
     });
 
-    it('insertText()', function () {
+    it('insertText()', () => {
       quill.insertText(5, '|', 'bold', true);
       const change = new Delta()
         .retain(5)
@@ -155,34 +155,34 @@ describe('Quill', function () {
       );
     });
 
-    it('enable/disable', function () {
+    it('enable/disable', () => {
       quill.disable();
       expect(quill.root.getAttribute('contenteditable')).toStrictEqual('false');
       quill.enable();
       expect(quill.root.getAttribute('contenteditable')).toBeTruthy();
     });
 
-    it('getBounds() index', function () {
+    it('getBounds() index', () => {
       expect(quill.getBounds(1)).toBeTruthy();
     });
 
-    it('getBounds() range', function () {
+    it('getBounds() range', () => {
       expect(quill.getBounds(new Range(3, 4))).toBeTruthy();
     });
 
-    it('getFormat()', function () {
+    it('getFormat()', () => {
       const formats = quill.getFormat(5);
       expect(formats).toStrictEqual({ italic: true });
     });
 
-    it('getSelection()', function () {
+    it('getSelection()', () => {
       expect(quill.getSelection()).toStrictEqual(null);
       const range = new Range(1, 2);
       quill.setSelection(range);
       expect(quill.getSelection()).toStrictEqual(range);
     });
 
-    it('removeFormat()', function () {
+    it('removeFormat()', () => {
       quill.removeFormat(5, 1);
       const change = new Delta().retain(5).retain(1, { italic: null });
       expect(quill.root).toEqualHTML('<p>0123<em>4</em>567</p>');
@@ -194,7 +194,7 @@ describe('Quill', function () {
       );
     });
 
-    it('updateContents() delta', function () {
+    it('updateContents() delta', () => {
       const delta = new Delta().retain(5).insert('|');
       quill.updateContents(delta);
       expect(quill.root).toEqualHTML('<p>0123<em>4</em>|<em>5</em>67</p>');
@@ -206,7 +206,7 @@ describe('Quill', function () {
       );
     });
 
-    it('updateContents() ops array', function () {
+    it('updateContents() ops array', () => {
       const delta = new Delta().retain(5).insert('|');
       quill.updateContents(delta.ops);
       expect(quill.root).toEqualHTML('<p>0123<em>4</em>|<em>5</em>67</p>');
@@ -218,13 +218,13 @@ describe('Quill', function () {
       );
     });
 
-    it('getFormat should return empty object when getSelection returns null(Behavior of Safari in ShadowDom)', function () {
+    it('getFormat should return empty object when getSelection returns null(Behavior of Safari in ShadowDom)', () => {
       quill.getSelection = () => null;
 
       expect(quill.getFormat()).toStrictEqual({});
     });
 
-    it('composition.handleCompositionEnd method should be called on formating', function () {
+    it('composition.handleCompositionEnd method should be called on formating', () => {
       let handleCompositionEndCallCount = 0;
       quill.composition.handleCompositionEnd = () => {
         handleCompositionEndCallCount += 1;
@@ -236,17 +236,17 @@ describe('Quill', function () {
     });
   });
 
-  describe('events', function () {
+  describe('events', () => {
     let quill;
 
-    beforeEach(function () {
+    beforeEach(() => {
       quill = initialize(Quill, '<p>0123</p>');
       quill.update();
       vi.spyOn(quill.emitter, 'emit');
       oldDelta = quill.getContents();
     });
 
-    it('api text insert', function () {
+    it('api text insert', () => {
       quill.insertText(2, '!');
       const delta = new Delta().retain(2).insert('!');
       expect(quill.emitter.emit).toHaveBeenCalledWith(
@@ -257,7 +257,7 @@ describe('Quill', function () {
       );
     });
 
-    it('user text insert', async function () {
+    it('user text insert', async () => {
       container.firstChild.firstChild.firstChild.data = '01!23';
       const delta = new Delta().retain(2).insert('!');
       await sleep(1);
@@ -276,7 +276,7 @@ describe('Quill', function () {
       newSelection,
       expectedDelta,
     ) {
-      return async function () {
+      return async () => {
         quill.setText(`${oldText}\n`);
         quill.setSelection(oldSelection); // number or Range
         quill.update();
@@ -310,7 +310,7 @@ describe('Quill', function () {
       };
     }
 
-    describe('insert a in aaaa', function () {
+    describe('insert a in aaaa', () => {
       it(
         'at index 0',
         editTest('aaaa', 0, 'aaaaa', 1, new Delta().insert('a')),
@@ -329,7 +329,7 @@ describe('Quill', function () {
       );
     });
 
-    describe('insert a in xaa', function () {
+    describe('insert a in xaa', () => {
       it(
         'at index 1',
         editTest('xaa', 1, 'xaaa', 2, new Delta().retain(1).insert('a')),
@@ -344,7 +344,7 @@ describe('Quill', function () {
       );
     });
 
-    describe('insert aa in ax', function () {
+    describe('insert aa in ax', () => {
       it('at index 0', editTest('ax', 0, 'aaax', 2, new Delta().insert('aa')));
       it(
         'at index 1',
@@ -352,7 +352,7 @@ describe('Quill', function () {
       );
     });
 
-    describe('delete a in xaa', function () {
+    describe('delete a in xaa', () => {
       it(
         'at index 1',
         editTest('xaa', 2, 'xa', 1, new Delta().retain(1).delete(1)),
@@ -363,7 +363,7 @@ describe('Quill', function () {
       );
     });
 
-    describe('forward-delete a in xaa', function () {
+    describe('forward-delete a in xaa', () => {
       it(
         'at index 1',
         editTest('xaa', 1, 'xa', 1, new Delta().retain(1).delete(1)),
@@ -386,8 +386,8 @@ describe('Quill', function () {
     );
   });
 
-  describe('setContents()', function () {
-    it('empty', function () {
+  describe('setContents()', () => {
+    it('empty', () => {
       const quill = initialize(Quill, '');
       const delta = new Delta().insert('\n');
       quill.setContents(delta);
@@ -395,7 +395,7 @@ describe('Quill', function () {
       expect(quill.root).toEqualHTML('<p><br></p>');
     });
 
-    it('single line', function () {
+    it('single line', () => {
       const quill = initialize(Quill, '');
       const delta = new Delta().insert('Hello World!\n');
       quill.setContents(delta);
@@ -403,7 +403,7 @@ describe('Quill', function () {
       expect(quill.root).toEqualHTML('<p>Hello World!</p>');
     });
 
-    it('multiple lines', function () {
+    it('multiple lines', () => {
       const quill = initialize(Quill, '');
       const delta = new Delta().insert('Hello\n\nWorld!\n');
       quill.setContents(delta);
@@ -411,7 +411,7 @@ describe('Quill', function () {
       expect(quill.root).toEqualHTML('<p>Hello</p><p><br></p><p>World!</p>');
     });
 
-    it('basic formats', function () {
+    it('basic formats', () => {
       const quill = initialize(Quill, '');
       const delta = new Delta()
         .insert('Welcome')
@@ -429,7 +429,7 @@ describe('Quill', function () {
       `);
     });
 
-    it('array of operations', function () {
+    it('array of operations', () => {
       const quill = initialize(Quill, '');
       const delta = new Delta()
         .insert('test')
@@ -439,20 +439,20 @@ describe('Quill', function () {
       expect(quill.getContents()).toStrictEqual(delta);
     });
 
-    it('json', function () {
+    it('json', () => {
       const quill = initialize(Quill, '');
       const delta = { ops: [{ insert: 'test\n' }] };
       quill.setContents(delta);
       expect(quill.getContents()).toStrictEqual(new Delta(delta));
     });
 
-    it('no trailing newline', function () {
+    it('no trailing newline', () => {
       const quill = initialize(Quill, '<h1>Welcome</h1>');
       quill.setContents(new Delta().insert('0123'));
       expect(quill.getContents()).toStrictEqual(new Delta().insert('0123\n'));
     });
 
-    it('inline formatting', function () {
+    it('inline formatting', () => {
       const quill = initialize(
         Quill,
         '<p><strong>Bold</strong></p><p>Not bold</p>',
@@ -463,7 +463,7 @@ describe('Quill', function () {
       expect(delta).toStrictEqual(contents.delete(contents.length()));
     });
 
-    it('block embed', function () {
+    it('block embed', () => {
       const quill = initialize(Quill, '<p>Hello World!</p>');
       const contents = new Delta().insert({ video: 'about:blank' });
       quill.setContents(contents);
@@ -471,46 +471,46 @@ describe('Quill', function () {
     });
   });
 
-  describe('setText()', function () {
-    it('overwrite', function () {
+  describe('setText()', () => {
+    it('overwrite', () => {
       const quill = initialize(Quill, '<h1>Welcome</h1>');
       quill.setText('abc');
       expect(quill.root).toEqualHTML('<p>abc</p>');
     });
 
-    it('set to newline', function () {
+    it('set to newline', () => {
       const quill = initialize(Quill, '<h1>Welcome</h1>');
       quill.setText('\n');
       expect(quill.root).toEqualHTML('<p><br></p>');
     });
 
-    it('multiple newlines', function () {
+    it('multiple newlines', () => {
       const quill = initialize(Quill, '<h1>Welcome</h1>');
       quill.setText('\n\n');
       expect(quill.root).toEqualHTML('<p><br></p><p><br></p>');
     });
 
-    it('content with trailing newline', function () {
+    it('content with trailing newline', () => {
       const quill = initialize(Quill, '<h1>Welcome</h1>');
       quill.setText('abc\n');
       expect(quill.root).toEqualHTML('<p>abc</p>');
     });
 
-    it('return carriage', function () {
+    it('return carriage', () => {
       const quill = initialize(Quill, '<p>Test</p>');
       quill.setText('\r');
       expect(quill.root).toEqualHTML('<p><br></p>');
     });
 
-    it('return carriage newline', function () {
+    it('return carriage newline', () => {
       const quill = initialize(Quill, '<p>Test</p>');
       quill.setText('\r\n');
       expect(quill.root).toEqualHTML('<p><br></p>');
     });
   });
 
-  describe('expandConfig', function () {
-    it('user overwrite quill', function () {
+  describe('expandConfig', () => {
+    it('user overwrite quill', () => {
       const config = expandConfig('#test-container', {
         placeholder: 'Test',
         readOnly: true,
@@ -519,7 +519,7 @@ describe('Quill', function () {
       expect(config.readOnly).toStrictEqual(true);
     });
 
-    it('convert css selectors', function () {
+    it('convert css selectors', () => {
       const config = expandConfig('#test-container', {
         bounds: '#test-container',
       });
@@ -529,7 +529,7 @@ describe('Quill', function () {
       );
     });
 
-    it.skip('convert module true to {}', function () {
+    it.skip('convert module true to {}', () => {
       Quill.debug(0);
       const oldModules = Theme.DEFAULTS.modules;
       Theme.DEFAULTS.modules = {
@@ -550,8 +550,8 @@ describe('Quill', function () {
     });
   });
 
-  describe('overload', function () {
-    it('(index:number, length:number)', function () {
+  describe('overload', () => {
+    it('(index:number, length:number)', () => {
       const [index, length, formats, source] = overload(0, 1);
       expect(index).toBe(0);
       expect(length).toBe(1);
@@ -559,7 +559,7 @@ describe('Quill', function () {
       expect(source).toBe(Quill.sources.API);
     });
 
-    it('(index:number, length:number, format:string, value:boolean, source:string)', function () {
+    it('(index:number, length:number, format:string, value:boolean, source:string)', () => {
       const [index, length, formats, source] = overload(
         0,
         1,
@@ -573,7 +573,7 @@ describe('Quill', function () {
       expect(source).toBe(Quill.sources.USER);
     });
 
-    it('(index:number, length:number, format:string, value:string, source:string)', function () {
+    it('(index:number, length:number, format:string, value:string, source:string)', () => {
       const [index, length, formats, source] = overload(
         0,
         1,
@@ -587,7 +587,7 @@ describe('Quill', function () {
       expect(source).toBe(Quill.sources.USER);
     });
 
-    it('(index:number, length:number, format:string, value:string)', function () {
+    it('(index:number, length:number, format:string, value:string)', () => {
       const [index, length, formats, source] = overload(
         0,
         1,
@@ -600,7 +600,7 @@ describe('Quill', function () {
       expect(source).toBe(Quill.sources.API);
     });
 
-    it('(index:number, length:number, format:object)', function () {
+    it('(index:number, length:number, format:object)', () => {
       const [index, length, formats, source] = overload(0, 1, { bold: true });
       expect(index).toBe(0);
       expect(length).toBe(1);
@@ -608,7 +608,7 @@ describe('Quill', function () {
       expect(source).toBe(Quill.sources.API);
     });
 
-    it('(index:number, length:number, format:object, source:string)', function () {
+    it('(index:number, length:number, format:object, source:string)', () => {
       const [index, length, formats, source] = overload(
         0,
         1,
@@ -621,7 +621,7 @@ describe('Quill', function () {
       expect(source).toBe(Quill.sources.USER);
     });
 
-    it('(index:number, length:number, source:string)', function () {
+    it('(index:number, length:number, source:string)', () => {
       const [index, length, formats, source] = overload(
         0,
         1,
@@ -633,7 +633,7 @@ describe('Quill', function () {
       expect(source).toBe(Quill.sources.USER);
     });
 
-    it('(index:number, source:string)', function () {
+    it('(index:number, source:string)', () => {
       const [index, length, formats, source] = overload(0, Quill.sources.USER);
       expect(index).toBe(0);
       expect(length).toBe(0);
@@ -641,7 +641,7 @@ describe('Quill', function () {
       expect(source).toBe(Quill.sources.USER);
     });
 
-    it('(range:range)', function () {
+    it('(range:range)', () => {
       const [index, length, formats, source] = overload(new Range(0, 1));
       expect(index).toBe(0);
       expect(length).toBe(1);
@@ -649,7 +649,7 @@ describe('Quill', function () {
       expect(source).toBe(Quill.sources.API);
     });
 
-    it('(range:range, format:string, value:boolean, source:string)', function () {
+    it('(range:range, format:string, value:boolean, source:string)', () => {
       const [index, length, formats, source] = overload(
         new Range(0, 1),
         'bold',
@@ -662,7 +662,7 @@ describe('Quill', function () {
       expect(source).toBe(Quill.sources.USER);
     });
 
-    it('(range:range, format:string, value:string, source:string)', function () {
+    it('(range:range, format:string, value:string, source:string)', () => {
       const [index, length, formats, source] = overload(
         new Range(0, 1),
         'color',
@@ -675,7 +675,7 @@ describe('Quill', function () {
       expect(source).toBe(Quill.sources.USER);
     });
 
-    it('(range:range, format:string, value:string)', function () {
+    it('(range:range, format:string, value:string)', () => {
       const [index, length, formats, source] = overload(
         new Range(0, 1),
         'color',
@@ -687,7 +687,7 @@ describe('Quill', function () {
       expect(source).toBe(Quill.sources.API);
     });
 
-    it('(range:range, format:object)', function () {
+    it('(range:range, format:object)', () => {
       const [index, length, formats, source] = overload(new Range(0, 1), {
         bold: true,
       });
@@ -697,7 +697,7 @@ describe('Quill', function () {
       expect(source).toBe(Quill.sources.API);
     });
 
-    it('(range:range, format:object, source:string)', function () {
+    it('(range:range, format:object, source:string)', () => {
       const [index, length, formats, source] = overload(
         new Range(0, 1),
         { bold: true },
@@ -709,7 +709,7 @@ describe('Quill', function () {
       expect(source).toBe(Quill.sources.USER);
     });
 
-    it('(range:range, source:string)', function () {
+    it('(range:range, source:string)', () => {
       const [index, length, formats, source] = overload(
         new Range(0, 1),
         Quill.sources.USER,
@@ -720,7 +720,7 @@ describe('Quill', function () {
       expect(source).toBe(Quill.sources.USER);
     });
 
-    it('(range:range)', function () {
+    it('(range:range)', () => {
       const [index, length, formats, source] = overload(new Range(0, 1));
       expect(index).toBe(0);
       expect(length).toBe(1);
@@ -728,7 +728,7 @@ describe('Quill', function () {
       expect(source).toBe(Quill.sources.API);
     });
 
-    it('(range:range, dummy:number)', function () {
+    it('(range:range, dummy:number)', () => {
       const [index, length, formats, source] = overload(new Range(10, 1), 0);
       expect(index).toBe(10);
       expect(length).toBe(1);
@@ -736,7 +736,7 @@ describe('Quill', function () {
       expect(source).toBe(Quill.sources.API);
     });
 
-    it('(range:range, dummy:number, format:string, value:boolean)', function () {
+    it('(range:range, dummy:number, format:string, value:boolean)', () => {
       const [index, length, formats, source] = overload(
         new Range(10, 1),
         0,
@@ -749,7 +749,7 @@ describe('Quill', function () {
       expect(source).toBe(Quill.sources.API);
     });
 
-    it('(range:range, dummy:number, format:object, source:string)', function () {
+    it('(range:range, dummy:number, format:object, source:string)', () => {
       const [index, length, formats, source] = overload(
         new Range(10, 1),
         0,
@@ -763,15 +763,15 @@ describe('Quill', function () {
     });
   });
 
-  describe('beforeinput event usage', function () {
+  describe('beforeinput event usage', () => {
     let quill;
 
-    beforeEach(function () {
+    beforeEach(() => {
       initialize(HTMLElement, '<div><p style="color: red;">tewt</p></div>');
       quill = new Quill(container.firstChild, {});
     });
 
-    it('before input handling', function () {
+    it('before input handling', () => {
       const expected = '<p><span style="color: red;">new text</span></p>';
       quill.setSelection(0, 4);
       let preventDefaultCalled = false;
@@ -794,7 +794,7 @@ describe('Quill', function () {
       expect(preventDefaultCalled).toStrictEqual(true);
     });
 
-    it('beforeinput event should be prevented if eventType=insertFromDrop and data contains table (T1216801)', function () {
+    it('beforeinput event should be prevented if eventType=insertFromDrop and data contains table (T1216801)', () => {
       quill.setSelection(0, 4);
       let preventDefaultCalled = false;
       const inputModule = quill.getModule('input');
@@ -815,7 +815,7 @@ describe('Quill', function () {
       expect(preventDefaultCalled, 'event is prevented').toStrictEqual(true);
     });
 
-    it('beforeinput event handling should not raise an error if dataTransfer is empty', function () {
+    it('beforeinput event handling should not raise an error if dataTransfer is empty', () => {
       quill.setSelection(0, 4);
       const inputModule = quill.getModule('input');
 
@@ -835,24 +835,24 @@ describe('Quill', function () {
     });
   });
 
-  describe('placeholder', function () {
+  describe('placeholder', () => {
     let quill;
 
-    beforeEach(function () {
+    beforeEach(() => {
       initialize(HTMLElement, '<div><p></p></div>');
       quill = new Quill(container.firstChild, {
         placeholder: 'a great day to be a placeholder',
       });
     });
 
-    it('blank editor', function () {
+    it('blank editor', () => {
       expect(quill.root.dataset.placeholder).toStrictEqual(
         'a great day to be a placeholder',
       );
       expect(quill.root.classList).toContain('ql-blank');
     });
 
-    it('insert text with composition', function () {
+    it('insert text with composition', () => {
       const eventData = { data: 't' };
       quill.root.dispatchEvent(
         new CompositionEvent('compositionstart'),
@@ -871,26 +871,26 @@ describe('Quill', function () {
       });
     });
 
-    it('with text', function () {
+    it('with text', () => {
       quill.setText('test');
       expect(quill.root.classList).not.toContain('ql-blank');
     });
 
-    it('formatted line', function () {
+    it('formatted line', () => {
       quill.formatLine(0, 1, 'list', 'ordered');
       expect(quill.root.classList).not.toContain('ql-blank');
     });
   });
 
-  describe('semantic HTML', function () {
-    it('list with more the one level of indent', function () {
+  describe('semantic HTML', () => {
+    it('list with more the one level of indent', () => {
       const expected = '<ul><li>item1-1<ul><li><ul><li>item3-1</li></ul></li></ul></li><li>item1-2</li></ul>';
       const instance = initialize(Quill, expected);
 
       expect(instance.getSemanticHTML()).toStrictEqual(expected);
     });
 
-    it('should respect list item attributes', function () {
+    it('should respect list item attributes', () => {
       const deltaOps = [
         { insert: 'item1' },
         {
@@ -917,7 +917,7 @@ describe('Quill', function () {
       expect(instance.getSemanticHTML()).toStrictEqual(expected);
     });
 
-    it('should preserve break lines', function () {
+    it('should preserve break lines', () => {
       const instance = initialize(
         Quill,
         '<br><br><h1>Hi!</h1><p>Te<br>st</p>',
@@ -927,7 +927,7 @@ describe('Quill', function () {
       expect(instance.getSemanticHTML()).toStrictEqual(expected);
     });
 
-    it('should skip table data attributes', function () {
+    it('should skip table data attributes', () => {
       Quill.register({ 'modules/table': TableMain }, true);
       const instance = initialize(
         Quill,
@@ -951,7 +951,7 @@ describe('Quill', function () {
       expect(instance.getSemanticHTML()).toStrictEqual(expected);
     });
 
-    it('should not skip data attributes of cell content (T1109375)', function () {
+    it('should not skip data attributes of cell content (T1109375)', () => {
       class Mention extends Embed {
         static create(data) {
           const node = super.create();
@@ -988,7 +988,7 @@ describe('Quill', function () {
       expect(instance.getSemanticHTML()).toContain(expected);
     });
 
-    it('should correctly convert hidden code blocks', function () {
+    it('should correctly convert hidden code blocks', () => {
       const instance = initialize(
         Quill,
         `<p>123</p>
@@ -1009,7 +1009,7 @@ describe('Quill', function () {
     });
   });
 
-  describe('replaceStyleAttribute', function () {
+  describe('replaceStyleAttribute', () => {
     const testCases = [{
       testName: 'simple style attribute should be replaced',
       inputMarkup: '<p style="text-align: right;">content</p>',
@@ -1069,7 +1069,7 @@ describe('Quill', function () {
     }];
 
     testCases.forEach(({ testName, inputMarkup, expectedMarkup }) => {
-      it(testName, function () {
+      it(testName, () => {
         const processedMarkup = Quill.replaceStyleAttribute(inputMarkup);
 
         expect(processedMarkup).toStrictEqual(expectedMarkup);
@@ -1077,8 +1077,8 @@ describe('Quill', function () {
     });
   });
 
-  describe('check restoreStyleAttribute', function () {
-    it('STYLE_ATTRIBUTE_KEY should be replaced', function () {
+  describe('check restoreStyleAttribute', () => {
+    it('STYLE_ATTRIBUTE_KEY should be replaced', () => {
       const wrapper = document.createElement('p');
       const pElement = document.createElement('p');
 
@@ -1092,7 +1092,7 @@ describe('Quill', function () {
       expect(pElement.hasAttribute(STYLE_ATTRIBUTE_KEY)).toStrictEqual(false);
     });
 
-    it('STYLE_ATTRIBUTE_KEY located in the content should stay', function () {
+    it('STYLE_ATTRIBUTE_KEY located in the content should stay', () => {
       const wrapper = document.createElement('p');
       const pElement = document.createElement('p');
 
@@ -1105,7 +1105,7 @@ describe('Quill', function () {
       expect(pElement.textContent).toStrictEqual(`${STYLE_ATTRIBUTE_KEY}="text-align: right;"`);
     });
 
-    it('MS_LIST_DATA_KEY should exist on element after calling the restoreStyleAttribute', function () {
+    it('MS_LIST_DATA_KEY should exist on element after calling the restoreStyleAttribute', () => {
       const wrapper = document.createElement('p');
       const pElement = document.createElement('p');
 

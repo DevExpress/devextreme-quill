@@ -3,21 +3,21 @@ import Cursor from '../../../blots/cursor';
 import Emitter from '../../../core/emitter';
 import { container, initialize } from '../../helpers/unit';
 
-describe('Selection', function () {
+describe('Selection', () => {
   let setup;
   let selection;
 
-  beforeEach(function () {
+  beforeEach(() => {
     setup = (html, index, target) => {
       selection = initialize(Selection, html, target);
       selection.setRange(new Range(index));
     };
   });
 
-  describe('focus()', function () {
+  describe('focus()', () => {
     let textarea;
 
-    beforeEach(function () {
+    beforeEach(() => {
       initialize(HTMLElement, '<textarea>Test</textarea><div></div>');
       selection = initialize(
         Selection,
@@ -29,13 +29,13 @@ describe('Selection', function () {
       textarea.select();
     });
 
-    it('initial focus', function () {
+    it('initial focus', () => {
       expect(selection.hasFocus()).toBe(false);
       selection.focus();
       expect(selection.hasFocus()).toBe(true);
     });
 
-    it('restore last range', function () {
+    it('restore last range', () => {
       const range = new Range(1, 2);
       selection.setRange(range);
       textarea.focus();
@@ -47,26 +47,26 @@ describe('Selection', function () {
     });
   });
 
-  describe('focusing should not trigger scroll', function () {
-    beforeEach(function () {
+  describe('focusing should not trigger scroll', () => {
+    beforeEach(() => {
       initialize(HTMLElement, '<div></div>');
       selection = initialize(Selection, '<p>0123</p>', container);
       vi.spyOn(selection.root, 'focus');
     });
 
-    it('on focus method call (T1297029)', function () {
+    it('on focus method call (T1297029)', () => {
       selection.focus();
       expect(selection.root.focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
     });
 
-    it('on setNativeRange method call', function () {
+    it('on setNativeRange method call', () => {
       selection.setNativeRange(container.firstChild, 0);
       expect(selection.root.focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
     });
   });
 
-  describe('getRange()', function () {
-    it('empty document', function () {
+  describe('getRange()', () => {
+    it('empty document', () => {
       selection = initialize(Selection, '');
       selection.setNativeRange(container.querySelector('br'), 0);
       const [range] = selection.getRange();
@@ -74,7 +74,7 @@ describe('Selection', function () {
       expect(range.length).toStrictEqual(0);
     });
 
-    it('empty line', function () {
+    it('empty line', () => {
       selection = initialize(
         Selection,
         '<p>0</p><p><br></p><p>3</p>',
@@ -85,7 +85,7 @@ describe('Selection', function () {
       expect(range.length).toStrictEqual(0);
     });
 
-    it('end of line', function () {
+    it('end of line', () => {
       selection = initialize(Selection, '<p>0</p>');
       selection.setNativeRange(container.firstChild.firstChild, 1);
       const [range] = selection.getRange();
@@ -93,7 +93,7 @@ describe('Selection', function () {
       expect(range.length).toStrictEqual(0);
     });
 
-    it('text node', function () {
+    it('text node', () => {
       selection = initialize(Selection, '<p>0123</p>');
       selection.setNativeRange(container.firstChild.firstChild, 1);
       const [range] = selection.getRange();
@@ -101,7 +101,7 @@ describe('Selection', function () {
       expect(range.length).toStrictEqual(0);
     });
 
-    it('no exceptions should be presented when offset is negative', function () {
+    it('no exceptions should be presented when offset is negative', () => {
       selection = initialize(Selection, '<p>0123</p>');
       selection.setNativeRange(container.firstChild.firstChild, -1);
       const [range] = selection.getRange();
@@ -109,7 +109,7 @@ describe('Selection', function () {
       expect(range.length).toStrictEqual(0);
     });
 
-    it('line boundaries', function () {
+    it('line boundaries', () => {
       selection = initialize(Selection, '<p><br></p><p>12</p>');
       selection.setNativeRange(
         container.firstChild,
@@ -122,7 +122,7 @@ describe('Selection', function () {
       expect(range.length).toStrictEqual(3);
     });
 
-    it('nested text node', function () {
+    it('nested text node', () => {
       selection = initialize(
         Selection,
         `
@@ -142,7 +142,7 @@ describe('Selection', function () {
       expect(range.length).toStrictEqual(3);
     });
 
-    it('between embed across lines', function () {
+    it('between embed across lines', () => {
       selection = initialize(
         Selection,
         `
@@ -166,7 +166,7 @@ describe('Selection', function () {
       expect(range.length).toStrictEqual(3);
     });
 
-    it('between embed across list', function () {
+    it('between embed across list', () => {
       selection = initialize(
         Selection,
         `
@@ -192,7 +192,7 @@ describe('Selection', function () {
       expect(range.length).toStrictEqual(3);
     });
 
-    it('between inlines', function () {
+    it('between inlines', () => {
       selection = initialize(
         Selection,
         '<p><em>01</em><s>23</s><u>45</u></p>',
@@ -208,7 +208,7 @@ describe('Selection', function () {
       expect(range.length).toStrictEqual(2);
     });
 
-    it('between blocks', function () {
+    it('between blocks', () => {
       selection = initialize(
         Selection,
         `
@@ -225,7 +225,7 @@ describe('Selection', function () {
       expect(range.length).toStrictEqual(4);
     });
 
-    it('wrong input', function () {
+    it('wrong input', () => {
       initialize(
         HTMLElement,
         `
@@ -243,8 +243,8 @@ describe('Selection', function () {
     });
   });
 
-  describe('setRange()', function () {
-    it('empty document', function () {
+  describe('setRange()', () => {
+    it('empty document', () => {
       selection = initialize(Selection, '');
       const expected = new Range(0);
       selection.setRange(expected);
@@ -253,7 +253,7 @@ describe('Selection', function () {
       expect(selection.hasFocus()).toBe(true);
     });
 
-    it('empty lines', function () {
+    it('empty lines', () => {
       selection = initialize(
         Selection,
         `
@@ -269,7 +269,7 @@ describe('Selection', function () {
       expect(selection.hasFocus()).toBe(true);
     });
 
-    it('nested text node', function () {
+    it('nested text node', () => {
       selection = initialize(
         Selection,
         `
@@ -285,7 +285,7 @@ describe('Selection', function () {
       expect(selection.hasFocus()).toBe(true);
     });
 
-    it('between inlines', function () {
+    it('between inlines', () => {
       selection = initialize(
         Selection,
         '<p><em>01</em><s>23</s><u>45</u></p>',
@@ -297,7 +297,7 @@ describe('Selection', function () {
       expect(selection.hasFocus()).toBe(true);
     });
 
-    it('single embed', function () {
+    it('single embed', () => {
       selection = initialize(
         Selection,
         '<p><img src="/assets/favicon.png"></p>',
@@ -309,7 +309,7 @@ describe('Selection', function () {
       expect(selection.hasFocus()).toBe(true);
     });
 
-    it('between embeds', function () {
+    it('between embeds', () => {
       selection = initialize(
         Selection,
         `
@@ -331,7 +331,7 @@ describe('Selection', function () {
       expect(selection.hasFocus()).toBe(true);
     });
 
-    it('null', function () {
+    it('null', () => {
       selection = initialize(Selection, '<p>0123</p>');
       selection.setRange(new Range(1));
       let [range] = selection.getRange();
@@ -342,7 +342,7 @@ describe('Selection', function () {
       expect(selection.hasFocus()).toBe(false);
     });
 
-    it('after format', async function () {
+    it('after format', async () => {
       selection = initialize(Selection, '<p>0123 567 9012</p>');
       selection.setRange(new Range(5));
       selection.format('bold', true);
@@ -357,8 +357,8 @@ describe('Selection', function () {
     });
   });
 
-  describe('format()', function () {
-    it('trailing', function () {
+  describe('format()', () => {
+    it('trailing', () => {
       setup('<p>0123</p>', 4);
       selection.format('bold', true);
       expect(selection.getRange()[0].index).toStrictEqual(4);
@@ -367,7 +367,7 @@ describe('Selection', function () {
       `);
     });
 
-    it('split nodes', function () {
+    it('split nodes', () => {
       setup('<p><em>0123</em></p>', 2);
       selection.format('bold', true);
       expect(selection.getRange()[0].index).toStrictEqual(2);
@@ -380,7 +380,7 @@ describe('Selection', function () {
       `);
     });
 
-    it('between characters', function () {
+    it('between characters', () => {
       setup('<p><em>0</em><strong>1</strong></p>', 1);
       selection.format('underline', true);
       expect(selection.getRange()[0].index).toStrictEqual(1);
@@ -389,7 +389,7 @@ describe('Selection', function () {
       `);
     });
 
-    it('empty line', function () {
+    it('empty line', () => {
       setup('<p><br></p>', 0);
       selection.format('bold', true);
       expect(selection.getRange()[0].index).toStrictEqual(0);
@@ -398,7 +398,7 @@ describe('Selection', function () {
       `);
     });
 
-    it('cursor interference', function () {
+    it('cursor interference', () => {
       setup('<p>0123</p>', 2);
       selection.format('underline', true);
       selection.scroll.update();
@@ -406,7 +406,7 @@ describe('Selection', function () {
       expect(native.start.node).toStrictEqual(selection.cursor.textNode);
     });
 
-    it('multiple', function () {
+    it('multiple', () => {
       setup('<p>0123</p>', 2);
       selection.format('color', 'red');
       selection.format('italic', true);
@@ -424,7 +424,7 @@ describe('Selection', function () {
       `);
     });
 
-    it('remove format', function () {
+    it('remove format', () => {
       setup('<p><strong>0123</strong></p>', 2);
       selection.format('italic', true);
       selection.format('underline', true);
@@ -439,7 +439,7 @@ describe('Selection', function () {
       `);
     });
 
-    it('selection change cleanup', function () {
+    it('selection change cleanup', () => {
       setup('<p>0123</p>', 2);
       selection.format('italic', true);
       selection.setRange(new Range(0, 0));
@@ -447,7 +447,7 @@ describe('Selection', function () {
       expect(container).toEqualHTML('<p>0123</p>');
     });
 
-    it('text change cleanup', function () {
+    it('text change cleanup', () => {
       setup('<p>0123</p>', 2);
       selection.format('italic', true);
       selection.cursor.textNode.data = `${Cursor.CONTENTS}|`;
@@ -456,7 +456,7 @@ describe('Selection', function () {
       expect(container).toEqualHTML('<p>01<em>|</em>23</p>');
     });
 
-    it('no cleanup', function () {
+    it('no cleanup', () => {
       setup('<p>0123</p><p><br></p>', 2);
       selection.format('italic', true);
       container.removeChild(container.lastChild);
@@ -468,13 +468,13 @@ describe('Selection', function () {
     });
   });
 
-  describe('getBounds()', function () {
+  describe('getBounds()', () => {
     let div;
     let float;
     let reference;
     let bounds;
 
-    beforeEach(function () {
+    beforeEach(() => {
       container.classList.add('ql-editor');
       container.style.fontFamily = 'monospace';
       container.style.lineHeight = /Trident/i.test(navigator.userAgent)
@@ -502,13 +502,13 @@ describe('Selection', function () {
       initialize(HTMLElement, '', div);
     });
 
-    afterEach(function () {
+    afterEach(() => {
       float.style.left = `${bounds.left}px`;
       float.style.top = `${bounds.top}px`;
       float.style.height = `${bounds.height}px`;
     });
 
-    it('empty document', function () {
+    it('empty document', () => {
       selection = initialize(Selection, '<p><br></p>', div);
       bounds = selection.getBounds(0);
       if (/Android/i.test(navigator.userAgent)) return; // false positive on emulators atm
@@ -517,7 +517,7 @@ describe('Selection', function () {
       expect(bounds.top).toBeApproximately(reference.top, 1);
     });
 
-    it('empty line', function () {
+    it('empty line', () => {
       selection = initialize(
         Selection,
         `
@@ -536,7 +536,7 @@ describe('Selection', function () {
       );
     });
 
-    it('plain text', function () {
+    it('plain text', () => {
       selection = initialize(Selection, '<p>0123</p>', div);
       bounds = selection.getBounds(2);
       expect(bounds.left).toBeApproximately(
@@ -547,7 +547,7 @@ describe('Selection', function () {
       expect(bounds.top).toBeApproximately(reference.top, 1);
     });
 
-    it('multiple characters', function () {
+    it('multiple characters', () => {
       selection = initialize(Selection, '<p>0123</p>', div);
       bounds = selection.getBounds(1, 2);
       expect(bounds.left).toBeApproximately(
@@ -559,7 +559,7 @@ describe('Selection', function () {
       expect(bounds.width).toBeApproximately(reference.width * 2, 2);
     });
 
-    it('start of line', function () {
+    it('start of line', () => {
       selection = initialize(
         Selection,
         `
@@ -576,7 +576,7 @@ describe('Selection', function () {
       );
     });
 
-    it('end of line', function () {
+    it('end of line', () => {
       selection = initialize(
         Selection,
         `
@@ -597,7 +597,7 @@ describe('Selection', function () {
       );
     });
 
-    it('multiple lines', function () {
+    it('multiple lines', () => {
       selection = initialize(
         Selection,
         `
@@ -616,7 +616,7 @@ describe('Selection', function () {
       expect(bounds.width).toBeGreaterThan(3 * reference.width);
     });
 
-    it('large text', function () {
+    it('large text', () => {
       selection = initialize(
         Selection,
         '<p><span class="ql-size-large">0000</span></p>',
@@ -635,7 +635,7 @@ describe('Selection', function () {
       expect(bounds.top).toBeApproximately(reference.top, 1);
     });
 
-    it('image', function () {
+    it('image', () => {
       selection = initialize(
         Selection,
         `
@@ -651,7 +651,7 @@ describe('Selection', function () {
       expect(bounds.top).toBeApproximately(reference.top, 1);
     });
 
-    it('beyond document', function () {
+    it('beyond document', () => {
       selection = initialize(Selection, '<p>0123</p>');
       expect(() => {
         bounds = selection.getBounds(10, 0);
@@ -662,11 +662,11 @@ describe('Selection', function () {
     });
   });
 
-  describe('ShadowDom', function () {
+  describe('ShadowDom', () => {
     let containerForShadow;
     let componentContainer;
 
-    beforeEach(function () {
+    beforeEach(() => {
       containerForShadow = document.body.appendChild(document.createElement('div'));
       containerForShadow.attachShadow({ mode: 'open' });
 
@@ -675,11 +675,11 @@ describe('Selection', function () {
       componentContainer = containerForShadow.shadowRoot.querySelector('div');
     });
 
-    afterEach(function () {
+    afterEach(() => {
       containerForShadow.remove();
     });
 
-    it('getNativeRange should return actual result for selected content', function () {
+    it('getNativeRange should return actual result for selected content', () => {
       setup('<p id="text_wrapper">0123</p>', 0, componentContainer);
       const { shadowRoot } = containerForShadow;
       const textWrapper = shadowRoot.getElementById('text_wrapper');
@@ -695,7 +695,7 @@ describe('Selection', function () {
       expect(nativeSelection.end.offset).toStrictEqual(4);
     });
 
-    it('hasFocus should return actual state', function () {
+    it('hasFocus should return actual state', () => {
       setup('<p>0123</p>', 2, componentContainer);
       const textWrapper = containerForShadow.shadowRoot.querySelector('p');
 

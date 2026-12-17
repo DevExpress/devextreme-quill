@@ -5,19 +5,19 @@ import TableLite from '../../../modules/table/lite';
 import TableMain from '../../../modules/table';
 import { container, initialize, sleep } from '../../helpers/unit';
 
-describe('Clipboard', function () {
-  describe('events', function () {
+describe('Clipboard', () => {
+  describe('events', () => {
     let quill;
     let clipboardEvent;
     let clipboardData;
 
-    beforeEach(function () {
+    beforeEach(() => {
       quill = initialize(Quill, '<h1>0123</h1><p>5<em>67</em>8</p>');
       quill.setSelection(2, 5);
     });
 
-    describe('paste', function () {
-      beforeAll(function () {
+    describe('paste', () => {
+      beforeAll(() => {
         clipboardEvent = {
           clipboardData: {
             getData: (type) => (type === 'text/html' ? '<strong>|</strong>' : '|'),
@@ -26,7 +26,7 @@ describe('Clipboard', function () {
         };
       });
 
-      it('pastes html data', async function () {
+      it('pastes html data', async () => {
         quill.clipboard.onCapturePaste(clipboardEvent);
         await sleep(2);
         expect(quill.root).toEqualHTML(
@@ -35,7 +35,7 @@ describe('Clipboard', function () {
         expect(quill.getSelection()).toStrictEqual(new Range(3));
       });
 
-      it('last line break should not be cut on a multiline text paste', async function () {
+      it('last line break should not be cut on a multiline text paste', async () => {
         quill.setSelection(0, 8);
 
         const captureData = {
@@ -53,15 +53,13 @@ describe('Clipboard', function () {
         );
       });
 
-      it('content with inline style should be rendered', async function () {
+      it('content with inline style should be rendered', async () => {
         quill.setSelection(0, 0);
         const captureData = {
           ...clipboardEvent,
           clipboardData: {
             ...clipboardData,
-            getData: (type) => {
-              return type === 'text/html' ? '<p style="text-align: right;">123</p>' : '123';
-            },
+            getData: (type) => (type === 'text/html' ? '<p style="text-align: right;">123</p>' : '123'),
           },
         };
 
@@ -73,13 +71,13 @@ describe('Clipboard', function () {
         );
       });
 
-      describe('restoreStyleAttribute and replaceStyleAttribute methods', function () {
+      describe('restoreStyleAttribute and replaceStyleAttribute methods', () => {
         let sourceReplaceStyleAttribute;
         let sourceRestoreStyleAttribute;
         let replaceStyleAttributeCallCount;
         let restoreStyleAttributeCallCount;
 
-        beforeEach(function () {
+        beforeEach(() => {
           sourceReplaceStyleAttribute = Quill.replaceStyleAttribute;
           sourceRestoreStyleAttribute = Quill.restoreStyleAttribute;
           replaceStyleAttributeCallCount = 0;
@@ -92,20 +90,18 @@ describe('Clipboard', function () {
           };
         });
 
-        afterEach(function () {
+        afterEach(() => {
           Quill.replaceStyleAttribute = sourceReplaceStyleAttribute;
           Quill.restoreStyleAttribute = sourceRestoreStyleAttribute;
         });
 
-        it('should be called on paste', async function () {
+        it('should be called on paste', async () => {
           quill.setSelection(0, 0);
           const captureData = {
             ...clipboardEvent,
             clipboardData: {
               ...clipboardData,
-              getData: (type) => {
-                return type === 'text/html' ? '<p style="text-align: right;">123</p>' : '123';
-              },
+              getData: (type) => (type === 'text/html' ? '<p style="text-align: right;">123</p>' : '123'),
             },
           };
 
@@ -118,7 +114,7 @@ describe('Clipboard', function () {
       });
 
       // Copying from Word includes both html and files
-      it('pastes html data if present with file', async function () {
+      it('pastes html data if present with file', async () => {
         const upload = vi.spyOn(quill.uploader, 'upload').mockImplementation(() => {});
         quill.clipboard.onCapturePaste({
           ...clipboardEvent,
@@ -135,7 +131,7 @@ describe('Clipboard', function () {
         expect(quill.getSelection()).toStrictEqual(new Range(3));
       });
 
-      it('pastes image file if present with image only html', async function () {
+      it('pastes image file if present with image only html', async () => {
         const upload = vi.spyOn(quill.uploader, 'upload').mockImplementation(() => {});
         quill.clipboard.onCapturePaste({
           ...clipboardEvent,
@@ -150,7 +146,7 @@ describe('Clipboard', function () {
         expect(upload).toHaveBeenCalled();
       });
 
-      it('does not fire selection-change', async function () {
+      it('does not fire selection-change', async () => {
         const change = vi.fn();
         quill.on('selection-change', change);
         quill.clipboard.onCapturePaste(clipboardEvent);
@@ -160,7 +156,7 @@ describe('Clipboard', function () {
     });
 
     describe('cut', () => {
-      beforeEach(function () {
+      beforeEach(() => {
         clipboardData = {};
         clipboardEvent = {
           clipboardData: {
@@ -172,7 +168,7 @@ describe('Clipboard', function () {
         };
       });
 
-      it('keeps formats of first line', async function () {
+      it('keeps formats of first line', async () => {
         quill.clipboard.onCaptureCopy(clipboardEvent, true);
         await sleep(2);
         expect(quill.root).toEqualHTML('<h1>01<em>7</em>8</h1>');
@@ -184,14 +180,14 @@ describe('Clipboard', function () {
       });
     });
 
-    it('dangerouslyPasteHTML(html)', function () {
+    it('dangerouslyPasteHTML(html)', () => {
       quill.clipboard.dangerouslyPasteHTML('<i>ab</i><b>cd</b>');
       expect(quill.root).toEqualHTML(
         '<p><em>ab</em><strong>cd</strong></p>',
       );
     });
 
-    it('dangerouslyPasteHTML(index, html)', function () {
+    it('dangerouslyPasteHTML(index, html)', () => {
       quill.clipboard.dangerouslyPasteHTML(2, '<b>ab</b>');
       expect(quill.root).toEqualHTML(
         '<h1>01<strong>ab</strong>23</h1><p>5<em>67</em>8</p>',
@@ -199,27 +195,27 @@ describe('Clipboard', function () {
     });
   });
 
-  describe('convert', function () {
+  describe('convert', () => {
     let clipboard;
 
-    beforeEach(function () {
+    beforeEach(() => {
       const quill = initialize(Quill, '');
       clipboard = quill.clipboard;
     });
 
-    it('plain text', function () {
+    it('plain text', () => {
       const delta = clipboard.convert({ html: 'simple plain text' });
       expect(delta).toStrictEqual(new Delta().insert('simple plain text'));
     });
 
-    it('whitespace', function () {
+    it('whitespace', () => {
       const html = '<div> 0 </div><div> <div> 1 2 <span> 3 </span> 4 </div> </div>'
         + '<div><span>5 </span><span>6 </span><span> 7</span><span> 8</span></div>';
       const delta = clipboard.convert({ html });
       expect(delta).toStrictEqual(new Delta().insert('0\n1 2  3  4\n5 6  7 8'));
     });
 
-    it('inline whitespace', function () {
+    it('inline whitespace', () => {
       const html = '<p>0 <strong>1</strong> 2</p>';
       const delta = clipboard.convert({ html });
       expect(delta).toStrictEqual(
@@ -227,7 +223,7 @@ describe('Clipboard', function () {
       );
     });
 
-    it('intentional whitespace', function () {
+    it('intentional whitespace', () => {
       const html = '<span>0&nbsp;<strong>1</strong>&nbsp;2</span>';
       const delta = clipboard.convert({ html });
       expect(delta).toStrictEqual(
@@ -238,7 +234,7 @@ describe('Clipboard', function () {
       );
     });
 
-    it('consecutive intentional whitespace', function () {
+    it('consecutive intentional whitespace', () => {
       const html = '<strong>&nbsp;&nbsp;1&nbsp;&nbsp;</strong>';
       const delta = clipboard.convert({ html });
       expect(delta).toStrictEqual(
@@ -246,13 +242,13 @@ describe('Clipboard', function () {
       );
     });
 
-    it('break', function () {
+    it('break', () => {
       const html = '<div>0<br>1</div><div>2<br></div><div>3</div><div><br>4</div><div><br></div><div>5</div>';
       const delta = clipboard.convert({ html });
       expect(delta).toStrictEqual(new Delta().insert('0\n1\n2\n3\n\n4\n\n5'));
     });
 
-    it('empty block', function () {
+    it('empty block', () => {
       const html = '<h1>Test</h1><h2></h2><p>Body</p>';
       const delta = clipboard.convert({ html });
       expect(delta).toStrictEqual(
@@ -263,14 +259,14 @@ describe('Clipboard', function () {
       );
     });
 
-    it('mixed inline and block', function () {
+    it('mixed inline and block', () => {
       const delta = clipboard.convert({
         html: '<div>One<div>Two</div></div>',
       });
       expect(delta).toStrictEqual(new Delta().insert('One\nTwo'));
     });
 
-    it('alias', function () {
+    it('alias', () => {
       const delta = clipboard.convert({
         html: '<b>Bold</b><i>Italic</i>',
       });
@@ -281,7 +277,7 @@ describe('Clipboard', function () {
       );
     });
 
-    it('pre', function () {
+    it('pre', () => {
       const html = '<pre> 01 \n 23 </pre>';
       const delta = clipboard.convert({ html });
       expect(delta).toStrictEqual(
@@ -289,7 +285,7 @@ describe('Clipboard', function () {
       );
     });
 
-    it('nested list', function () {
+    it('nested list', () => {
       const delta = clipboard.convert({
         html: '<ol><li>One</li><li class="ql-indent-1">Alpha</li></ol>',
       });
@@ -300,7 +296,7 @@ describe('Clipboard', function () {
       );
     });
 
-    it('html nested list', function () {
+    it('html nested list', () => {
       const delta = clipboard.convert({
         html: '<ol><li>One<ol><li>Alpha</li><li>Beta<ol><li>I</li></ol></li></ol></li></ol>',
       });
@@ -312,7 +308,7 @@ describe('Clipboard', function () {
       );
     });
 
-    it('html nested bullet', function () {
+    it('html nested bullet', () => {
       const delta = clipboard.convert({
         html: '<ul><li>One<ul><li>Alpha</li><li>Beta<ul><li>I</li></ul></li></ul></li></ul>',
       });
@@ -324,7 +320,7 @@ describe('Clipboard', function () {
       );
     });
 
-    it('html nested checklist', function () {
+    it('html nested checklist', () => {
       const delta = clipboard.convert({
         html:
           '<ul><li data-list="checked">One<ul><li data-list="checked">Alpha</li><li data-list="checked">Beta'
@@ -338,7 +334,7 @@ describe('Clipboard', function () {
       );
     });
 
-    it('html partial list', function () {
+    it('html partial list', () => {
       const delta = clipboard.convert({
         html: '<ol><li><ol><li><ol><li>iiii</li></ol></li><li>bbbb</li></ol></li><li>2222</li></ol>',
       });
@@ -350,7 +346,7 @@ describe('Clipboard', function () {
       );
     });
 
-    it('block embed', function () {
+    it('block embed', () => {
       const delta = clipboard.convert({
         html: '<p>01</p><iframe src="about:blank"></iframe><p>34</p>',
       });
@@ -359,7 +355,7 @@ describe('Clipboard', function () {
       );
     });
 
-    it('block embeds within blocks', function () {
+    it('block embeds within blocks', () => {
       const delta = clipboard.convert({
         html: '<h1>01<iframe src="about:blank"></iframe>34</h1><p>67</p>',
       });
@@ -372,7 +368,7 @@ describe('Clipboard', function () {
       );
     });
 
-    it('wrapped block embed', function () {
+    it('wrapped block embed', () => {
       const delta = clipboard.convert({
         html: '<h1>01<a href="/"><iframe src="about:blank"></iframe></a>34</h1><p>67</p>',
       });
@@ -385,7 +381,7 @@ describe('Clipboard', function () {
       );
     });
 
-    it('wrapped block embed with siblings', function () {
+    it('wrapped block embed with siblings', () => {
       const delta = clipboard.convert({
         html: '<h1>01<a href="/">a<iframe src="about:blank"></iframe>b</a>34</h1><p>67</p>',
       });
@@ -400,14 +396,14 @@ describe('Clipboard', function () {
       );
     });
 
-    it('attributor and style match', function () {
+    it('attributor and style match', () => {
       const delta = clipboard.convert({
         html: '<p style="direction:rtl;">Test</p>',
       });
       expect(delta).toStrictEqual(new Delta().insert('Test\n', { direction: 'rtl' }));
     });
 
-    it('text decoration', function () {
+    it('text decoration', () => {
       const delta = clipboard.convert({
         html: `
         <span style="text-decoration: underline;">test1</span>
@@ -424,15 +420,15 @@ describe('Clipboard', function () {
       );
     });
 
-    it('nested styles', function () {
+    it('nested styles', () => {
       const delta = clipboard.convert({
         html: '<span style="color: red;"><span style="color: blue;">Test</span></span>',
       });
       expect(delta).toStrictEqual(new Delta().insert('Test', { color: 'blue' }));
     });
 
-    it('custom matcher', function () {
-      clipboard.addMatcher(Node.TEXT_NODE, function (node, delta) {
+    it('custom matcher', () => {
+      clipboard.addMatcher(Node.TEXT_NODE, (node, delta) => {
         let index = 0;
         const regex = /https?:\/\/[^\s]+/g;
         const composer = new Delta();
@@ -456,7 +452,7 @@ describe('Clipboard', function () {
       expect(delta).toStrictEqual(expected);
     });
 
-    it('does not execute javascript', function () {
+    it('does not execute javascript', () => {
       window.unsafeFunction = vi.fn();
       const html = "<img src='/assets/favicon.png' onload='window.unsafeFunction()'/>";
       clipboard.convert({ html });
@@ -464,15 +460,15 @@ describe('Clipboard', function () {
       delete window.unsafeFunction;
     });
 
-    it('xss', function () {
+    it('xss', () => {
       const delta = clipboard.convert({
         html: '<script>alert(2);</script>',
       });
       expect(delta).toStrictEqual(new Delta().insert(''));
     });
 
-    it('text matcher', function () {
-      clipboard.addMatcher(Node.TEXT_NODE, function (node, delta) {
+    it('text matcher', () => {
+      clipboard.addMatcher(Node.TEXT_NODE, (node, delta) => {
         const composer = new Delta();
 
         composer.retain(node.data.length, { bold: true });
@@ -489,7 +485,7 @@ describe('Clipboard', function () {
       expect(delta).toStrictEqual(expected);
     });
 
-    it('text with new lines', function () {
+    it('text with new lines', () => {
       const delta = clipboard.convert({
         html: '',
         text: 'ab\nc\nd',
@@ -499,8 +495,8 @@ describe('Clipboard', function () {
       expect(delta).toStrictEqual(expected);
     });
 
-    it('text matcher and html text content', function () {
-      clipboard.addMatcher(Node.TEXT_NODE, function (node, delta) {
+    it('text matcher and html text content', () => {
+      clipboard.addMatcher(Node.TEXT_NODE, (node, delta) => {
         const composer = new Delta();
 
         composer.retain(node.data.length, { italic: true });
@@ -517,7 +513,7 @@ describe('Clipboard', function () {
       expect(delta).toStrictEqual(expected);
     });
 
-    it('apply several text matchers', function () {
+    it('apply several text matchers', () => {
       const prepareMatcher = (formatName) => (node, delta) => {
         const composer = new Delta();
 
@@ -541,7 +537,7 @@ describe('Clipboard', function () {
       expect(delta).toStrictEqual(expected);
     });
 
-    it('handle empty text correctly', function () {
+    it('handle empty text correctly', () => {
       clipboard.addMatcher(Node.TEXT_NODE, (node, delta) => delta);
 
       const delta = clipboard.convert({
@@ -551,7 +547,7 @@ describe('Clipboard', function () {
       expect(delta).toStrictEqual(new Delta());
     });
 
-    it('handle stringified html markup as text', function () {
+    it('handle stringified html markup as text', () => {
       clipboard.addMatcher(Node.TEXT_NODE, (node, delta) => delta);
 
       const delta = clipboard.convert({
@@ -562,23 +558,23 @@ describe('Clipboard', function () {
     });
   });
 
-  describe('table matchers', function () {
+  describe('table matchers', () => {
     let quill;
 
-    beforeAll(function () {
+    beforeAll(() => {
       Quill.register({ 'modules/table': TableLite }, true);
     });
-    afterAll(function () {
+    afterAll(() => {
       Quill.register({ 'modules/table': TableMain }, true);
     });
 
-    beforeEach(function () {
+    beforeEach(() => {
       quill = initialize(Quill, '', container, {
         modules: { table: true },
       });
     });
 
-    it('html table', function () {
+    it('html table', () => {
       const delta = quill.clipboard.convert({
         html:
           '<table>'
@@ -593,7 +589,7 @@ describe('Clipboard', function () {
       );
     });
 
-    it('table with dimensions', function () {
+    it('table with dimensions', () => {
       const delta = quill.clipboard.convert({
         html:
           '<table height="400px" width="500px">'
@@ -616,7 +612,7 @@ describe('Clipboard', function () {
       );
     });
 
-    it('table cells with dimensions', function () {
+    it('table cells with dimensions', () => {
       const delta = quill.clipboard.convert({
         html:
           '<table>'
@@ -638,7 +634,7 @@ describe('Clipboard', function () {
       );
     });
 
-    it('table and cells with dimensions', function () {
+    it('table and cells with dimensions', () => {
       const delta = quill.clipboard.convert({
         html:
           '<table width="500px" height="200px">'
@@ -662,7 +658,7 @@ describe('Clipboard', function () {
       );
     });
 
-    it('table with style dimensions', function () {
+    it('table with style dimensions', () => {
       const delta = quill.clipboard.convert({
         html:
           '<table style="height:400px; width: 500px;">'
@@ -685,7 +681,7 @@ describe('Clipboard', function () {
       );
     });
 
-    it('table cells with style dimensions', function () {
+    it('table cells with style dimensions', () => {
       const delta = quill.clipboard.convert({
         html:
           '<table>'
@@ -699,7 +695,7 @@ describe('Clipboard', function () {
       );
     });
 
-    it('table and cells with style dimensions', function () {
+    it('table and cells with style dimensions', () => {
       const delta = quill.clipboard.convert({
         html:
           '<table style="width: 500px; height: 200px;">'
@@ -723,21 +719,21 @@ describe('Clipboard', function () {
       );
     });
 
-    it('simple blocks with dimensions', function () {
+    it('simple blocks with dimensions', () => {
       const delta = quill.clipboard.convert({
         html: '<p width="20px" height="30px">test</p>',
       });
       expect(delta).toStrictEqual(new Delta().insert('test'));
     });
 
-    it('simple blocks with style dimensions', function () {
+    it('simple blocks with style dimensions', () => {
       const delta = quill.clipboard.convert({
         html: '<p style="width: 100px; height: 200px">test</p>',
       });
       expect(delta).toStrictEqual(new Delta().insert('test'));
     });
 
-    it('embeds', function () {
+    it('embeds', () => {
       const delta = quill.clipboard.convert({
         html: '<div>01<img src="/assets/favicon.png" height="200" width="300">34</div>',
       });

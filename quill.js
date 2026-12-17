@@ -39,10 +39,10 @@ import { TABLE_CELL_ATTR_ATTRIBUTORS, TABLE_CELL_STYLE_ATTRIBUTORS } from './for
 import { TABLE_STYLE_ATTRIBUTORS, TABLE_ATTR_ATTRIBUTORS } from './formats/table/attributors/table';
 
 function registerAttributorArray(path, attributorArray) {
-  return attributorArray.reduce((result, attributor) => {
+  return attributorArray.reduce((acc, attributor) => {
     const key = `${path}${attributor.attrName}`;
-    result[key] = attributor;
-    return result;
+    acc[key] = attributor;
+    return acc;
   }, {});
 }
 

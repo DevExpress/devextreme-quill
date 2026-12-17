@@ -21,7 +21,7 @@ function createClassDataBlot(BaseBlot, tagName) {
   };
 }
 
-describe('Custom class/data blots', function () {
+describe('Custom class/data blots', () => {
   const InlineBlot = Quill.import('blots/inline');
   const BlockBlot = Quill.import('blots/block');
 
@@ -31,14 +31,14 @@ describe('Custom class/data blots', function () {
   const ClassBlock = createClassDataBlot(BlockBlot, 'P');
   ClassBlock.tagName = 'P';
 
-  it('Inline: create() applies class and data; formats() extracts them back', function () {
+  it('Inline: create() applies class and data; formats() extracts them back', () => {
     const node = ClassInline.create({ customClass: 'testClass', customData: 'testData' });
 
     expect(node.outerHTML).toEqualHTML('<span class="testClass" data-test="testData"></span>');
     expect(ClassInline.formats(node)).toStrictEqual({ customClass: 'testClass', customData: 'testData' });
   });
 
-  it('Block: create() applies class and data; formats() extracts them back', function () {
+  it('Block: create() applies class and data; formats() extracts them back', () => {
     const node = ClassBlock.create({ customClass: 'testClass', customData: 'testData' });
 
     expect(node.outerHTML).toEqualHTML(
@@ -51,7 +51,7 @@ describe('Custom class/data blots', function () {
     });
   });
 
-  it('formats() returns false for unexpected tags', function () {
+  it('formats() returns false for unexpected tags', () => {
     const div = document.createElement('div');
     div.className = 'testClass';
     div.dataset.test = 'testData';
@@ -65,7 +65,7 @@ describe('Custom class/data blots', function () {
     expect(ClassBlock.formats(span)).toBe(false);
   });
 
-  it('Custom inline tag (<i>): create() and formats() work correctly', function () {
+  it('Custom inline tag (<i>): create() and formats() work correctly', () => {
     const ItalicBlot = createClassDataBlot(InlineBlot, 'I');
     ItalicBlot.tagName = 'I';
 

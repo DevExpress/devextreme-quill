@@ -8,15 +8,15 @@ export const TABLE_ATTR_ATTRIBUTORS = TABLE_ATTRIBUTES
 export const TABLE_STYLE_ATTRIBUTORS = TABLE_STYLES
   .map((styleName) => prepareStyleAttributor(tableConfig, styleName));
 
-export const TABLE_FORMATS = TABLE_STYLE_ATTRIBUTORS.reduce((result, attributor) => {
-  result[attributor.attrName] = attributor;
-  return result;
+export const TABLE_FORMATS = TABLE_STYLE_ATTRIBUTORS.reduce((acc, attributor) => {
+  acc[attributor.attrName] = attributor;
+  return acc;
 }, {});
 
 export const TABLE_ATTRIBUTORS = [
   ...TABLE_ATTR_ATTRIBUTORS,
   ...TABLE_STYLE_ATTRIBUTORS,
-].reduce((result, attributor) => {
-  result[attributor.keyName] = attributor;
-  return result;
+].reduce((acc, attributor) => {
+  acc[attributor.keyName] = attributor;
+  return acc;
 }, {});

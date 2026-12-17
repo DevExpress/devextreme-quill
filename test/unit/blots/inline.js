@@ -2,8 +2,8 @@ import Scroll from '../../../blots/scroll';
 import Editor from '../../../core/editor';
 import { initialize } from '../../helpers/unit';
 
-describe('Inline', function () {
-  it('format order', function () {
+describe('Inline', () => {
+  it('format order', () => {
     const scroll = initialize(Scroll, '<p>Hello World!</p>');
     scroll.formatAt(0, 1, 'bold', true);
     scroll.formatAt(0, 1, 'italic', true);
@@ -14,11 +14,11 @@ describe('Inline', function () {
     );
   });
 
-  it('reorder', function () {
+  it('reorder', () => {
     const scroll = initialize(Scroll, '<p>0<strong>12</strong>3</p>');
     const p = scroll.domNode.firstChild;
     const em = document.createElement('em');
-    Array.from(p.childNodes).forEach(function (node) {
+    Array.from(p.childNodes).forEach((node) => {
       em.appendChild(node);
     });
     p.appendChild(em);
@@ -29,10 +29,10 @@ describe('Inline', function () {
     );
   });
 
-  describe('Strikethrough', function () {
+  describe('Strikethrough', () => {
     const cleanHtmlRegExp = /(\n|>\s+|\s+<)/g;
 
-    it('renders attributes when the strikethrough tag is first', function () {
+    it('renders attributes when the strikethrough tag is first', () => {
       const testHtml = `
       <p>
         <s style="background-color: #00ff00">BBB</s>
@@ -44,7 +44,7 @@ describe('Inline', function () {
       expect(editor.scroll.domNode.innerHTML).toStrictEqual(testHtml);
     });
 
-    it('renders attributes when the strikethrough tag is last', function () {
+    it('renders attributes when the strikethrough tag is last', () => {
       const testHtml = `
       <p>
         <span style="background-color: #00ff00">AAA</span>
@@ -56,7 +56,7 @@ describe('Inline', function () {
       expect(editor.scroll.domNode.innerHTML).toStrictEqual(testHtml);
     });
 
-    it('renders attributes when the strikethrough tag is middle', function () {
+    it('renders attributes when the strikethrough tag is middle', () => {
       const testHtml = `
       <p>
         <span style="background-color: #00ff00">AAA</span>
@@ -69,7 +69,7 @@ describe('Inline', function () {
       expect(editor.scroll.domNode.innerHTML).toStrictEqual(testHtml);
     });
 
-    it('renders different attributes', function () {
+    it('renders different attributes', () => {
       const testHtml = `
       <p>
         <s style="background-color: #00ff00">AAA</s>
@@ -81,7 +81,7 @@ describe('Inline', function () {
       expect(editor.scroll.domNode.innerHTML).toStrictEqual(testHtml);
     });
 
-    it('renders attributes after tag without attributes', function () {
+    it('renders attributes after tag without attributes', () => {
       const testHtml = `
       <p>
         <s style="background-color: #00ff00">AAA</s>

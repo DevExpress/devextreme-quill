@@ -1,10 +1,10 @@
 import Quill from '../../../core/quill';
 import { initialize } from '../../helpers/unit';
 
-describe('Emitter', function () {
+describe('Emitter', () => {
   let quill;
 
-  it('handleDOM is called on event handling', function () {
+  it('handleDOM is called on event handling', () => {
     quill = initialize(Quill, '');
     vi.spyOn(quill.emitter, 'handleDOM').mockImplementation(() => {});
 
@@ -14,7 +14,7 @@ describe('Emitter', function () {
     expect(quill.emitter.handleDOM).toHaveBeenCalledWith(event);
   });
 
-  it('handleDOM is called on event handling if quill container is in shadowDOM', function () {
+  it('handleDOM is called on event handling if quill container is in shadowDOM', () => {
     const shadowContainer = document.body.appendChild(document.createElement('div'));
     try {
       shadowContainer.attachShadow({ mode: 'open' });

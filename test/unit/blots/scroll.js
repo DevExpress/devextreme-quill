@@ -4,13 +4,13 @@ import Cursor from '../../../blots/cursor';
 import Scroll from '../../../blots/scroll';
 import { initialize, sleep } from '../../helpers/unit';
 
-describe('Scroll', function () {
-  it('initialize empty document', function () {
+describe('Scroll', () => {
+  it('initialize empty document', () => {
     const scroll = initialize(Scroll, '');
     expect(scroll.domNode).toEqualHTML('<p><br></p>');
   });
 
-  it('api change', function () {
+  it('api change', () => {
     const scroll = initialize(Scroll, '<p>Hello World!</p>');
     vi.spyOn(scroll.emitter, 'emit');
     scroll.insertAt(5, '!');
@@ -21,7 +21,7 @@ describe('Scroll', function () {
     );
   });
 
-  it('user change', async function () {
+  it('user change', async () => {
     const scroll = initialize(Scroll, '<p>Hello World!</p>');
     vi.spyOn(scroll.emitter, 'emit');
     scroll.domNode.firstChild.appendChild(document.createTextNode('!'));
@@ -38,7 +38,7 @@ describe('Scroll', function () {
     );
   });
 
-  it('prevent dragstart', function () {
+  it('prevent dragstart', () => {
     const scroll = initialize(Scroll, '<p>Hello World!</p>');
     const dragstart = new Event('dragstart');
     vi.spyOn(dragstart, 'preventDefault').mockImplementation(() => {});
@@ -46,15 +46,15 @@ describe('Scroll', function () {
     expect(dragstart.preventDefault).toHaveBeenCalled();
   });
 
-  describe('leaf()', function () {
-    it('text', function () {
+  describe('leaf()', () => {
+    it('text', () => {
       const scroll = initialize(Scroll, '<p>Tests</p>');
       const [leaf, offset] = scroll.leaf(2);
       expect(leaf.value()).toStrictEqual('Tests');
       expect(offset).toStrictEqual(2);
     });
 
-    it('precise', function () {
+    it('precise', () => {
       const scroll = initialize(
         Scroll,
         '<p><u>0</u><s>1</s><u>2</u><s>3</s><u>4</u></p>',
@@ -64,14 +64,14 @@ describe('Scroll', function () {
       expect(offset).toStrictEqual(1);
     });
 
-    it('newline', function () {
+    it('newline', () => {
       const scroll = initialize(Scroll, '<p>0123</p><p>5678</p>');
       const [leaf, offset] = scroll.leaf(4);
       expect(leaf.value()).toStrictEqual('0123');
       expect(offset).toStrictEqual(4);
     });
 
-    it('cursor', function () {
+    it('cursor', () => {
       const selection = initialize(Selection, '<p><u>0</u>1<u>2</u></p>');
       selection.setRange(new Range(2));
       selection.format('strike', true);
@@ -80,7 +80,7 @@ describe('Scroll', function () {
       expect(offset).toStrictEqual(0);
     });
 
-    it('beyond document', function () {
+    it('beyond document', () => {
       const scroll = initialize(Scroll, '<p>Test</p>');
       const [leaf, offset] = scroll.leaf(10);
       expect(leaf).toStrictEqual(null);
