@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './helpers/test';
 import { expectEditorHtml, getActiveElementId, getEditor } from './helpers';
 
 test.describe('HtmlEditor - tab focus (default inlineTabInsertion: true)', () => {

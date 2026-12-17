@@ -13,7 +13,9 @@ export default defineConfig([globalIgnores([
   'node_modules/**/*',
   'playground/css/**/*',
   'playground/js/**/*',
+  'playwright-report/**/*',
   'test/functional/example/**/*',
+  'test-results/**/*',
 ]),
 ...devextremeJavascriptConfig,
 {

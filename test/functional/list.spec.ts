@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './helpers/test';
 import { getEditor, getInnerHtml, sanitizeTableHtml } from './helpers';
 
 const removeSpaces = (html: string) => html.replace(/\s/g, '');

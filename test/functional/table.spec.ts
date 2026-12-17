@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './helpers/test';
 import { SHORTKEY, expectTableHtml, getEditor } from './helpers';
 
 test.describe('HtmlEditor - table header', () => {
@@ -166,10 +166,7 @@ test.describe('HtmlEditor - list copy/pasting into table', () => {
     await page.goto('/table_copy_pasting.html');
   });
 
-  test('Should be no errors when list is pasted into table cell(T1155500)', async ({ page }) => {
-    const pageErrors: Error[] = [];
-    page.on('pageerror', (error) => pageErrors.push(error));
-
+  test('Should be no errors when list is pasted into table cell(T1155500)', async ({ page, pageErrors }) => {
     await page.keyboard.press(`${SHORTKEY}+c`);
     await page.click('[data-table-cell="2"]');
     await page.keyboard.press(`${SHORTKEY}+v`);
@@ -184,11 +181,7 @@ test.describe('HtmlEditor - mutation content with table', () => {
     await page.goto('/table_drag_drop.html');
   });
 
-  test('enter press on the position after table should add empty line and move caret to a next line (T1195607)', async ({ page }) => {
-    // TestCafe failed a test on an uncaught page error, Playwright does not: check it explicitly.
-    const pageErrors: Error[] = [];
-    page.on('pageerror', (error) => pageErrors.push(error));
-
+  test('enter press on the position after table should add empty line and move caret to a next line (T1195607)', async ({ page, pageErrors }) => {
     await page.evaluate(() => {
       const qlEditor = document.querySelector('.ql-editor')!;
       const table = document.createElement('table');
