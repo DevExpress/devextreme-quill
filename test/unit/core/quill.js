@@ -10,7 +10,6 @@ import { container, initialize, sleep } from '../../helpers/unit';
 const STYLE_ATTRIBUTE_KEY = 'style-data-key';
 
 describe('Quill', function () {
-  let quill;
   let oldDelta;
 
   it('imports', function () {
@@ -51,6 +50,8 @@ describe('Quill', function () {
   });
 
   describe('api', function () {
+    let quill;
+
     beforeEach(function () {
       quill = initialize(Quill, '<p>0123<em>45</em>67</p>');
       oldDelta = quill.getContents();
@@ -236,6 +237,8 @@ describe('Quill', function () {
   });
 
   describe('events', function () {
+    let quill;
+
     beforeEach(function () {
       quill = initialize(Quill, '<p>0123</p>');
       quill.update();
@@ -761,6 +764,8 @@ describe('Quill', function () {
   });
 
   describe('beforeinput event usage', function () {
+    let quill;
+
     beforeEach(function () {
       initialize(HTMLElement, '<div><p style="color: red;">tewt</p></div>');
       quill = new Quill(container.firstChild, {});
@@ -831,6 +836,8 @@ describe('Quill', function () {
   });
 
   describe('placeholder', function () {
+    let quill;
+
     beforeEach(function () {
       initialize(HTMLElement, '<div><p></p></div>');
       quill = new Quill(container.firstChild, {
@@ -1072,41 +1079,41 @@ describe('Quill', function () {
 
   describe('check restoreStyleAttribute', function () {
     it('STYLE_ATTRIBUTE_KEY should be replaced', function () {
-      const container = document.createElement('p');
+      const wrapper = document.createElement('p');
       const pElement = document.createElement('p');
 
       pElement.setAttribute(STYLE_ATTRIBUTE_KEY, 'text-align: right;');
 
-      container.appendChild(pElement);
+      wrapper.appendChild(pElement);
 
-      Quill.restoreStyleAttribute(container);
+      Quill.restoreStyleAttribute(wrapper);
 
       expect(pElement.style.textAlign).toStrictEqual('right');
       expect(pElement.hasAttribute(STYLE_ATTRIBUTE_KEY)).toStrictEqual(false);
     });
 
     it('STYLE_ATTRIBUTE_KEY located in the content should stay', function () {
-      const container = document.createElement('p');
+      const wrapper = document.createElement('p');
       const pElement = document.createElement('p');
 
       pElement.textContent = `${STYLE_ATTRIBUTE_KEY}="text-align: right;"`;
 
-      container.appendChild(pElement);
+      wrapper.appendChild(pElement);
 
-      Quill.restoreStyleAttribute(container);
+      Quill.restoreStyleAttribute(wrapper);
 
       expect(pElement.textContent).toStrictEqual(`${STYLE_ATTRIBUTE_KEY}="text-align: right;"`);
     });
 
     it('MS_LIST_DATA_KEY should exist on element after calling the restoreStyleAttribute', function () {
-      const container = document.createElement('p');
+      const wrapper = document.createElement('p');
       const pElement = document.createElement('p');
 
       pElement.setAttribute(STYLE_ATTRIBUTE_KEY, 'text-align: right;');
 
-      container.appendChild(pElement);
+      wrapper.appendChild(pElement);
 
-      Quill.restoreStyleAttribute(container);
+      Quill.restoreStyleAttribute(wrapper);
 
       expect(pElement.hasAttribute(Quill.MS_LIST_DATA_KEY)).toStrictEqual(true);
     });

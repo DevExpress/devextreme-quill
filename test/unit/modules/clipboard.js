@@ -6,9 +6,8 @@ import TableMain from '../../../modules/table';
 import { container, initialize, sleep } from '../../helpers/unit';
 
 describe('Clipboard', function () {
-  let quill;
-
   describe('events', function () {
+    let quill;
     let clipboardEvent;
     let clipboardData;
 
@@ -436,13 +435,14 @@ describe('Clipboard', function () {
       clipboard.addMatcher(Node.TEXT_NODE, function (node, delta) {
         let index = 0;
         const regex = /https?:\/\/[^\s]+/g;
-        let match = null;
         const composer = new Delta();
 
-        while ((match = regex.exec(node.data))) {
+        let match = regex.exec(node.data);
+        while (match !== null) {
           composer.retain(match.index - index);
           index = regex.lastIndex;
           composer.retain(match[0].length, { link: match[0] });
+          match = regex.exec(node.data);
         }
         return delta.compose(composer);
       });
@@ -563,6 +563,8 @@ describe('Clipboard', function () {
   });
 
   describe('table matchers', function () {
+    let quill;
+
     beforeAll(function () {
       Quill.register({ 'modules/table': TableLite }, true);
     });

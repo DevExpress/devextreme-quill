@@ -209,7 +209,7 @@ fixture`HtmlEditor - mutation content with table`
 
 test('enter press on the position after table should add empty line and move caret to a next line (T1195607)', async (t) => {
   await t.eval(() => {
-    const qlEditor = document.querySelector('.ql-editor');
+    const qlEditor = document.querySelector('.ql-editor')!;
     const table = document.createElement('table');
 
     table.innerHTML = '<tbody><tr><td><p><br/></p></td><td><p>Custom text</p></td></tr></tbody>';

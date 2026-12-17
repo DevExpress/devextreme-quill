@@ -8,8 +8,8 @@ describe('Selection', function () {
   let selection;
 
   beforeEach(function () {
-    setup = (html, index, container) => {
-      selection = initialize(Selection, html, container);
+    setup = (html, index, target) => {
+      selection = initialize(Selection, html, target);
       selection.setRange(new Range(index));
     };
   });
@@ -67,7 +67,7 @@ describe('Selection', function () {
 
   describe('getRange()', function () {
     it('empty document', function () {
-      const selection = initialize(Selection, '');
+      selection = initialize(Selection, '');
       selection.setNativeRange(container.querySelector('br'), 0);
       const [range] = selection.getRange();
       expect(range.index).toStrictEqual(0);
@@ -75,7 +75,7 @@ describe('Selection', function () {
     });
 
     it('empty line', function () {
-      const selection = initialize(
+      selection = initialize(
         Selection,
         '<p>0</p><p><br></p><p>3</p>',
       );
@@ -86,7 +86,7 @@ describe('Selection', function () {
     });
 
     it('end of line', function () {
-      const selection = initialize(Selection, '<p>0</p>');
+      selection = initialize(Selection, '<p>0</p>');
       selection.setNativeRange(container.firstChild.firstChild, 1);
       const [range] = selection.getRange();
       expect(range.index).toStrictEqual(1);
@@ -94,7 +94,7 @@ describe('Selection', function () {
     });
 
     it('text node', function () {
-      const selection = initialize(Selection, '<p>0123</p>');
+      selection = initialize(Selection, '<p>0123</p>');
       selection.setNativeRange(container.firstChild.firstChild, 1);
       const [range] = selection.getRange();
       expect(range.index).toStrictEqual(1);
@@ -102,7 +102,7 @@ describe('Selection', function () {
     });
 
     it('no exceptions should be presented when offset is negative', function () {
-      const selection = initialize(Selection, '<p>0123</p>');
+      selection = initialize(Selection, '<p>0123</p>');
       selection.setNativeRange(container.firstChild.firstChild, -1);
       const [range] = selection.getRange();
       expect(range.index).toStrictEqual(0);
@@ -110,7 +110,7 @@ describe('Selection', function () {
     });
 
     it('line boundaries', function () {
-      const selection = initialize(Selection, '<p><br></p><p>12</p>');
+      selection = initialize(Selection, '<p><br></p><p>12</p>');
       selection.setNativeRange(
         container.firstChild,
         0,
@@ -123,7 +123,7 @@ describe('Selection', function () {
     });
 
     it('nested text node', function () {
-      const selection = initialize(
+      selection = initialize(
         Selection,
         `
         <p><strong><em>01</em></strong></p>
@@ -143,7 +143,7 @@ describe('Selection', function () {
     });
 
     it('between embed across lines', function () {
-      const selection = initialize(
+      selection = initialize(
         Selection,
         `
         <p>
@@ -167,7 +167,7 @@ describe('Selection', function () {
     });
 
     it('between embed across list', function () {
-      const selection = initialize(
+      selection = initialize(
         Selection,
         `
         <p>
@@ -193,7 +193,7 @@ describe('Selection', function () {
     });
 
     it('between inlines', function () {
-      const selection = initialize(
+      selection = initialize(
         Selection,
         '<p><em>01</em><s>23</s><u>45</u></p>',
       );
@@ -209,7 +209,7 @@ describe('Selection', function () {
     });
 
     it('between blocks', function () {
-      const selection = initialize(
+      selection = initialize(
         Selection,
         `
         <p>01</p>
@@ -226,13 +226,13 @@ describe('Selection', function () {
     });
 
     it('wrong input', function () {
-      const container = initialize(
+      initialize(
         HTMLElement,
         `
         <textarea>Test</textarea>
         <div></div>`,
       );
-      const selection = initialize(
+      selection = initialize(
         Selection,
         '<p>0123</p>',
         container.lastChild,
@@ -245,7 +245,7 @@ describe('Selection', function () {
 
   describe('setRange()', function () {
     it('empty document', function () {
-      const selection = initialize(Selection, '');
+      selection = initialize(Selection, '');
       const expected = new Range(0);
       selection.setRange(expected);
       const [range] = selection.getRange();
@@ -254,7 +254,7 @@ describe('Selection', function () {
     });
 
     it('empty lines', function () {
-      const selection = initialize(
+      selection = initialize(
         Selection,
         `
         <p><br></p>
@@ -270,7 +270,7 @@ describe('Selection', function () {
     });
 
     it('nested text node', function () {
-      const selection = initialize(
+      selection = initialize(
         Selection,
         `
         <p><strong><em>01</em></strong></p>
@@ -286,7 +286,7 @@ describe('Selection', function () {
     });
 
     it('between inlines', function () {
-      const selection = initialize(
+      selection = initialize(
         Selection,
         '<p><em>01</em><s>23</s><u>45</u></p>',
       );
@@ -298,7 +298,7 @@ describe('Selection', function () {
     });
 
     it('single embed', function () {
-      const selection = initialize(
+      selection = initialize(
         Selection,
         '<p><img src="/assets/favicon.png"></p>',
       );
@@ -310,7 +310,7 @@ describe('Selection', function () {
     });
 
     it('between embeds', function () {
-      const selection = initialize(
+      selection = initialize(
         Selection,
         `
         <p>
@@ -332,7 +332,7 @@ describe('Selection', function () {
     });
 
     it('null', function () {
-      const selection = initialize(Selection, '<p>0123</p>');
+      selection = initialize(Selection, '<p>0123</p>');
       selection.setRange(new Range(1));
       let [range] = selection.getRange();
       expect(range).not.toStrictEqual(null);
@@ -343,7 +343,7 @@ describe('Selection', function () {
     });
 
     it('after format', async function () {
-      const selection = initialize(Selection, '<p>0123 567 9012</p>');
+      selection = initialize(Selection, '<p>0123 567 9012</p>');
       selection.setRange(new Range(5));
       selection.format('bold', true);
       selection.format('bold', false);
@@ -491,13 +491,13 @@ describe('Selection', function () {
       if (reference != null) return;
       initialize(HTMLElement, '<p><span>0</span></p>', div);
       const span = div.firstChild.firstChild;
-      const bounds = span.getBoundingClientRect();
+      const rect = span.getBoundingClientRect();
       reference = {
-        height: bounds.height,
-        left: bounds.left,
+        height: rect.height,
+        left: rect.left,
         lineHeight: span.parentNode.offsetHeight,
-        width: bounds.width,
-        top: bounds.top,
+        width: rect.width,
+        top: rect.top,
       };
       initialize(HTMLElement, '', div);
     });
@@ -509,7 +509,7 @@ describe('Selection', function () {
     });
 
     it('empty document', function () {
-      const selection = initialize(Selection, '<p><br></p>', div);
+      selection = initialize(Selection, '<p><br></p>', div);
       bounds = selection.getBounds(0);
       if (/Android/i.test(navigator.userAgent)) return; // false positive on emulators atm
       expect(bounds.left).toBeApproximately(reference.left, 1);
@@ -518,7 +518,7 @@ describe('Selection', function () {
     });
 
     it('empty line', function () {
-      const selection = initialize(
+      selection = initialize(
         Selection,
         `
         <p>0000</p>
@@ -537,7 +537,7 @@ describe('Selection', function () {
     });
 
     it('plain text', function () {
-      const selection = initialize(Selection, '<p>0123</p>', div);
+      selection = initialize(Selection, '<p>0123</p>', div);
       bounds = selection.getBounds(2);
       expect(bounds.left).toBeApproximately(
         reference.left + reference.width * 2,
@@ -548,7 +548,7 @@ describe('Selection', function () {
     });
 
     it('multiple characters', function () {
-      const selection = initialize(Selection, '<p>0123</p>', div);
+      selection = initialize(Selection, '<p>0123</p>', div);
       bounds = selection.getBounds(1, 2);
       expect(bounds.left).toBeApproximately(
         reference.left + reference.width,
@@ -560,7 +560,7 @@ describe('Selection', function () {
     });
 
     it('start of line', function () {
-      const selection = initialize(
+      selection = initialize(
         Selection,
         `
         <p>0000</p>
@@ -577,7 +577,7 @@ describe('Selection', function () {
     });
 
     it('end of line', function () {
-      const selection = initialize(
+      selection = initialize(
         Selection,
         `
         <p>0000</p>
@@ -598,7 +598,7 @@ describe('Selection', function () {
     });
 
     it('multiple lines', function () {
-      const selection = initialize(
+      selection = initialize(
         Selection,
         `
         <p>0000</p>
@@ -617,7 +617,7 @@ describe('Selection', function () {
     });
 
     it('large text', function () {
-      const selection = initialize(
+      selection = initialize(
         Selection,
         '<p><span class="ql-size-large">0000</span></p>',
         div,
@@ -636,7 +636,7 @@ describe('Selection', function () {
     });
 
     it('image', function () {
-      const selection = initialize(
+      selection = initialize(
         Selection,
         `
         <p>
@@ -652,7 +652,7 @@ describe('Selection', function () {
     });
 
     it('beyond document', function () {
-      const selection = initialize(Selection, '<p>0123</p>');
+      selection = initialize(Selection, '<p>0123</p>');
       expect(() => {
         bounds = selection.getBounds(10, 0);
       }).not.toThrow();
