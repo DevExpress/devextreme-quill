@@ -1,7 +1,8 @@
 import { ClassAttributor, Scope } from 'parchment';
 
 class IndentAttributor extends ClassAttributor {
-  add(node, value) {
+  add(node, valueArg) {
+    let value = valueArg;
     if (value === '+1' || value === '-1') {
       const indent = this.value(node) || 0;
       value = value === '+1' ? indent + 1 : indent - 1;

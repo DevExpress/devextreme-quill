@@ -8,9 +8,9 @@ function debug(method, ...args) {
 }
 
 function namespace(ns) {
-  return levels.reduce((logger, method) => {
-    logger[method] = debug.bind(console, method, ns);
-    return logger;
+  return levels.reduce((acc, method) => {
+    acc[method] = debug.bind(console, method, ns);
+    return acc;
   }, {});
 }
 

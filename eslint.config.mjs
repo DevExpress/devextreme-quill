@@ -37,8 +37,6 @@ export default defineConfig([globalIgnores([
       ],
     }],
 
-    'no-param-reassign': 'off',
-
     'max-classes-per-file': 'off',
   },
 },
@@ -49,6 +47,23 @@ export default defineConfig([globalIgnores([
 
   rules: {
     'no-use-before-define': ['error', { functions: false, classes: true, variables: true }],
+  },
+},
+{
+  // These functions change what they get on purpose: the text node, the scrolling container,
+  // the elements and module options in Quill, the position objects, the history stack,
+  // the format record and the test container.
+  files: [
+    'blots/embed.js',
+    'core/quill.js',
+    'core/selection.js',
+    'modules/history.js',
+    'modules/table/utils/prepare_attr_matcher.js',
+    'test/helpers/unit.js',
+  ],
+
+  rules: {
+    'no-param-reassign': ['error', { props: false }],
   },
 },
 {

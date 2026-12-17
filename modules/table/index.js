@@ -34,7 +34,8 @@ import insertParagraphBelow from './utils/insert_pr_above';
 const EMPTY_RESULT = [null, null, null, -1];
 const ELEMENT_NODE = 1;
 
-function matchCell(node, delta) {
+function matchCell(node, deltaArg) {
+  let delta = deltaArg;
   const row = node.parentNode;
   const table = row.parentNode.tagName === 'TABLE'
     ? row.parentNode
@@ -347,14 +348,14 @@ Table.keyboardBindings = {
         this.quill.scroll.deleteAt(range.index, range.length);
       }
       const lineFormats = Object.keys(context.format).reduce(
-        (formats, format) => {
+        (acc, format) => {
           if (
             this.quill.scroll.query(format, Scope.BLOCK)
             && !Array.isArray(context.format[format])
           ) {
-            formats[format] = context.format[format];
+            acc[format] = context.format[format];
           }
-          return formats;
+          return acc;
         },
         {},
       );

@@ -8,15 +8,15 @@ export const TABLE_CELL_ATTR_ATTRIBUTORS = TABLE_CELL_ATTRIBUTES
 export const TABLE_CELL_STYLE_ATTRIBUTORS = TABLE_CELL_STYLES
   .map((styleName) => prepareStyleAttributor(cellConfig, styleName));
 
-export const CELL_FORMATS = TABLE_CELL_STYLE_ATTRIBUTORS.reduce((result, attributor) => {
-  result[attributor.attrName] = attributor;
-  return result;
+export const CELL_FORMATS = TABLE_CELL_STYLE_ATTRIBUTORS.reduce((acc, attributor) => {
+  acc[attributor.attrName] = attributor;
+  return acc;
 }, {});
 
 export const CELL_ATTRIBUTORS = [
   ...TABLE_CELL_ATTR_ATTRIBUTORS,
   ...TABLE_CELL_STYLE_ATTRIBUTORS,
-].reduce((result, attributor) => {
-  result[attributor.keyName] = attributor;
-  return result;
+].reduce((acc, attributor) => {
+  acc[attributor.keyName] = attributor;
+  return acc;
 }, {});

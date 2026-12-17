@@ -15,7 +15,8 @@ overrideParchment();
 
 const NEWLINE_LENGTH = 1;
 
-function bubbleFormats(blot, formats = {}, filter = true) {
+function bubbleFormats(blot, formatsArg = {}, filter = true) {
+  let formats = formatsArg;
   if (blot == null) return formats;
   if (typeof blot.formats === 'function') {
     formats = {

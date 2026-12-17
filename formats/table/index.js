@@ -37,12 +37,12 @@ class CellLine extends Block {
   }
 
   static formats(domNode) {
-    return CELL_IDENTITY_KEYS.reduce((formats, attribute) => {
+    return CELL_IDENTITY_KEYS.reduce((acc, attribute) => {
       const attrName = `${DATA_PREFIX}${attribute}`;
       if (domNode.hasAttribute(attrName)) {
-        formats[attribute] = domNode.getAttribute(attrName) || undefined;
+        acc[attribute] = domNode.getAttribute(attrName) || undefined;
       }
-      return formats;
+      return acc;
     }, {});
   }
 
@@ -66,7 +66,8 @@ class CellLine extends Block {
     super.optimize(...args);
   }
 
-  format(name, value) {
+  format(name, valueArg) {
+    let value = valueArg;
     const isCellLine = name === 'tableCellLine';
     if (isCellLine && value === null) {
       value = this.formats().tableCellLine;

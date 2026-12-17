@@ -20,7 +20,8 @@ class Range {
   }
 }
 
-function contains(parent, descendant) {
+function contains(parent, descendantArg) {
+  let descendant = descendantArg;
   try {
     // Firefox inserts inaccessible nodes around video elements
     descendant.parentNode; // eslint-disable-line no-unused-expressions
@@ -133,7 +134,9 @@ class Selection {
     this.update();
   }
 
-  getBounds(index, length = 0) {
+  getBounds(indexArg, lengthArg = 0) {
+    let index = indexArg;
+    let length = lengthArg;
     const scrollLength = this.scroll.length();
     index = Math.min(index, scrollLength - 1);
     length = Math.min(index + length, scrollLength - 1) - index;
@@ -277,7 +280,8 @@ class Selection {
       : [range.index, range.index + range.length];
     const args = [];
     const scrollLength = this.scroll.length();
-    indexes.forEach((index, i) => {
+    indexes.forEach((indexArg, i) => {
+      let index = indexArg;
       index = Math.min(scrollLength - 1, index);
       const [leaf, leafOffset] = this.scroll.leaf(index);
       const [node, offset] = this.getPositionData(leaf, leafOffset, i !== 0);
@@ -317,12 +321,16 @@ class Selection {
   }
 
   setNativeRange(
-    startNode,
-    startOffset,
-    endNode = startNode,
-    endOffset = startOffset,
+    startNodeArg,
+    startOffsetArg,
+    endNodeArg = startNodeArg,
+    endOffsetArg = startOffsetArg,
     force = false,
   ) {
+    let startNode = startNodeArg;
+    let startOffset = startOffsetArg;
+    let endNode = endNodeArg;
+    let endOffset = endOffsetArg;
     debug.info('setNativeRange', startNode, startOffset, endNode, endOffset);
     if (
       startNode != null
@@ -374,7 +382,9 @@ class Selection {
     }
   }
 
-  setRange(range, force = false, source = Emitter.sources.API) {
+  setRange(range, forceArg = false, sourceArg = Emitter.sources.API) {
+    let force = forceArg;
+    let source = sourceArg;
     if (typeof force === 'string') {
       source = force;
       force = false;

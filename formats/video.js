@@ -13,11 +13,11 @@ class Video extends BlockEmbed {
   }
 
   static formats(domNode) {
-    return ATTRIBUTES.reduce((formats, attribute) => {
+    return ATTRIBUTES.reduce((acc, attribute) => {
       if (domNode.hasAttribute(attribute)) {
-        formats[attribute] = domNode.getAttribute(attribute);
+        acc[attribute] = domNode.getAttribute(attribute);
       }
-      return formats;
+      return acc;
     }, {});
   }
 

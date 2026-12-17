@@ -16,7 +16,8 @@ const TokenAttributor = new ClassAttributor('code-token', 'hljs', {
   scope: Scope.INLINE,
 });
 class CodeToken extends Inline {
-  static formats(node, scroll) {
+  static formats(nodeArg, scroll) {
+    let node = nodeArg;
     while (node != null && node !== scroll.domNode) {
       if (node.classList && node.classList.contains(CodeBlock.className)) {
         return super.formats(node, scroll);
@@ -184,9 +185,9 @@ class Syntax extends Module {
         'Syntax module requires highlight.js. Please include the library on the page before Quill.',
       );
     }
-    this.languages = this.options.languages.reduce((memo, { key }) => {
-      memo[key] = true;
-      return memo;
+    this.languages = this.options.languages.reduce((acc, { key }) => {
+      acc[key] = true;
+      return acc;
     }, {});
     this.highlightBlot = this.highlightBlot.bind(this);
     this.initListener();
@@ -244,7 +245,8 @@ class Syntax extends Module {
     }
   }
 
-  highlightBlot(text, language = 'plain') {
+  highlightBlot(text, languageArg = 'plain') {
+    let language = languageArg;
     language = this.languages[language] ? language : 'plain';
     if (language === 'plain') {
       return escapeText(text)

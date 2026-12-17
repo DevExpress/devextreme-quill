@@ -35,11 +35,11 @@ function compareNodes(node1, node2, ignoredAttributes = []) {
       return `Expected tagName '${node1.tagName}' to equal '${node2.tagName}'`;
     }
     const [attr1, attr2] = [node1, node2].map(
-      (node) => Array.from(node.attributes || []).reduce((attr, elem) => {
+      (node) => Array.from(node.attributes || []).reduce((acc, elem) => {
         if (ignoredAttributes.indexOf(elem.name) < 0) {
-          attr[elem.name] = elem.name === 'style' ? elem.value.trim() : elem.value;
+          acc[elem.name] = elem.name === 'style' ? elem.value.trim() : elem.value;
         }
-        return attr;
+        return acc;
       }, {}),
     );
     if (!isEqual(attr1, attr2)) {
@@ -65,7 +65,8 @@ function compareNodes(node1, node2, ignoredAttributes = []) {
 }
 
 function compareHTML(actual, expected, ignoreClassId, ignoreUI = true) {
-  const [div1, div2] = [actual, expected].map((html) => {
+  const [div1, div2] = [actual, expected].map((htmlArg) => {
+    let html = htmlArg;
     if (html instanceof HTMLElement) {
       html = html.innerHTML;
     }

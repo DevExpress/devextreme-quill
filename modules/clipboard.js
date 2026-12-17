@@ -47,9 +47,9 @@ function matchAlias(format, node, delta) {
   return applyFormat(delta, format, true);
 }
 const ATTRIBUTE_ATTRIBUTORS = [AlignAttribute, DirectionAttribute].reduce(
-  (memo, attr) => {
-    memo[attr.keyName] = attr;
-    return memo;
+  (acc, attr) => {
+    acc[attr.keyName] = attr;
+    return acc;
   },
   {},
 );
@@ -61,9 +61,9 @@ const STYLE_ATTRIBUTORS = [
   DirectionStyle,
   FontStyle,
   SizeStyle,
-].reduce((memo, attr) => {
-  memo[attr.keyName] = attr;
-  return memo;
+].reduce((acc, attr) => {
+  acc[attr.keyName] = attr;
+  return acc;
 }, {});
 
 function matchAttributor(node, delta, scroll) {
@@ -245,7 +245,8 @@ function matchNewline(node, delta, scroll) {
   return delta;
 }
 
-function matchStyles(node, delta) {
+function matchStyles(node, deltaArg) {
+  let delta = deltaArg;
   const formats = {};
   const style = node.style || {};
 
@@ -346,7 +347,8 @@ const CLIPBOARD_CONFIG = [
 
 const HTML_TEXT_MATCHERS = [matchText, matchNewline];
 
-function traverse(scroll, node, elementMatchers, textMatchers, nodeMatches, multilineParagraph) {
+function traverse(scroll, node, elementMatchers, textMatchers, nodeMatches, multilineParagraphArg) {
+  let multilineParagraph = multilineParagraphArg;
   // Post-order
   if (node.nodeType === node.TEXT_NODE) {
     return textMatchers.reduce((delta, matcher) => matcher(node, delta, scroll), new Delta());

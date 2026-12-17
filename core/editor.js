@@ -165,20 +165,20 @@ function convertHTML(blot, index, length, isRoot = false) {
 }
 
 function combineFormats(formats, combined) {
-  return Object.keys(combined).reduce((merged, name) => {
-    if (formats[name] == null) return merged;
+  return Object.keys(combined).reduce((acc, name) => {
+    if (formats[name] == null) return acc;
     if (combined[name] === formats[name]) {
-      merged[name] = combined[name];
+      acc[name] = combined[name];
     } else if (Array.isArray(combined[name])) {
       if (combined[name].indexOf(formats[name]) < 0) {
-        merged[name] = combined[name].concat([formats[name]]);
+        acc[name] = combined[name].concat([formats[name]]);
       } else {
-        merged[name] = combined[name];
+        acc[name] = combined[name];
       }
     } else {
-      merged[name] = [combined[name], formats[name]];
+      acc[name] = [combined[name], formats[name]];
     }
-    return merged;
+    return acc;
   }, {});
 }
 
@@ -372,7 +372,8 @@ class Editor {
     return this.update(new Delta().retain(index).insert({ [embed]: value }));
   }
 
-  insertText(index, text, formats = {}) {
+  insertText(index, textArg, formats = {}) {
+    let text = textArg;
     text = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
     this.scroll.insertAt(index, text);
     Object.keys(formats).forEach((format) => {
@@ -411,7 +412,8 @@ class Editor {
     return this.applyDelta(delta);
   }
 
-  update(change, mutations = [], selectionInfo = undefined) {
+  update(changeArg, mutations = [], selectionInfo = undefined) {
+    let change = changeArg;
     const oldDelta = this.delta;
     if (
       mutations.length === 1

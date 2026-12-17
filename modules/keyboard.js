@@ -69,7 +69,8 @@ const KEY_CODES = {
 
 const SHORTKEY = hasWindow() && /Mac/i.test(navigator.platform) ? 'metaKey' : 'ctrlKey';
 
-function normalize(binding) {
+function normalize(bindingArg) {
+  let binding = bindingArg;
   if (typeof binding === 'string' || typeof binding === 'number') {
     binding = { key: binding };
   } else if (typeof binding === 'object') {
@@ -195,7 +196,9 @@ class Keyboard extends Module {
     });
   }
 
-  addBinding(keyBinding, context = {}, handler = {}) {
+  addBinding(keyBinding, contextArg = {}, handlerArg = {}) {
+    let context = contextArg;
+    let handler = handlerArg;
     const binding = normalize(keyBinding);
     if (binding == null) {
       debug.warn('Attempted to add invalid keyboard binding', binding);
@@ -396,14 +399,14 @@ class Keyboard extends Module {
 
   handleEnter(range, context) {
     const lineFormats = Object.keys(context.format).reduce(
-      (formats, format) => {
+      (acc, format) => {
         if (
           this.quill.scroll.query(format, Scope.BLOCK)
           && !Array.isArray(context.format[format])
         ) {
-          formats[format] = context.format[format];
+          acc[format] = context.format[format];
         }
-        return formats;
+        return acc;
       },
       {},
     );
