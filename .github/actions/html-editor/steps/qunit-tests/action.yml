@@ -90,11 +90,14 @@ runs:
         echo "version=$version" >> "$GITHUB_OUTPUT"
 
     - name: Setup Chrome
-      id: setup-chrome
       if: steps.chrome.outputs.version != ''
-      uses: browser-actions/setup-chrome@v2
-      with:
-        chrome-version: ${{ steps.chrome.outputs.version }}
+      shell: bash
+      env:
+        CHROME_VERSION: ${{ steps.chrome.outputs.version }}
+      run: |
+        curl -fsSL -o "$RUNNER_TEMP/chrome.deb" "https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${CHROME_VERSION}-1_amd64.deb"
+        sudo apt-get install -y --allow-downgrades "$RUNNER_TEMP/chrome.deb"
+        google-chrome-stable --version
 
     - name: QUnit tests
       shell: bash
@@ -102,7 +105,6 @@ runs:
       env:
         # docker-ci.sh adds CONSTEL to the run URL as is: include keeps only the HtmlEditor tests.
         CONSTEL: ui.editors&include=DevExpress.ui.widgets.htmlEditor,DevExpress.serverSide.htmlEditor
-        CHROME_CMD: ${{ steps.setup-chrome.outputs.chrome-path }}
         JQUERY: 'false'
         NORENOVATION: 'false'
         GITHUBACTION: 'true'
