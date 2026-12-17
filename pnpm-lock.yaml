@@ -17,15 +17,12 @@ overrides:
   http-proxy-middleware@>=0.16.0 <3.0.6: ^3.0.6
   shell-quote@<1.11.0: ^1.11.0
   fast-uri@<3.1.9: ^3.1.9
-  body-parser@<2.4.0: ^2.4.0
   postcss@<8.5.18: ^8.5.18
-  socket.io-parser@<4.2.7: ^4.2.7
   nanoid@<3.3.18: ^3.3.18
   browserslist@<4.28.7: ^4.28.7
   colord@<2.9.4: ^2.9.4
   joi@<18.3.1: ^18.3.1
   moment@<2.31.0: ^2.31.0
-  engine.io@<6.6.12: ^6.6.12
   webpack-dev-middleware@<8.3.0: ^8.3.0
   http-cache-semantics@<4.2.1: ^4.2.1
   proxy-addr@<2.0.8: ^2.0.8
