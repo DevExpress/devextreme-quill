@@ -45,13 +45,15 @@ While Quill features an extensive javascript test suite, which you can run with:
 
     pnpm run test:unit
 
-However some functionality can only be tested with webdriver. To set up or update webdriver run:
+However some functionality can only be tested in a real browser. The functional tests run in Playwright
+against the pages in `test/functional/example`, which load the build from `dist`. To install the browser
+and run them:
 
-    npm run webdriver:update
+    pnpm exec playwright install chromium
+    pnpm run build
+    pnpm run test:functional
 
-Once webdriver is installed, you can run the test suite with
-
-    npm run test:functional
+`pnpm run dev:test:functional` builds the editor and runs the functional tests in a visible browser.
 
 
 ### Workflow
@@ -61,4 +63,4 @@ A standard development workflow involves:
 1. `npm start` - to run development services
 2. [localhost:9000/standalone/snow](http://localhost:9000/standalone/snow/) - to interactively develop and test an isolated example
 3. `pnpm run dev:test:unit` - to run unit tests
-4. If everything is working, run the webdriver tests.
+4. If everything is working, run the functional tests: `pnpm run test:functional`.
