@@ -4,12 +4,14 @@ import Quill from '../../../core/quill';
 import BoldBlot from '../../../formats/bold';
 import CodeBlock, { CodeBlockContainer } from '../../../formats/code';
 import Syntax, { CodeBlock as SyntaxCodeBlock } from '../../../modules/syntax';
-import { initialize, sleep } from '../../helpers/unit';
+import { initialize } from '../../helpers/unit';
 
 const HIGHLIGHT_INTERVAL = 10;
 
 describe('Syntax', function () {
   let quill;
+  let moduleHighlightSpy;
+  let optimizeSpy;
 
   beforeAll(function () {
     Syntax.register();
@@ -23,6 +25,19 @@ describe('Syntax', function () {
     Quill.register(CodeBlock, true);
     Quill.register(CodeBlockContainer, true);
   });
+
+  beforeEach(function () {
+    moduleHighlightSpy = vi.spyOn(Syntax.prototype, 'highlight');
+    optimizeSpy = vi.fn();
+  });
+
+  async function waitForHighlight() {
+    await vi.waitFor(() => {
+      expect(moduleHighlightSpy).toHaveBeenCalled();
+      expect(moduleHighlightSpy.mock.invocationCallOrder.at(-1))
+        .toBeGreaterThan(optimizeSpy.mock.invocationCallOrder.at(-1) ?? 0);
+    });
+  }
 
   function initializeQuill(codeBlockText) {
     const codeBlockMarkup = codeBlockText ?? 'var test = 1;<br>var bugz = 0;<br>';
@@ -39,6 +54,7 @@ describe('Syntax', function () {
         },
       },
     });
+    quill.on(Quill.events.SCROLL_OPTIMIZE, optimizeSpy);
   }
 
   describe('highlightjs api', function () {
@@ -47,7 +63,7 @@ describe('Syntax', function () {
 
       initializeQuill();
 
-      await sleep(HIGHLIGHT_INTERVAL + 1);
+      await waitForHighlight();
       const logArgs = consoleSpy.mock.calls;
       expect(consoleSpy, `console.log was called with "${logArgs}"`)
         .not.toHaveBeenCalled();
@@ -63,7 +79,7 @@ describe('Syntax', function () {
 
       initializeQuill(initialCodeBlockText);
 
-      await sleep(HIGHLIGHT_INTERVAL + 1);
+      await waitForHighlight();
       expect(highlightSpy).toHaveBeenCalledWith('javascript', initialCodeBlockText);
       hljs.versionString = versionString;
       highlightSpy.mockClear();
@@ -78,7 +94,7 @@ describe('Syntax', function () {
 
       initializeQuill(initialCodeBlockText);
 
-      await sleep(HIGHLIGHT_INTERVAL + 1);
+      await waitForHighlight();
       expect(highlightSpy).toHaveBeenCalledWith(initialCodeBlockText, { language: 'javascript' });
       hljs.versionString = versionString;
       highlightSpy.mockClear();
@@ -109,7 +125,7 @@ describe('Syntax', function () {
     });
 
     it('adds token', async function () {
-      await sleep(HIGHLIGHT_INTERVAL + 1);
+      await waitForHighlight();
       expect(quill.root).toEqualHTML(
         `<div class="ql-code-block-container" spellcheck="false">
           <div class="ql-code-block" data-language="javascript"><span class="ql-token hljs-keyword">var</span> test = <span class="ql-token hljs-number">1</span>;</div>
@@ -129,7 +145,7 @@ describe('Syntax', function () {
 
     it('tokens do not escape', async function () {
       quill.deleteText(22, 6);
-      await sleep(HIGHLIGHT_INTERVAL + 1);
+      await waitForHighlight();
       expect(quill.root).toEqualHTML(`
         <div class="ql-code-block-container" spellcheck="false">
           <div class="ql-code-block" data-language="javascript"><span class="ql-token hljs-keyword">var</span> test = <span class="ql-token hljs-number">1</span>;</div>
@@ -145,7 +161,7 @@ describe('Syntax', function () {
 
     it('change language', async function () {
       quill.formatLine(0, 20, 'code-block', 'ruby');
-      await sleep(HIGHLIGHT_INTERVAL + 1);
+      await waitForHighlight();
       expect(quill.root).toEqualHTML(`
         <div class="ql-code-block-container" spellcheck="false">
           <div class="ql-code-block" data-language="ruby">var test = <span class="ql-token hljs-number">1</span>;</div>
@@ -164,7 +180,7 @@ describe('Syntax', function () {
 
     it('invalid language', async function () {
       quill.formatLine(0, 20, 'code-block', 'invalid');
-      await sleep(HIGHLIGHT_INTERVAL + 1);
+      await waitForHighlight();
       expect(quill.root).toEqualHTML(`
         <div class="ql-code-block-container" spellcheck="false">
           <div class="ql-code-block" data-language="plain">var test = 1;</div>
@@ -183,7 +199,7 @@ describe('Syntax', function () {
 
     it('unformat first line', async function () {
       quill.formatLine(0, 1, 'code-block', false);
-      await sleep(HIGHLIGHT_INTERVAL + 1);
+      await waitForHighlight();
       expect(quill.root).toEqualHTML(`
         <p>var test = 1;</p>
         <div class="ql-code-block-container" spellcheck="false">
@@ -200,7 +216,7 @@ describe('Syntax', function () {
 
     it('split container', async function () {
       quill.updateContents(new Delta().retain(14).insert('\n'));
-      await sleep(HIGHLIGHT_INTERVAL + 1);
+      await waitForHighlight();
       expect(quill.root).toEqualHTML(
         `
         <div class="ql-code-block-container" spellcheck="false">
@@ -234,9 +250,9 @@ describe('Syntax', function () {
 
     it('merge containers', async function () {
       quill.updateContents(new Delta().retain(14).insert('\n'));
-      await sleep(HIGHLIGHT_INTERVAL + 1);
+      await waitForHighlight();
       quill.deleteText(14, 1);
-      await sleep(HIGHLIGHT_INTERVAL + 1);
+      await waitForHighlight();
       expect(quill.root).toEqualHTML(
         `
         <div class="ql-code-block-container" spellcheck="false">
@@ -289,7 +305,7 @@ describe('Syntax', function () {
 
       it('modification', async function () {
         quill.formatText(2, 3, 'bold', true);
-        await sleep(HIGHLIGHT_INTERVAL + 1);
+        await waitForHighlight();
         expect(quill.root).toEqualHTML(`
         <div class="ql-code-block-container" spellcheck="false">
           <div class="ql-code-block" data-language="javascript"><span class="ql-token hljs-keyword">va</span><strong><span class="ql-token hljs-keyword">r</span> t</strong>est = <span class="ql-token hljs-number">1</span>;</div>
@@ -310,7 +326,7 @@ describe('Syntax', function () {
 
       it('removal', async function () {
         quill.formatText(2, 3, 'bold', true);
-        await sleep(HIGHLIGHT_INTERVAL + 1);
+        await waitForHighlight();
         quill.formatLine(0, 15, 'code-block', false);
         expect(quill.root).toEqualHTML(
           '<p>va<strong>r t</strong>est = 1;</p><p>var bugz = 0;</p><p><br></p>',
@@ -327,7 +343,7 @@ describe('Syntax', function () {
         quill.setText('var test = 1;\n');
         quill.formatText(2, 3, 'bold', true);
         quill.formatLine(0, 1, 'code-block', 'javascript');
-        await sleep(HIGHLIGHT_INTERVAL + 1);
+        await waitForHighlight();
         expect(quill.root).toEqualHTML(`
           <div class="ql-code-block-container" spellcheck="false">
           <div class="ql-code-block" data-language="javascript"><span class="ql-token hljs-keyword">va</span><strong><span class="ql-token hljs-keyword">r</span> t</strong>est = <span class="ql-token hljs-number">1</span>;</div>
