@@ -101,7 +101,7 @@ export default defineConfig([globalIgnores([
 },
 {
   // Build and test scripts that run in Node.js.
-  files: ['_develop/**/*.{js,mjs}', 'test/functional/runner.js'],
+  files: ['_develop/**/*.{js,mjs}'],
 
   languageOptions: {
     globals: globals.node,
@@ -113,7 +113,7 @@ export default defineConfig([globalIgnores([
   },
 },
 {
-  files: ['_develop/**/*.js', 'test/functional/runner.js'],
+  files: ['_develop/**/*.js'],
 
   languageOptions: {
     sourceType: 'commonjs',
@@ -156,7 +156,8 @@ export default defineConfig([globalIgnores([
 ...[...devextremeTypescriptConfig, ...devextremeTestcafeConfig]
   .map((config) => ({ ...config, files: functionalTests })),
 {
-  // TestCafe tests in TypeScript.
+  // Playwright tests in TypeScript. They use the testcafe config of eslint-config-devextreme,
+  // which holds its rules for end-to-end tests.
   files: functionalTests,
 
   languageOptions: {
