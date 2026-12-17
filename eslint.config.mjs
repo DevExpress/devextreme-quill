@@ -27,8 +27,6 @@ export default defineConfig([globalIgnores([
   },
 
   rules: {
-    'class-methods-use-this': 'off',
-
     'import/no-extraneous-dependencies': ['error', {
       devDependencies: [
         '_develop/**',
@@ -36,8 +34,6 @@ export default defineConfig([globalIgnores([
         'eslint.config.mjs',
       ],
     }],
-
-    'max-classes-per-file': 'off',
   },
 },
 {
@@ -64,6 +60,42 @@ export default defineConfig([globalIgnores([
 
   rules: {
     'no-param-reassign': ['error', { props: false }],
+  },
+},
+{
+  // length() and value() of the blots override Parchment and are called on instances,
+  // and the other methods are part of the editor's instance API, so none can become static.
+  files: [
+    'blots/break.js',
+    'blots/cursor.js',
+    'blots/multiline_break.js',
+    'blots/scroll.js',
+    'core/editor.js',
+    'core/selection.js',
+    'formats/table/index.js',
+    'formats/table/lite.js',
+  ],
+
+  rules: {
+    'class-methods-use-this': 'off',
+  },
+},
+{
+  // These modules still define several classes each: a blot with its container
+  // or its parts, Range with Selection, the syntax module with its blots.
+  // They move to one class per file in a separate change.
+  files: [
+    'blots/block.js',
+    'core/selection.js',
+    'formats/code.js',
+    'formats/list.js',
+    'formats/table/index.js',
+    'formats/table/lite.js',
+    'modules/syntax.js',
+  ],
+
+  rules: {
+    'max-classes-per-file': 'off',
   },
 },
 {
