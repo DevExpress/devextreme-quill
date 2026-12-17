@@ -54,7 +54,7 @@
     "mini-css-extract-plugin": "^2.10.2",
     "ncp": "^2.0.0",
     "playwright": "^1.66.0",
-    "rimraf": "^3.0.2",
+    "rimraf": "^6.1.5",
     "source-map-loader": "^4.0.1",
     "style-loader": "^3.3.1",
     "stylus": "^0.64.0",
@@ -80,7 +80,7 @@
   "scripts": {
     "dev": "node ./_develop/prepare_playground.mjs && webpack serve --config _develop/webpack.config.js",
     "puppeteer:init": "pnpm install --prefix ./node-modules/puppeteer",
-    "clean": "rimraf dist/* && rimraf test/functional/example/src",
+    "clean": "rimraf dist test/functional/example/src",
     "copy-dist": "ncp dist test/functional/example/src",
     "build": "pnpm run clean && pnpm run build:webpack",
     "build:prod": "pnpm run clean && pnpm run build:webpack-prod",
