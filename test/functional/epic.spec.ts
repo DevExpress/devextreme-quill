@@ -181,21 +181,23 @@ test.describe('HtmlEditor - epic', () => {
     await keyboard.press('Enter');
     await expectEditorHtml(editor, sanitizeHtml(`<p>12 </p><p>${EMBED} 34</p>`));
 
-    const getScrollTop = () => editor.evaluate((el) => el.scrollTop);
-    const windowScrollY = await getScrollTop();
+    // The editor grows with its content, so Enter scrolls the window, not the editor.
+    const getWindowScrollY = (): Promise<number> => page.evaluate(() => window.scrollY);
+    const windowScrollY = await getWindowScrollY();
 
     await page.click('#content');
     await pressKey(page, 'Enter', 3);
 
-    const actualWindowScrollY = await getScrollTop();
+    const actualWindowScrollY = await getWindowScrollY();
 
-    expect(actualWindowScrollY).toBeGreaterThanOrEqual(windowScrollY);
+    expect(actualWindowScrollY).toBeGreaterThan(windowScrollY);
 
-    await page.click('#updateSelection');
+    // A real click would scroll the window up to the button and hide the scroll that Enter makes.
+    await page.locator('#updateSelection').dispatchEvent('click');
     await keyboard.press('Enter');
 
-    const updatedWindowScrollY = await getScrollTop();
+    const updatedWindowScrollY = await getWindowScrollY();
 
-    expect(updatedWindowScrollY).toBeGreaterThanOrEqual(actualWindowScrollY);
+    expect(updatedWindowScrollY).toBeLessThan(actualWindowScrollY);
   });
 });
