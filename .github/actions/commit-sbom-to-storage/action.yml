@@ -1,0 +1,108 @@
+name: Commit SBOM to storage
+description: Commit an SBOM file to an SBOM storage repository.
+
+inputs:
+  sbom-file:
+    description: Path to the SBOM file to store.
+    required: true
+  package-name:
+    description: Package name. A scope (`@scope/`) is dropped.
+    required: true
+  package-version:
+    description: Exact package version.
+    required: true
+  ecosystem:
+    description: Package ecosystem folder in the storage.
+    required: false
+    default: npm
+  repository:
+    description: SBOM storage repository, as owner/name.
+    required: true
+  token:
+    description: Token with write access to the contents of the storage repository.
+    required: true
+  dry-run:
+    description: Make the commit but do not push it.
+    required: false
+    default: 'false'
+  path:
+    description: Folder in the workspace to check the storage repository out to.
+    required: false
+    default: .sbom-storage
+
+outputs:
+  sbom-path:
+    description: Path of the SBOM in the storage repository.
+    value: ${{ steps.commit.outputs.sbom-path }}
+  committed:
+    description: Whether a new commit was made. `false` when the storage already has the same file.
+    value: ${{ steps.commit.outputs.committed }}
+
+runs:
+  using: composite
+  steps:
+    - name: Checkout SBOM storage
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: ${{ inputs.repository }}
+        path: ${{ inputs.path }}
+        token: ${{ inputs.token }}
+
+    - name: Commit SBOM
+      id: commit
+      shell: bash
+      env:
+        SBOM_FILE: ${{ inputs.sbom-file }}
+        PACKAGE_NAME: ${{ inputs.package-name }}
+        PACKAGE_VERSION: ${{ inputs.package-version }}
+        ECOSYSTEM: ${{ inputs.ecosystem }}
+        REPOSITORY: ${{ inputs.repository }}
+        DRY_RUN: ${{ inputs.dry-run }}
+        STORAGE_DIR: ${{ inputs.path }}
+      run: |
+        name="${PACKAGE_NAME#@*/}"
+        segment='^[A-Za-z0-9][A-Za-z0-9._+-]*$'
+        for value in "$ECOSYSTEM" "$name" "$PACKAGE_VERSION"; do
+          if [[ ! "$value" =~ $segment ]]; then
+            echo "::error::'$value' cannot be a folder name in the SBOM storage."
+            exit 1
+          fi
+        done
+        if [ ! -f "$SBOM_FILE" ]; then
+          echo "::error::SBOM file not found: $SBOM_FILE"
+          exit 1
+        fi
+
+        target="$ECOSYSTEM/$name/$PACKAGE_VERSION/$name.cdx.json"
+        echo "sbom-path=$target" >> "$GITHUB_OUTPUT"
+        mkdir -p "$STORAGE_DIR/$(dirname "$target")"
+        cp "$SBOM_FILE" "$STORAGE_DIR/$target"
+
+        cd "$STORAGE_DIR"
+        branch="$(git branch --show-current)"
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git add "$target"
+        if git diff --cached --quiet; then
+          echo "The SBOM storage already has this SBOM: $target"
+          echo "committed=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        git commit -m "Add $name $PACKAGE_VERSION SBOM" \
+          -m "From $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+        echo "committed=true" >> "$GITHUB_OUTPUT"
+
+        if [ "$DRY_RUN" = "true" ]; then
+          git push --dry-run origin "HEAD:$branch"
+          exit 0
+        fi
+        # Retry when another run has pushed to the storage in the meantime.
+        for attempt in 1 2 3; do
+          if git push origin "HEAD:$branch"; then
+            echo "- SBOM storage: [$target]($GITHUB_SERVER_URL/$REPOSITORY/blob/$branch/$target)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git pull --rebase origin "$branch"
+        done
+        echo "::error::Could not push $target to $REPOSITORY."
+        exit 1
