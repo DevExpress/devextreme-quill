@@ -9,10 +9,26 @@ runs:
     - name: Get artifact
       uses: ./.github/actions/quill/common/get-artifact
 
-    - name: Copy dist
+    - name: Install Chromium for Playwright
       shell: bash
-      run: pnpm run copy-dist
+      run: pnpm exec playwright install --with-deps --only-shell chromium
 
     - name: Run functional tests
       shell: bash
-      run: node ./test/functional/runner --browsers="chrome:headless"
+      run: pnpm run test:functional
+
+    - name: Upload Playwright report on failure
+      if: ${{ failure() }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-report
+        path: playwright-report
+        if-no-files-found: ignore
+
+    - name: Upload test traces on failure
+      if: ${{ failure() }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-traces
+        path: test-results
+        if-no-files-found: ignore

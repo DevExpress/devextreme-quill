@@ -17,3 +17,5 @@ pnpm-debug.log
 /playground/css
 /playground/js
 .coverage
+/test-results
+/playwright-report

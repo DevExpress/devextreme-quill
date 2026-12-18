@@ -1,15 +1,13 @@
-import { Selector } from 'testcafe';
+import { expect, Locator, Page } from '@playwright/test';
 
-export const isMac = process.platform === 'darwin';
+export const SHORTKEY = 'ControlOrMeta';
 
-export interface CustomSelector extends Selector {
-  innerHTML: Promise<string>;
+export function getEditor(page: Page): Locator {
+  return page.locator('.ql-editor');
 }
 
-export function getEditorSelector(selector: string): CustomSelector {
-  return Selector(selector).addCustomDOMProperties({
-    innerHTML: (el) => el.innerHTML.replace(/&nbsp;/g, ' '),
-  }) as CustomSelector;
+export function getInnerHtml(editor: Locator): Promise<string> {
+  return editor.evaluate((el) => el.innerHTML.replace(/&nbsp;/g, ' '));
 }
 
 export function sanitizeHtml(html: string | string[]): string {
@@ -22,24 +20,23 @@ export function sanitizeTableHtml(html: string): string {
   return html.replace(/(<\w+)((\s+class\s*=\s*"[^"]*")|(\s+data-[\w-]+\s*=\s*"[^"]*"))*(\s*>)/gi, '$1$5');
 }
 
-export async function pressKeyCombination(
-  t: TestController,
-  key: string,
-  count: number,
-  modifier?: string,
-): Promise<void> {
-  await Promise.all(
-    Array(count)
-      .fill(0)
-      // without async we get a testcafe error
-      .map(async () => {
-        await t.pressKey(modifier ? `${modifier}+${key}` : key);
-      }),
-  );
+export async function expectEditorHtml(editor: Locator, html: string): Promise<void> {
+  await expect.poll(() => getInnerHtml(editor)).toBe(html);
 }
 
-export async function moveCaretToStart(t: TestController): Promise<void> {
-  await pressKeyCombination(t, 'up', 20);
+export async function expectTableHtml(editor: Locator, html: string): Promise<void> {
+  await expect.poll(async () => sanitizeTableHtml(await getInnerHtml(editor)))
+    .toBe(html.replace(/\s/g, ''));
+}
+
+export async function pressKey(page: Page, key: string, count = 1): Promise<void> {
+  for (let i = 0; i < count; i += 1) {
+    await page.keyboard.press(key);
+  }
+}
+
+export async function moveCaretToStart(page: Page): Promise<void> {
+  await pressKey(page, 'ArrowUp', 20);
 }
 
 type DataNode = Node & { data: string };
@@ -53,4 +50,10 @@ export function getSelectionInTextNode(): string {
     (focusNode as DataNode).data,
     focusOffset,
   ]);
+}
+
+export function getActiveElementId(page: Page): Promise<string | null> {
+  return page.evaluate(() => (document.activeElement
+    ? document.activeElement.id
+    : null));
 }

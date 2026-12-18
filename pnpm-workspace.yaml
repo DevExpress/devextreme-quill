@@ -28,7 +28,7 @@ overrides:
   postcss-selector-parser@<7.1.6: ^7.1.6
   follow-redirects@<1.16.2: ^1.16.2
   launch-editor@<2.14.2: ^2.14.2
-  glob: 14.0.7
+  'glob@>=9.0.0 <14.0.6': ^14.0.6
   minimatch@>=7.0.0 <11.0.8: ^11.0.8
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
   semver@>=6.0.0 <6.3.2: ^6.3.2
@@ -37,11 +37,8 @@ overrides:
 allowBuilds:
   core-js: true
 
-patchedDependencies:
-  glob@14.0.7: patches/glob@14.0.7.patch
-
 # eslint-config-devextreme lists the plugins of all its configs as required peers.
-# This repo uses its javascript, typescript and testcafe configs (eslint, eslint-plugin-import,
+# This repo uses its javascript and typescript configs (eslint, eslint-plugin-import,
 # @stylistic/eslint-plugin, @typescript-eslint/*), so the other peers are marked optional
 # and pnpm does not auto-install them.
 packageExtensions:
