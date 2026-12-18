@@ -77,26 +77,14 @@ jobs:
           input-file: tools/make-sbom/dist/devextreme-quill.cdx.json
 
       - name: Publish SBOM to GitHub Packages
-        id: publish-sbom
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           version="$(pnpm pkg get version | tr -d '"')"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
           mkdir -p tools/make-sbom/pack && cp tools/make-sbom/dist/devextreme-quill.cdx.json tools/make-sbom/pack/
           jq -n --arg v "$version" '{name:"@devexpress/devextreme-quill-sbom",version:$v,publishConfig:{registry:"https://npm.pkg.github.com"}}' > tools/make-sbom/pack/package.json
           cd tools/make-sbom/pack
           pnpm publish --no-git-checks
-
-      - name: Commit SBOM to SBOM storage
-        uses: ./.github/actions/commit-sbom-to-storage
-        with:
-          sbom-file: tools/make-sbom/dist/devextreme-quill.cdx.json
-          package-name: devextreme-quill
-          package-version: ${{ steps.publish-sbom.outputs.version }}
-          repository: DevExpress/sbom-storage
-          token: ${{ secrets.SBOM_STORAGE_TOKEN }}
-          dry-run: ${{ inputs['dry-run'] }}
 
   publish:
     needs: build
