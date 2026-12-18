@@ -3,10 +3,10 @@ name: Quill
 on:
   push:
     branches:
-      - master
+      - 1_7
   pull_request:
     branches:
-      - master
+      - 1_7
 
 jobs:
   lint:

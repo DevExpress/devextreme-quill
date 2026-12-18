@@ -1,29 +1,19 @@
 name: Html Editor
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
-      - master
+      - 1_7
   pull_request:
     branches:
-      - master
-
-env:
-  DEVEXTREME_BRANCHES: '["24_1"]'
+      - 1_7
+  workflow_dispatch:
 
 jobs:
-  set-up-branches:
-    name: devextreme branches setup
-    runs-on: ubuntu-latest
-    outputs:
-      branches: ${{ steps.set-matrix.outputs.branches }}
-    steps:
-      - name: Setup matrix
-        id: set-matrix
-        run: |
-          echo "DevExtreme branches: ${{ toJson(env.DEVEXTREME_BRANCHES) }}"
-          echo "branches=${{ toJson(env.DEVEXTREME_BRANCHES) }}" >> $GITHUB_OUTPUT
-
   build-quill:
     runs-on: ubuntu-latest
     steps:
@@ -33,38 +23,22 @@ jobs:
       - name: Build package
         uses: ./.github/actions/quill/steps/build
 
-  build-devextreme:
-    needs: [build-quill, set-up-branches]
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    name: build ${{ matrix.branch }}
-    strategy:
-      fail-fast: false
-      matrix:
-        branch: ${{ fromJson(needs.set-up-branches.outputs.branches) }}
-    steps:
-      - name: Checkout Quill repository
-        uses: actions/checkout@v6
-        with:
-          path: quill-repo
-
-      - name: Build
-        uses: ./quill-repo/.github/actions/html-editor/steps/build
-        with:
-          branch: ${{ matrix.branch }}
-          devextreme-package-directory: ${{ 'devextreme-repo/packages/devextreme' }}
-          devextreme-scss-package-directory: ${{ 'devextreme-repo/packages/devextreme-scss' }}
-
   qunit:
-    needs: [build-devextreme, set-up-branches]
+    needs: build-quill
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     name: qunit ${{ matrix.branch }}
     strategy:
       fail-fast: false
       matrix:
-        branch: ${{ fromJson(needs.set-up-branches.outputs.branches) }}
-        test-suite: [ui.htmlEditor]
+        # The DevExtreme branches that use the Quill version of this branch.
+        include:
+          - branch: 26_1
+            build-target: build:dev
+          - branch: 25_2
+            build-target: build:systemjs
+          - branch: 25_1
+            build-target: build:systemjs
     steps:
       - name: Checkout Quill repository
         uses: actions/checkout@v6
@@ -75,5 +49,4 @@ jobs:
         uses: ./quill-repo/.github/actions/html-editor/steps/qunit-tests
         with:
           branch: ${{ matrix.branch }}
-          devextreme-package-directory: ${{ 'devextreme-repo/packages/devextreme' }}
-          test-suite: ${{ matrix.test-suite }}
+          build-target: ${{ matrix.build-target }}
