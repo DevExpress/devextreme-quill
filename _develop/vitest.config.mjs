@@ -50,7 +50,6 @@ export default defineConfig({
         'formats/**',
         'modules/**',
         'parchment/**',
-        'themes/**',
         'utils/**',
         'core.js',
         'quill.js',
