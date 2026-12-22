@@ -27,7 +27,6 @@ const source = [
   'core',
   'formats',
   'modules',
-  'themes',
   'utils',
 ].map((file) => path.resolve(__dirname, '..', file));
 
@@ -90,8 +89,6 @@ const baseConfig = {
     'quill.js': ['./quill.js'],
     'quill.core.js': ['./core.js'],
     'quill.core': './assets/core.styl',
-    'quill.bubble': './assets/bubble.styl',
-    'quill.snow': './assets/snow.styl',
   },
   output: {
     filename: 'dx-[name]',
