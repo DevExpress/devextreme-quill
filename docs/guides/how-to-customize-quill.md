@@ -27,12 +27,12 @@ Quill is designed with a modular architecture composed of a small editing core, 
 
 Like Quill's core itself, many [modules](../modules.md) expose additional configuration options and APIs. Before deciding to replace a module, take a look at its documentation. Often your desired customization is already implemented as a configuration or API call.
 
-Otherwise, if you would like to drastically change functionality an existing module already covers, you can simply not include it&mdash;or explicitly exclude it when a theme includes it by default&mdash;and implement the functionality to your liking external to Quill, using the same API the default module uses.
+Otherwise, if you would like to drastically change functionality an existing module already covers, you can simply not include it and implement the functionality to your liking external to Quill, using the same API the default module uses. Optional modules, such as [Syntax](../modules/syntax.md) and [Table](../modules/table.md), load only when you list them in `modules`.
 
 ```js
 var quill = new DevExpress.Quill('#editor', {
   modules: {
-    toolbar: false    // Snow includes toolbar by default
+    table: true    // Syntax is not listed, so it does not load
   }
 });
 ```
@@ -95,12 +95,7 @@ Bold.tagName = 'B';   // Quill uses <strong> by default
 DevExpress.Quill.register(Bold, true);
 
 // Initialize as you would normally
-var quill = new DevExpress.Quill('#editor', {
-  modules: {
-    toolbar: true
-  },
-  theme: 'snow'
-});
+var quill = new DevExpress.Quill('#editor');
 ```
 
 #### Extending Blots
