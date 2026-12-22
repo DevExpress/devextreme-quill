@@ -3,6 +3,7 @@ import cloneDeep from 'lodash.clonedeep';
 import isEqual from '../utils/is_equal';
 import Emitter from './emitter';
 import logger from './logger';
+import Range from './range';
 
 const debug = logger('quill:selection');
 
@@ -11,13 +12,6 @@ function toNotNegative(value) {
     return 0;
   }
   return value;
-}
-
-class Range {
-  constructor(index, length = 0) {
-    this.index = index;
-    this.length = length;
-  }
 }
 
 function contains(parent, descendantArg) {
