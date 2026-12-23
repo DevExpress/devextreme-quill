@@ -31,15 +31,12 @@
     "quill-delta": "^5.0.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.20.2",
-    "@babel/preset-env": "^7.20.2",
     "@playwright/test": "^1.66.0",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@typescript-eslint/eslint-plugin": "^8.76.0",
     "@typescript-eslint/parser": "^8.76.0",
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
-    "babel-loader": "^10.1.1",
     "css-loader": "^7.1.4",
     "eslint": "^10.14.0",
     "eslint-config-devextreme": "^2.0.2",
