@@ -1,34 +1,8 @@
-import { createRequire } from 'node:module';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { playwright } from '@vitest/browser-playwright';
-import { defineConfig } from 'vitest/config';
+import { defineConfig, mergeConfig } from 'vitest/config';
+import viteConfig from './vite.config.mjs';
 
-const require = createRequire(import.meta.url);
-const pkg = require('../package.json');
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-
-export default defineConfig({
-  root,
-  define: {
-    QUILL_VERSION: JSON.stringify(pkg.version),
-  },
-  resolve: {
-    alias: {
-      parchment: path.resolve(root, 'node_modules/parchment/src/parchment'),
-    },
-  },
-  // Parchment's TypeScript sources need `useDefineForClassFields: false`, as ts-loader builds
-  // them: a declared field such as `domNode!: HTMLElement` must not reset what the base
-  // constructor set. Dependency pre-bundling would skip these options, so parchment is excluded.
-  oxc: {
-    typescript: { removeClassFieldsWithoutInitializer: true },
-    assumptions: { setPublicClassFields: true },
-  },
-  optimizeDeps: {
-    exclude: ['parchment'],
-  },
+export default mergeConfig(viteConfig, defineConfig({
   test: {
     include: ['test/unit/**/*.js'],
     setupFiles: ['test/unit.js'],
@@ -58,4 +32,4 @@ export default defineConfig({
       reportsDirectory: '.coverage',
     },
   },
-});
+}));

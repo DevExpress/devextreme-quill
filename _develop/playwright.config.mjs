@@ -24,6 +24,10 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
+  projects: [
+    { name: 'dx-quill.js' },
+    { name: 'dx-quill.min.js', testIgnore: ['**/bundle.spec.ts', '**/styles.spec.ts'], use: { bundle: 'dx-quill.min.js' } },
+  ],
   // The example pages load the build from `test/functional/example/src`,
   // `copy-dist` copies `dist` there.
   webServer: {
