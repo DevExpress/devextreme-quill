@@ -1,6 +1,6 @@
 # Development
 
-The editor source is in JavaScript. [Webpack](https://webpack.js.org/), [TypeScript](https://www.typescriptlang.org/) and [Stylus](https://stylus-lang.com/) build it into `dist/`. Unit tests run in Chromium with [Vitest](https://vitest.dev/) browser mode and [Playwright](https://playwright.dev/), and the functional tests run in Playwright.
+The editor source is in JavaScript. [Vite](https://vite.dev/) builds it into `dist/`. Unit tests run in Chromium with [Vitest](https://vitest.dev/) browser mode and [Playwright](https://playwright.dev/), and the functional tests run in Playwright.
 
 
 ### Setup
@@ -10,12 +10,12 @@ Use the Node.js version from `.node-version` and the pnpm version from the `pack
     pnpm install
     pnpm run build
 
-`pnpm run build` writes a development build to `dist/`. `pnpm run build:prod` writes the production build that the package publishes, with the minified `dx-quill.min.js`.
+`pnpm run build` writes the bundles and the styles that the package publishes to `dist/`.
 
 
 ### Playground
 
-`pnpm run dev` starts the webpack dev server at [localhost:9002](http://localhost:9002) with a DevExtreme HtmlEditor page from `playground/` that loads the local build and rebuilds it on changes. The page takes DevExtreme from a DevExtreme checkout next to this repository: `_develop/prepare_playground.mjs` copies `../DevExtreme/packages/devextreme/artifacts/js` and `css` into `playground/`, so build DevExtreme there first.
+`pnpm run dev` starts the Vite dev server at [localhost:9002/playground/](http://localhost:9002/playground/) with a DevExtreme HtmlEditor page from `playground/` that loads the editor source and reloads on changes. The page takes DevExtreme from a DevExtreme checkout next to this repository: `_develop/prepare_playground.mjs` copies `../DevExtreme/packages/devextreme/artifacts/js` and `css` into `playground/`, so build DevExtreme there first.
 
 
 ### Testing

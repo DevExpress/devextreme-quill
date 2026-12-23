@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { expect, test } from './helpers/test';
@@ -53,6 +54,12 @@ bundles.forEach((bundle) => {
       const Quill = requireFromRoot(bundlePath);
 
       expect(Quill.version).toBe(version);
+    });
+
+    test('bundle should start with the license banner', () => {
+      const code = readFileSync(bundlePath, 'utf8');
+
+      expect(code.startsWith(`/*!\n * DevExtreme-Quill Editor v.${version}\n`)).toBe(true);
     });
   });
 });

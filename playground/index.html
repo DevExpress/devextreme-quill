@@ -9,8 +9,12 @@
     <link rel="stylesheet" type="text/css" href="./css/dx.light.css" />
 
     <script type="text/javascript" src="./js/jquery.js"></script>
-    <script type="text/javascript" src="../dist/dx-quill.js"></script>
-    <script type="text/javascript" src="./js/dx.all.debug.js" charset="utf-8"></script>
+    <script type="module">
+        import Quill from '../quill.js';
+
+        window.DevExpress = { Quill };
+    </script>
+    <script type="text/javascript" src="./js/dx.all.debug.js" charset="utf-8" defer></script>
     <script type="text/javascript" src="./data.js" charset="utf-8"></script>
 </head>
 

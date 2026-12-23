@@ -1,6 +1,6 @@
 import Quill from '../quill';
 import CodeBlock, { CodeBlockContainer } from '../formats/code';
-import '../assets/core.styl';
+import '../assets/core.css';
 import './helpers/unit';
 
 // Syntax version will otherwise be registered
