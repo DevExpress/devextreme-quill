@@ -48,11 +48,3 @@ Please refer to the [DevExtreme Distribution Channels Guide](https://js.devexpre
 ## License
 
 BSD 3-clause
-
-## Software Bill of Materials (SBOM)
-
-[Download the SBOM file for this package](https://sbom.devexpress.com/npm/devextreme-quill/1.8.1)
-
-Refer to the following help topic for additional information: [Software Bill of Materials (SBOM) for DevExpress .NET assemblies/NuGet packages, JavaScript, VCL and other redistributable artifacts](https://www.devexpress.com/go/DevExpress_Security_SBOM.aspx).
-
-See Also: [Information Security](https://www.devexpress.com/support/information-security.xml) | [Security - What You Need to Know](https://docs.devexpress.com/GeneralInformation/403365/security/security)
