@@ -36,7 +36,7 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
 
       - name: Add SBOM link to README
-        uses: DevExpress/github-actions/add-sbom-readme-links@release
+        uses: DevExpress/github-actions/add-sbom-readme-links@7a13ecfc46dcd3adf56d7bc405e64965d974df86
 
       - name: Pack
         run: |
@@ -54,6 +54,7 @@ jobs:
         run: pnpm set //npm.pkg.github.com/:_authToken='${NODE_AUTH_TOKEN}'
 
       - name: Publish package to GitHub Packages
+        if: ${{ !inputs['dry-run'] }}
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -80,6 +81,7 @@ jobs:
           input-file: tools/make-sbom/dist/devextreme-quill.cdx.json
 
       - name: Publish SBOM to GitHub Packages
+        if: ${{ !inputs['dry-run'] }}
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
