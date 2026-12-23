@@ -1,11 +1,10 @@
 {
   "compilerOptions": {
     "allowJs": true,
-    "downlevelIteration": true,
     "module": "es6",
     "moduleResolution": "node",
     "sourceMap": true,
-    "target": "es5"
+    "target": "es2019"
   },
   "files": ["../core.js", "../quill.js"]
 }
