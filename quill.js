@@ -1,4 +1,3 @@
-import './polyfills';
 import Quill from './core';
 
 import { AlignClass, AlignStyle } from './formats/align';

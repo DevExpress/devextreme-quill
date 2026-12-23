@@ -102,22 +102,18 @@ export default defineConfig([globalIgnores([
 },
 {
   // Build and test scripts that run in Node.js.
-  files: ['_develop/**/*.{js,mjs}'],
+  files: ['_develop/**/*.mjs'],
 
   languageOptions: {
+    ecmaVersion: 2022,
     globals: globals.node,
   },
 
   rules: {
     // The console is how these command-line scripts report progress and errors.
     'no-console': 'off',
-  },
-},
-{
-  files: ['_develop/**/*.js'],
 
-  languageOptions: {
-    sourceType: 'commonjs',
+    'import/extensions': ['error', 'ignorePackages'],
   },
 },
 {
@@ -191,7 +187,7 @@ export default defineConfig([globalIgnores([
 ...devextremeTypescriptConfig.map((config) => ({ ...config, files: typings })),
 {
   // The package typings. Their tsconfig is not named tsconfig.json,
-  // so that ts-loader and Vite do not apply it to the parchment sources.
+  // so that Vite does not apply it to the parchment sources.
   files: typings,
 
   languageOptions: {
@@ -202,11 +198,11 @@ export default defineConfig([globalIgnores([
   },
 },
 {
-  files: ['eslint.config.mjs', '_develop/vitest.config.mjs'],
+  files: ['eslint.config.mjs', '_develop/**/*.mjs'],
 
   rules: {
     // eslint-import-resolver-node ignores package "exports",
-    // and eslint/config and vitest/config are defined only there.
-    'import/no-unresolved': ['error', { ignore: ['^eslint/config$', '^vitest/config$'] }],
+    // and eslint/config, vite and vitest/config are defined only there.
+    'import/no-unresolved': ['error', { ignore: ['^eslint/config$', '^vite$', '^vitest/config$'] }],
   },
 }]);
