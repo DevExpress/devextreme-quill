@@ -30,26 +30,18 @@ const source = [
   'utils',
 ].map((file) => path.resolve(__dirname, '..', file));
 
-const babelLoader = {
-  loader: 'babel-loader',
+const tsLoader = {
+  loader: 'ts-loader',
   options: {
-    presets: [
-      [
-        '@babel/env',
-        {
-          targets: {
-            browsers: ['last 2 versions', 'ios > 8', 'ie > 10', '> 1%'],
-          },
-        },
-      ],
-    ],
+    configFile: path.resolve(__dirname, 'tsconfig.build.json'),
+    transpileOnly: true,
   },
 };
 
 const jsRules = {
   test: /\.js$/,
   include: source,
-  use: [babelLoader],
+  use: [tsLoader],
 };
 
 const stylRules = {
@@ -60,20 +52,7 @@ const stylRules = {
 
 const tsRules = {
   test: /\.ts$/,
-  use: [
-    babelLoader,
-    {
-      loader: 'ts-loader',
-      options: {
-        compilerOptions: {
-          module: 'es6',
-          target: 'es5',
-          sourceMap: true,
-        },
-        transpileOnly: true,
-      },
-    },
-  ],
+  use: [tsLoader],
 };
 
 const sourceMapRules = {

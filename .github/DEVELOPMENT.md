@@ -1,6 +1,6 @@
 # Development
 
-The editor source is in JavaScript. [Webpack](https://webpack.js.org/), [Babel](https://babeljs.io/) and [Stylus](https://stylus-lang.com/) build it into `dist/`. Unit tests run in Chromium with [Vitest](https://vitest.dev/) browser mode and [Playwright](https://playwright.dev/), and the functional tests run in Playwright.
+The editor source is in JavaScript. [Webpack](https://webpack.js.org/), [TypeScript](https://www.typescriptlang.org/) and [Stylus](https://stylus-lang.com/) build it into `dist/`. Unit tests run in Chromium with [Vitest](https://vitest.dev/) browser mode and [Playwright](https://playwright.dev/), and the functional tests run in Playwright.
 
 
 ### Setup
