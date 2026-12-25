@@ -1,172 +1,17 @@
 import Delta from 'quill-delta';
-import { ClassAttributor, Scope } from 'parchment';
-import Inline from '../blots/inline';
 import Quill from '../core/quill';
 import Module from '../core/module';
-import { blockDelta } from '../blots/block';
 import BreakBlot from '../blots/break';
 import CursorBlot from '../blots/cursor';
 import TextBlot, { escapeText } from '../blots/text';
-import CodeBlock, { CodeBlockContainer } from '../formats/code';
+import CodeBlock from '../formats/code';
+import CodeToken, { TokenAttributor } from '../formats/code_token';
+import SyntaxCodeBlock from '../formats/syntax_code_block';
+import SyntaxCodeBlockContainer from '../formats/syntax_code_block_container';
 import { traverse } from './clipboard';
 import hasWindow from '../utils/has_window';
 import isVersionNotLessThan from '../utils/is_version_not_less_than';
 
-const TokenAttributor = new ClassAttributor('code-token', 'hljs', {
-  scope: Scope.INLINE,
-});
-class CodeToken extends Inline {
-  static formats(nodeArg, scroll) {
-    let node = nodeArg;
-    while (node != null && node !== scroll.domNode) {
-      if (node.classList && node.classList.contains(CodeBlock.className)) {
-        return super.formats(node, scroll);
-      }
-      node = node.parentNode;
-    }
-    return undefined;
-  }
-
-  constructor(scroll, domNode, value) {
-    super(scroll, domNode, value);
-    TokenAttributor.add(this.domNode, value);
-  }
-
-  format(format, value) {
-    if (format !== CodeToken.blotName) {
-      super.format(format, value);
-    } else if (value) {
-      TokenAttributor.add(this.domNode, value);
-    } else {
-      TokenAttributor.remove(this.domNode);
-      this.domNode.classList.remove(this.statics.className);
-    }
-  }
-
-  optimize(...args) {
-    super.optimize(...args);
-    if (!TokenAttributor.value(this.domNode)) {
-      this.unwrap();
-    }
-  }
-}
-CodeToken.blotName = 'code-token';
-CodeToken.className = 'ql-token';
-
-class SyntaxCodeBlock extends CodeBlock {
-  static create(value) {
-    const domNode = super.create(value);
-    if (typeof value === 'string') {
-      domNode.setAttribute('data-language', value);
-    }
-    return domNode;
-  }
-
-  static formats(domNode) {
-    return domNode.getAttribute('data-language') || 'plain';
-  }
-
-  static register() {} // Syntax module will register
-
-  format(name, value) {
-    if (name === this.statics.blotName && value) {
-      this.domNode.setAttribute('data-language', value);
-    } else {
-      super.format(name, value);
-    }
-  }
-
-  replaceWith(name, value) {
-    this.formatAt(0, this.length(), CodeToken.blotName, false);
-    return super.replaceWith(name, value);
-  }
-}
-
-class SyntaxCodeBlockContainer extends CodeBlockContainer {
-  attach() {
-    super.attach();
-    this.forceNext = false;
-    this.scroll.emitMount(this);
-  }
-
-  format(name, value) {
-    if (name === SyntaxCodeBlock.blotName) {
-      this.forceNext = true;
-      this.children.forEach((child) => {
-        child.format(name, value);
-      });
-    }
-  }
-
-  formatAt(index, length, name, value) {
-    if (name === SyntaxCodeBlock.blotName) {
-      this.forceNext = true;
-    }
-    super.formatAt(index, length, name, value);
-  }
-
-  highlight(highlight, forced = false) {
-    if (this.children.head == null) return;
-    const nodes = Array.from(this.domNode.childNodes).filter(
-      (node) => node !== this.uiNode,
-    );
-    const text = `${nodes.map((node) => node.textContent).join('\n')}\n`;
-    const language = SyntaxCodeBlock.formats(this.children.head.domNode);
-    if (forced || this.forceNext || this.cachedText !== text) {
-      if (text.trim().length > 0 || this.cachedText == null) {
-        const oldDelta = this.children.reduce(
-          (delta, child) => delta.concat(blockDelta(child, false)),
-          new Delta(),
-        );
-        const delta = highlight(text, language);
-        oldDelta.diff(delta).reduce((index, { retain, attributes }) => {
-          // Should be all retains
-          if (!retain) return index;
-          if (attributes) {
-            Object.keys(attributes).forEach((format) => {
-              if (
-                [SyntaxCodeBlock.blotName, CodeToken.blotName].indexOf(
-                  format,
-                ) !== -1
-              ) {
-                this.formatAt(index, retain, format, attributes[format]);
-              }
-            });
-          }
-          return index + retain;
-        }, 0);
-      }
-      this.cachedText = text;
-      this.forceNext = false;
-    }
-  }
-
-  html(index, length) {
-    const [codeBlock] = this.children.find(index);
-    const language = codeBlock
-      ? SyntaxCodeBlock.formats(codeBlock.domNode)
-      : 'plain';
-
-    return `<pre data-language="${language}">\n${this.code(
-      index,
-      length,
-    )}\n</pre>`;
-  }
-
-  optimize(context) {
-    super.optimize(context);
-    if (
-      this.parent != null
-      && this.children.head != null
-      && this.uiNode != null
-    ) {
-      const language = SyntaxCodeBlock.formats(this.children.head.domNode);
-      if (language !== this.uiNode.value) {
-        this.uiNode.value = language;
-      }
-    }
-  }
-}
 SyntaxCodeBlockContainer.allowedChildren = [SyntaxCodeBlock];
 SyntaxCodeBlock.requiredContainer = SyntaxCodeBlockContainer;
 SyntaxCodeBlock.allowedChildren = [CodeToken, CursorBlot, TextBlot, BreakBlot];

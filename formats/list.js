@@ -1,10 +1,6 @@
 import Block from '../blots/block';
-import Container from '../blots/container';
 import Quill from '../core/quill';
-
-class ListContainer extends Container {}
-ListContainer.blotName = 'list-container';
-ListContainer.tagName = 'OL';
+import ListContainer from './list_container';
 
 class ListItem extends Block {
   static create(value) {

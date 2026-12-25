@@ -74,30 +74,11 @@ export default defineConfig([globalIgnores([
     'blots/scroll.js',
     'core/editor.js',
     'core/selection.js',
-    'formats/table/index.js',
-    'formats/table/lite.js',
+    'formats/table/blots/*/table_container.js',
   ],
 
   rules: {
     'class-methods-use-this': 'off',
-  },
-},
-{
-  // These modules still define several classes each: a blot with its container
-  // or its parts, Range with Selection, the syntax module with its blots.
-  // They move to one class per file in a separate change.
-  files: [
-    'blots/block.js',
-    'core/selection.js',
-    'formats/code.js',
-    'formats/list.js',
-    'formats/table/index.js',
-    'formats/table/lite.js',
-    'modules/syntax.js',
-  ],
-
-  rules: {
-    'max-classes-per-file': 'off',
   },
 },
 {
