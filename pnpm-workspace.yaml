@@ -27,9 +27,6 @@ overrides:
   semver@>=6.0.0 <6.3.2: ^6.3.2
   semver@>=7.0.0 <7.8.6: ^7.8.6
 
-allowBuilds:
-  core-js: true
-
 # eslint-config-devextreme lists the plugins of all its configs as required peers.
 # This repo uses its javascript and typescript configs (eslint, eslint-plugin-import,
 # @stylistic/eslint-plugin, @typescript-eslint/*), so the other peers are marked optional
