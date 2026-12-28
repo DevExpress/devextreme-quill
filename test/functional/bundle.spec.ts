@@ -61,5 +61,11 @@ bundles.forEach((bundle) => {
 
       expect(code.startsWith(`/*!\n * DevExtreme-Quill Editor v.${version}\n`)).toBe(true);
     });
+
+    test('bundle code should run in strict mode', () => {
+      const code = readFileSync(bundlePath, 'utf8');
+
+      expect(code).toMatch(/function\s*\([^)]*\)\s*\{\s*(['"])use strict\1;/);
+    });
   });
 });

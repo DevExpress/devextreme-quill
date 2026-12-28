@@ -40,6 +40,7 @@ function buildBundle(entry, fileName, minify = false) {
       rolldownOptions: {
         output: {
           exports: 'default',
+          intro: '"use strict";',
           postBanner: banner,
         },
       },
