@@ -64,6 +64,7 @@ const sourceMapRules = {
 const baseConfig = {
   mode: 'development',
   context: path.resolve(__dirname, '..'),
+  target: ['web', 'es2019'],
   entry: {
     'quill.js': ['./quill.js'],
     'quill.core.js': ['./core.js'],
