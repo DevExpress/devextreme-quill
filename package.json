@@ -80,7 +80,7 @@
     "start:dev": "pnpm run build && pnpm run copy-dist && http-server ./test/functional/example",
     "start:prod": "pnpm run build:prod && pnpm run copy-dist && http-server ./test/functional/example",
     "dev:test:unit": "vitest --config _develop/vitest.config.mjs --browser.headless=false",
-    "dev:test:functional": "pnpm run build && pnpm run test:functional --headed",
+    "dev:test:functional": "pnpm run build:prod && pnpm run test:functional --headed",
     "test:functional": "playwright test --config _develop/playwright.config.mjs",
     "test:unit": "vitest run --config _develop/vitest.config.mjs",
     "test:coverage": "vitest run --config _develop/vitest.config.mjs --coverage",

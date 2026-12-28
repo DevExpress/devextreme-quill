@@ -29,7 +29,7 @@ against the pages in `test/functional/example`, which load the build from `dist`
 and run them:
 
     pnpm exec playwright install chromium
-    pnpm run build
+    pnpm run build:prod
     pnpm run test:functional
 
 `pnpm run dev:test:unit` runs the unit tests in watch mode in a visible browser window, and `pnpm run dev:test:functional` builds the editor and runs the functional tests in a visible browser.
