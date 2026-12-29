@@ -35,6 +35,9 @@ jobs:
           node-version-file: '.node-version'
           registry-url: 'https://registry.npmjs.org'
 
+      - name: Add SBOM link to README
+        uses: DevExpress/github-actions/add-sbom-readme-links@release
+
       - name: Pack
         run: |
           package_tgz=$(pnpm pack --json | jq -er 'if type=="array" then .[0].filename else .filename end')
